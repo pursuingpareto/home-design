@@ -491,10 +491,15 @@ def test_mutation(case: Case):
 
 
 # Codes raised only outside snapshot validation, with the test that exercises them. Since
-# CONN-001 every connection conformance code is reached by a fixture mutation above.
+# CONN-001 every connection conformance code is reached by a fixture mutation above. The
+# proposal codes are ApplyProposal's command errors (MODEL-007 §7.1).
 NON_SNAPSHOT_CODES = {
     codes.DUPLICATE_PRICE_KEY: "test_estimating.py::test_invalid_books_are_rejected",
     codes.PRICE_UNIT_MISMATCH: "test_estimating.py::test_invalid_books_are_rejected",
+    codes.PROPOSAL_NOT_OPEN: "test_proposals.py::test_closed_proposal",
+    codes.PROPOSAL_STEP_COUNT: "test_proposals.py::test_step_count",
+    codes.PROPOSAL_STEP_NOT_ALLOWED: "test_proposals.py::test_step_types",
+    codes.INVALID_STEP_REFERENCE: "test_proposals.py::test_invalid_step_references",
 }
 
 
