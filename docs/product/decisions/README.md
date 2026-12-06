@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D092. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D093. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -92,6 +92,7 @@
 - D090: [VS-02b budgets and a named wall case](D090-vs02b-budgets-and-named-wall-case.md) — the stud infill house gated at 256 KiB and 2 MB; openings are unbounded, so a named largest wall case (largest frame, densest D077 framing, a window in every wall) is gated at 2 MB as a named case, not a bound; time ceilings for the wall flows and UI-004's browser timings (approved from TEST-003 items 9–11, 2026-11-23; implemented in TEST-003, 2026-11-23; amended by TEST-003 item 13: the width preview and commit gates stay on D063's largest frame, the named wall case's are reported).
 - D091: [VS-03 slice boundary](D091-vs03-slice-boundary.md) — collaborator proposals with approval: a request becomes one proposal over the existing editing commands (or a "not supported yet" answer), applied atomically as one revision after explicit approval, with every request, proposal, and decision recorded; no assistant answers, goals, or new model kinds (approved from VS-03 proposal 1, 2026-12-06).
 - D092: [VS-03 applying a proposal](D092-vs03-applying-a-proposal.md) — one composite command, `ApplyProposal {proposal_id}`, reading the stored steps: one candidate, preview, revision, and operation; all or nothing; each step validated on its own candidate; combined preview with exact impact; always consequential; no `CreateReferenceProject` or `UndoToRevision` steps; references only to base records; at most 20 steps (approved from VS-03 proposal 2, 2026-12-06).
+- D093: [VS-03 proposal records](D093-vs03-proposal-records.md) — an immutable, append-only record per request (request text, base, engine and version, outcome, explanation, steps, repair errors); lifecycle events `open` → `applied`, `rejected`, or `superseded`; follow-up requests in threads, with no free chat history; create, list, read, and reject routes; request-text retention left to open question 8 (approved from VS-03 proposal 3, 2026-12-06).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
