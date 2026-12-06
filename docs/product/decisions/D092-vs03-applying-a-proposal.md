@@ -2,7 +2,8 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-06  
-**Scope:** How a proposal of several commands is previewed, approved, and applied, and what it may contain. Chosen as the recommendation of the [VS-03 scope proposal](../../implementation/acceptance-tests/vs-03.md) §8 (proposal 2), within [D091](D091-vs03-slice-boundary.md).
+**Scope:** How a proposal of several commands is previewed, approved, and applied, and what it may contain. Chosen as the recommendation of the [VS-03 scope proposal](../../implementation/acceptance-tests/vs-03.md) §8 (proposal 2), within [D091](D091-vs03-slice-boundary.md).  
+**Amended by:** [D101](D101-vs03-step-references.md) (2026-12-06): a step may name the record an earlier `AddSection` or `AddOpening` step created, with `{"created_by_step": j}`.
 
 ## Decision
 
@@ -12,7 +13,7 @@
 - **Combined preview.** `changes`, `members`, `connections`, `walls`, and `wall_framing` compare the base with the final candidate; a record added and then removed inside the proposal is not listed. `impacted_artifacts` is exact over the whole proposal (AC2-04, D056, D061). The preview also lists the steps in order, with each step's classification.
 - **Always consequential.** Approval always goes through the preview token (D047), whatever the classification of the steps, because the AI, not the user, chose the edit.
 - **Allowed steps:** every command of `vs02b-change-classes-1` except `CreateReferenceProject` (the project exists) and `UndoToRevision` (undo stays the user's). `AddSection` is allowed. A price-book change is not a command and cannot be proposed.
-- **References only to records in the base.** A step may not reference a record that an earlier step of the same proposal creates. IDs a step creates are minted from the proposal's command (D041) and are not known to the engine.
+- **References only to records in the base** (amended by [D101](D101-vs03-step-references.md): or, through a step reference, to the record an earlier `AddSection` or `AddOpening` step created). A step may not reference a record that an earlier step of the same proposal creates. IDs a step creates are minted from the proposal's command (D041) and are not known to the engine.
 - **At most 20 steps.** The cap limits one proposal's size and time (the command runs at preview and again at commit, MODEL-004 §4.3), not the model's size. It covers "remove every window" (19 steps) and one opening per wall (20) on Reference House 001 v3.
 - **No change:** a proposal whose final candidate equals the base is reported as "no change" and is not offered for approval (D045).
 
