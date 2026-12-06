@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D098. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D099. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -98,6 +98,7 @@
 - D096: [VS-03 what the AI sees](D096-vs03-what-the-ai-sees.md) — the authored records, a generated summary (counts, walls, openings, supported ranges), the command and connection catalogs, and the request and its thread; never the price book, other projects, identities, tokens, or audit rows; the panel discloses what is sent to the named provider (approved from VS-03 proposal 6, 2026-12-06).
 - D097: [VS-03 invalid, partial, and unsupported requests](D097-vs03-invalid-partial-unsupported.md) — up to 2 repair attempts with the structured errors; `invalid` is never approvable; a partial proposal keeps the unsupported part as a separate field shown as a notice; unsupported requests are `no_change` with the reason; values are never clamped or adjusted (approved from VS-03 proposal 7, 2026-12-06).
 - D098: [VS-03 accepting the AI's quality](D098-vs03-ai-quality-acceptance.md) — CI gates only deterministic behavior with the scripted engine; an evaluation set of about 20 reference requests (supported, range and fit, partial and unsupported, injection) runs on demand against the configured provider and is reported, not gated; the product owner sets a bar after the first measured run (approved from VS-03 proposal 8, 2026-12-06).
+- D099: [VS-03 how `ApplyProposal` reads a proposal's steps](D099-vs03-proposal-step-source.md) — a `proposal` input to the pure `propose()`, as for the undo target; a `ProposalSource` interface in `project`, read inside the preview and commit transactions; an in-memory source for tests and no source on `main` until `API-002` adds the store-backed one; MODEL-007 merges on its own (approved from MODEL-007 proposal 1, 2026-12-06).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 

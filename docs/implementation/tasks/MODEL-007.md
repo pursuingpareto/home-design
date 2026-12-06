@@ -1,6 +1,6 @@
 # MODEL-007 — `ApplyProposal`: applying a proposal's steps as one command
 
-**Status:** Draft (2026-12-06), awaiting the product owner's decisions on §13. Nothing is implemented.  
+**Status:** Draft (2026-12-06), awaiting the product owner's decisions on §13. Proposal 1 decided as recommended ([D099](../../product/decisions/D099-vs03-proposal-step-source.md), 2026-12-06); proposals 2 and 3 and routine items 4–11 are open. Nothing is implemented.  
 **Owner module:** `model` (the composite command, its checks, its preview fields, the classification table); `project` (reading a proposal's steps through a step source, §4)  
 **Slice:** VS-03 ([vs-03.md](../acceptance-tests/vs-03.md), agreed 2026-12-06)  
 **Depends on:** VS-02b (complete). No VS-03 task: this is the first (vs-03.md §19).  
@@ -56,7 +56,9 @@ After this task:
 
 D092 has the command read the steps stored with the proposal, "as `UndoToRevision` reads its target", so that `propose()` stays a pure function. Proposal records belong to `API-002` (migration `0006`, D093), which depends on this task. MODEL-007 therefore needs the steps without the table that will hold them.
 
-**Recommendation** (proposal 1, **Your judgment**):
+**Decided (2026-12-06): as recommended** ([D099](../../product/decisions/D099-vs03-proposal-step-source.md)).
+
+**Recommendation** (proposal 1, **Your judgment**; **chosen**):
 
 - **Pure model function.** `propose(base, command, *, actor_id, at, target=None, proposal=None)` gains a `proposal` input, as it has `target` for undo. `proposal` is a small read model, `ProposalInput {proposal_id, project_id, base_revision_id, is_open, steps}`, built by whoever loaded the record. Every check of §5 runs inside `propose`, so it is unit-tested with no store.
 - **A step source in `project`.** A protocol, `ProposalSource.get(tx, project_id, proposal_id) -> ProposalInput | None`, injected into `ProjectService(…, proposals=…)`. The service calls it inside the same transaction as the head (preview) or the locked project row (commit), next to `_undo_target`. `is_open` is true when the record's outcome is `proposal` and no `applied`, `rejected`, or follow-up `superseded` event exists (D093).
@@ -260,7 +262,7 @@ The property sequences over proposals and the budgets are `TEST-004`'s (vs-03.md
 
 **Your judgment** (one at a time, in this order):
 
-1. **How the command gets its steps before `API-002`** (§4). *Recommendation:* a `proposal` input to the pure `propose()`, a `ProposalSource` interface in `project` read inside the preview and commit transactions, a `MemoryProposalSource` for tests, and no source on `main` (every `ApplyProposal` names an unknown proposal) until `API-002` adds the store-backed source; MODEL-007 merges on its own. *Alternatives:* one branch with `API-002` (and so `AI-001`); a minimal proposals table in MODEL-007; keeping the command out of the parser until `API-002`.
+1. ~~**How the command gets its steps before `API-002`** (§4).~~ **Approved: [D099](../../product/decisions/D099-vs03-proposal-step-source.md)** (2026-12-06), as recommended. *Recommendation:* a `proposal` input to the pure `propose()`, a `ProposalSource` interface in `project` read inside the preview and commit transactions, a `MemoryProposalSource` for tests, and no source on `main` (every `ApplyProposal` names an unknown proposal) until `API-002` adds the store-backed source; MODEL-007 merges on its own. *Alternatives:* one branch with `API-002` (and so `AI-001`); a minimal proposals table in MODEL-007; keeping the command out of the parser until `API-002`.
 2. **How errors name the failing step** (§7.2). *Recommendation:* the step's envelope paths are prefixed `steps[k].`, snapshot paths keep their D036 form, and every detail has `steps[k]` in its path or `related_paths`; no change to the error envelope. *Alternatives:* a top-level `step_index` field; prefixing every path.
 3. **A step that uses a record an earlier step created.** D092 decides that a step may reference only records in the base, because the IDs a step creates are minted at apply time and unknown to the engine. But vs-03.md §8 says `AddSection` is allowed "so 'use 10×10 posts' can add the section and then set it", and D098's evaluation set lists "10×10 posts (adds the section)" as supported. Reference House 001 v3 has no 10×10 section (its sections are 8x8, 8x12, 4x8, 8x10, 6x8, 4x6, 2x6, 2x8, and 1.5x18), and `SetMemberSection` needs the new section's ID, so under D092 that request cannot be one proposal. One of the two must give.
    - *Recommendation:* **keep D092's rule** (§5.5). "Use 10×10 posts" becomes a partial answer (D097): the proposal adds the section, and the explanation and the unsupported-part field say that using it for the posts is a second request after approval. vs-03.md §8's sentence is corrected, and D098's strawman example is marked partial. *Why:* D092's rule is a decision, and the example is a strawman (D098 says its requests are); it keeps the stored step format, the engine's schema, and the step list free of a reference syntax.
