@@ -71,6 +71,8 @@ VS-02b's `vs02b-change-classes-1` keeps every row of `vs02-change-classes-1` and
 - A no-op never requires confirmation ([D045](../product/decisions/D045-no-op-commits.md)).
 - Every preview and commit result records the table version. Changing the table, for example once professional approvals exist and must make some routine edits consequential, means publishing a new version and updating this section.
 
+**VS-03, not yet implemented** ([MODEL-007](../implementation/tasks/MODEL-007.md) §8, approved as §13 item 10, 2026-12-06): `vs03-change-classes-1` will replace this version. It keeps every row above and adds `ApplyProposal` as **consequential**, because the AI, not the user, chose the edit, so approval always goes through the preview token whatever its steps' classes ([D092](../product/decisions/D092-vs03-applying-a-proposal.md)). The row joins the table when implemented.
+
 ## 5. Change protocol
 
 1. Receive typed command with idempotency key, actor, `base_revision_id`, and arguments.

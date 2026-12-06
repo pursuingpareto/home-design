@@ -207,6 +207,13 @@ Each detail code belongs to one stage, and the stage determines its top-level co
 | `FRAMING_GEOMETRY_MISMATCH` | 5 | *Version 3.* `start_m` or `end_m` differs from the rule by more than 1e-6 m in any coordinate |
 | `FRAMING_ASSIGNMENT_MISMATCH` | 5 | *Version 3.* `piece_kind`, `opening_id`, `section_id`, or `material_id` differs from the rule (for section and material, `related_paths` is the definition's framing field), or a wall lists another wall's piece (`path` is that wall's `framing_ids`, `related_paths` the owner's) |
 
+**VS-03, not yet implemented** ([MODEL-007](../implementation/tasks/MODEL-007.md) §7.1, approved 2026-12-06). `ApplyProposal` adds four detail codes, which join the table above when implemented:
+
+- `PROPOSAL_NOT_OPEN`, stage 2: the proposal's outcome is not `proposal`, or it was applied, rejected, or superseded by a follow-up ([D093](../product/decisions/D093-vs03-proposal-records.md)); at `args.proposal_id`.
+- `PROPOSAL_STEP_COUNT`, stage 4: fewer than 1 or more than 20 steps ([D092](../product/decisions/D092-vs03-applying-a-proposal.md)); at `steps`, `value` the count.
+- `PROPOSAL_STEP_NOT_ALLOWED`, stage 1: a step's type is a command a proposal may not contain (D092); at `steps[k].type`.
+- `INVALID_STEP_REFERENCE`, stage 2: a step reference names a step that is not earlier, or that is not an `AddSection` or `AddOpening` ([D101](../product/decisions/D101-vs03-step-references.md)); at the argument's path, `value` the step index.
+
 ## 7. Revision and storage policy (confirmed, D026)
 
 Persist each revision as an immutable PostgreSQL JSONB snapshot plus an append-only operation/audit table. Transactionally persist a revision and its operation record. A revision has exactly one parent in VS-01; branching and merge semantics are deferred. Optimistic concurrency requires `base_revision_id` equal to the project's current head; conflicts return `REVISION_CONFLICT`, never silently overwrite.

@@ -63,6 +63,14 @@ Command set ([D043](../product/decisions/D043-vs01-command-set.md), amended by [
 
 Each opening argument links to the field it sets (§7.1). Fit errors from any command name the opening's field, with the edited field and its argument in `related_paths` ([D069](../product/decisions/D069-vs02b-openings.md), [D076](../product/decisions/D076-vs02b-framed-opening-geometry.md)). Every regenerating command also regenerates walls and wall framing, and an opening whose wall is removed is removed with it.
 
+**VS-03, not yet implemented ([MODEL-007](../implementation/tasks/MODEL-007.md) §5, approved 2026-12-06):** `ApplyProposal {proposal_id}` applies a stored proposal's steps as one command ([D092](../product/decisions/D092-vs03-applying-a-proposal.md)):
+
+- **Envelope:** strict `{proposal_id}`; `base_revision_id` must be the head and the proposal's base revision. The token binds `proposal_id`, which names immutable steps ([D093](../product/decisions/D093-vs03-proposal-records.md)).
+- **Steps:** a stored step is `{type, args}` of one of the 12 editing commands (not `CreateReferenceProject` or `UndoToRevision`), 1 to 20 of them. A UUID argument may be the step reference `{"created_by_step": j}`, the record an earlier `AddSection` or `AddOpening` step created ([D101](../product/decisions/D101-vs03-step-references.md)).
+- **Running:** each step runs in order on the previous step's candidate with an envelope the server builds, its command ID minted from the `ApplyProposal` command (`"proposal-step"`, the step index), and is validated exactly as if sent alone. The result is one candidate, one revision, and one operation, or a rejection naming the failing step (§7.1).
+- **Errors before any step runs:** an unknown proposal, or one of another project, is `DANGLING_REFERENCE` at `args.proposal_id`; a proposal that is not open is `PROPOSAL_NOT_OPEN`; a proposal whose base is not the command's base is `REVISION_CONFLICT` with no details.
+- **Reading the steps:** the service reads the proposal through a step source inside the preview and commit transactions, as it loads an undo target ([D099](../product/decisions/D099-vs03-proposal-step-source.md)). Until `API-002` stores proposals, no source is configured, and every `ApplyProposal` is `DANGLING_REFERENCE`.
+
 Commands use full typed arguments, not generic JSON patch paths. The envelopes' JSON Schema is exported to [`schemas/commands.v1.schema.json`](schemas/commands.v1.schema.json) (D028).
 
 ### 2.1 `SetTimberGrid` arguments
@@ -139,6 +147,7 @@ Request: command envelope. Response (illustrative; result contract approved from
 - **`warnings`** are `{code, message}` objects and always include `PRELIMINARY_UNVERIFIED`.
 - **`classification`** comes from the versioned table in [dependencies.md §4.1](dependencies.md#41-classification-table-vs02b-change-classes-1), and `classification_version` names that table.
 - **`confirmation_required`** is `true` exactly when `classification` is `consequential` ([dependencies.md](dependencies.md) §4) and `is_noop` is `false`.
+- **VS-03, not yet implemented ([MODEL-007](../implementation/tasks/MODEL-007.md) §6):** every preview gains **`steps`**, `null` except for `ApplyProposal`, where it lists the steps in order as `{type, args, classification, is_noop}`, with `args` as stored (step references unresolved). For `ApplyProposal`, the diffs and `impacted_artifacts` compare the base with the final candidate, `classification` is `consequential`, and `warnings` adds `AI_GENERATED_UNVERIFIED` ("This proposal was written by an AI. Its explanation has not been checked; the listed changes are what the server computed.").
 
 The preview does not modify project head or create a revision. `command_hash` is SHA-256 over the RFC 8785 canonical serialization ([D029](../product/decisions/D029-canonical-json-rfc8785.md)) of the command envelope, which includes the base revision. `preview_token` and `expires_at` are server-issued, not client-chosen. The token is an HMAC-SHA-256 signature over the canonical `{project_id, actor_id, base_revision_id, command_hash, expires_at}`, valid for 15 minutes, and nothing is stored when it is issued ([D047](../product/decisions/D047-stateless-preview-tokens.md)).
 
@@ -276,6 +285,7 @@ Approved from [MODEL-003](../implementation/tasks/MODEL-003.md) §10, item 8. Th
 
 - **Argument-to-field mapping:** each command defines which snapshot fields each argument sets, for example `args.width_m` → `Footprint.width_m`. A bay-length error after `SetFootprintDimensions {width_m: 23}` therefore has `path` = the grid's `x_lines`, and `related_paths` = [the footprint's `width_m`, `args.width_m`], so a UI can highlight the input the user just changed.
 - **Codes:** command errors use the existing catalog (building-model.md §6.1) plus the top-level codes above. No command-specific detail codes exist in VS-01.
+- **VS-03, not yet implemented ([MODEL-007](../implementation/tasks/MODEL-007.md) §7, [D100](../product/decisions/D100-vs03-proposal-step-error-paths.md)):** an `ApplyProposal` rejection names its failing step `k` (zero-based). The step's envelope paths are prefixed `steps[k].` (`steps[3].args.offset_m`, `steps[3].type`), snapshot paths keep their D036 form and address that step's candidate, and every detail has `steps[k]` in its `path` or `related_paths`. The top-level code is the step's own. Checks on the whole proposal use `steps` (the step count) and `steps[k].type`. The proposal detail codes are listed after building-model.md §6.1's table.
 
 ## 8. Concurrency, security, and compatibility
 

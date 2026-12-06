@@ -1,6 +1,6 @@
 # MODEL-007 — `ApplyProposal`: applying a proposal's steps as one command
 
-**Status:** Draft (2026-12-06), awaiting the product owner's decisions on §13. Proposals 1 and 2 decided as recommended ([D099](../../product/decisions/D099-vs03-proposal-step-source.md), [D100](../../product/decisions/D100-vs03-proposal-step-error-paths.md)); proposal 3 decided as the alternative, step references ([D101](../../product/decisions/D101-vs03-step-references.md)), all 2026-12-06. Routine items 4–11 are open. Nothing is implemented.  
+**Status:** Agreed (2026-12-06), not yet implemented. Proposals 1 and 2 were decided as recommended ([D099](../../product/decisions/D099-vs03-proposal-step-source.md), [D100](../../product/decisions/D100-vs03-proposal-step-error-paths.md)), proposal 3 as the alternative, step references ([D101](../../product/decisions/D101-vs03-step-references.md), amending D092), and routine items 4–11 were approved together, all on 2026-12-06. The contracts are recorded in interfaces.md §2, §3, and §7.1, dependencies.md §4.1, and building-model.md §6.1, each marked "not yet implemented".  
 **Owner module:** `model` (the composite command, its checks, its preview fields, the classification table); `project` (reading a proposal's steps through a step source, §4)  
 **Slice:** VS-03 ([vs-03.md](../acceptance-tests/vs-03.md), agreed 2026-12-06)  
 **Depends on:** VS-02b (complete). No VS-03 task: this is the first (vs-03.md §19).  
@@ -276,7 +276,7 @@ The property sequences over proposals and the budgets are `TEST-004`'s (vs-03.md
    - *Recommended, not adopted:* **keep D092's rule** (§5.5). "Use 10×10 posts" becomes a partial answer (D097): the proposal adds the section, and the explanation and the unsupported-part field say that using it for the posts is a second request after approval. vs-03.md §8's sentence is corrected, and D098's strawman example is marked partial. *Why:* D092's rule is a decision, and the example is a strawman (D098 says its requests are); it keeps the stored step format, the engine's schema, and the step list free of a reference syntax.
    - *Alternative, **chosen**:* **allow a reference to an earlier step's record**: an ID argument may be written `{"created_by_step": j}`, replaced by the server with the ID that step `j` (an `AddSection` or `AddOpening`, `j < k`) minted, before step `k` is parsed, so the step is still validated as sent alone. "Use 10×10 posts" is then one proposal. It amends D092, and adds that syntax to the step format (`AI-001`'s schema, `API-002`'s records, and `UI-005`'s step wording, "the section added in step 1"). Specified in §5.5.
 
-**Routine** (they follow from D041, D044, D045, D047, D050, D092, D093, D097, vs-03.md items 9–13, and the MODEL-003, MODEL-004, and MODEL-006 patterns); they may be approved together:
+**Routine** (they follow from D041, D044, D045, D047, D050, D092, D093, D097, vs-03.md items 9–13, and the MODEL-003, MODEL-004, and MODEL-006 patterns). **All eight approved together (2026-12-06).**
 
 4. **Envelope and binding** (§5.1): strict `{proposal_id}`; the command's base must be the proposal's base; `command_hash` and the token bind `proposal_id`, which names immutable steps (D093).
 5. **Step format and shared validation** (§5.2): a stored step is `{type, args}`, with D101's step references allowed in UUID arguments; `ProposalStep` is a union of the 12 allowed types; `AI-001` validates with the same function.
@@ -287,7 +287,7 @@ The property sequences over proposals and the budgets are `TEST-004`'s (vs-03.md
 10. **Classification and export** (§8): `vs03-change-classes-1` with `ApplyProposal` consequential; regenerated command schema, OpenAPI, and `schema.d.ts`.
 11. **Service integration** (§9): the proposal read inside the preview and commit transactions; the audit through the stored envelope; the `applied`-event hook left for `API-002`.
 
-Approved judgment items are recorded as decisions from **D099**, in the order they are approved. On approval, interfaces.md §2, §3, and §7.1, dependencies.md §4.1, and building-model.md §6.1 are updated, each marked "not yet implemented", and the implementation removes the markers.
+The judgment items are recorded as [D099](../../product/decisions/D099-vs03-proposal-step-source.md)–[D101](../../product/decisions/D101-vs03-step-references.md). The approved contracts are recorded in interfaces.md §2, §3, and §7.1, dependencies.md §4.1, and building-model.md §6.1, each marked "not yet implemented" and kept out of the tables that tests compare with the code (the §6.1 code table and the §4.1 classification table); the implementation moves the new codes and the `ApplyProposal` row into those tables and removes the markers.
 
 **Noted for later task files** (not MODEL-007 questions):
 
