@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D096. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D097. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -96,6 +96,7 @@
 - D094: [VS-03 inspecting a proposal](D094-vs03-inspecting-a-proposal.md) — a proposal card (request, labeled explanation, steps in plain words with classifications), the server's impact in the existing confirmation dialog (with D088's warning), and before-and-after `plan2d` and `mesh3d` derived on request for the final candidate and not stored; schedules and the estimate are not previewed (approved from VS-03 proposal 4, 2026-12-06).
 - D095: [VS-03 AI engine](D095-vs03-ai-engine.md) — a provider-neutral `ProposalEngine`; a deterministic scripted engine for tests, CI, and keyless development, and one LLM adapter constrained to the command schema; off unless configured (`AI_UNAVAILABLE`, 503); synchronous with a 60 s timeout; no live provider in CI; a per-actor limit of 30 requests per hour; the provider and model, and live-key use in development, are still to be named (approved from VS-03 proposal 5, 2026-12-06).
 - D096: [VS-03 what the AI sees](D096-vs03-what-the-ai-sees.md) — the authored records, a generated summary (counts, walls, openings, supported ranges), the command and connection catalogs, and the request and its thread; never the price book, other projects, identities, tokens, or audit rows; the panel discloses what is sent to the named provider (approved from VS-03 proposal 6, 2026-12-06).
+- D097: [VS-03 invalid, partial, and unsupported requests](D097-vs03-invalid-partial-unsupported.md) — up to 2 repair attempts with the structured errors; `invalid` is never approvable; a partial proposal keeps the unsupported part as a separate field shown as a notice; unsupported requests are `no_change` with the reason; values are never clamped or adjusted (approved from VS-03 proposal 7, 2026-12-06).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
