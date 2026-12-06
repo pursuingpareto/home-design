@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D090. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D091. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -90,6 +90,7 @@
 - D088: [VS-02b removed-openings warning](D088-vs02b-removed-openings-warning.md) — the confirmation dialog lists every opening an edit removes with its walls, by name and size, in a warning block above Confirm, with no extra acknowledgment (approved from UI-004 item 2, 2026-11-22; implemented in UI-004, 2026-11-22).
 - D089: [VS-02b thermal display units](D089-vs02b-thermal-display-units.md) — thermal figures follow the units switch: SI as served in metric, IT-Btu imperial units in imperial, display only, always with the unit (approved from UI-004 item 3, 2026-11-22; implemented in UI-004, 2026-11-22).
 - D090: [VS-02b budgets and a named wall case](D090-vs02b-budgets-and-named-wall-case.md) — the stud infill house gated at 256 KiB and 2 MB; openings are unbounded, so a named largest wall case (largest frame, densest D077 framing, a window in every wall) is gated at 2 MB as a named case, not a bound; time ceilings for the wall flows and UI-004's browser timings (approved from TEST-003 items 9–11, 2026-11-23; implemented in TEST-003, 2026-11-23; amended by TEST-003 item 13: the width preview and commit gates stay on D063's largest frame, the named wall case's are reported).
+- D091: [VS-03 slice boundary](D091-vs03-slice-boundary.md) — collaborator proposals with approval: a request becomes one proposal over the existing editing commands (or a "not supported yet" answer), applied atomically as one revision after explicit approval, with every request, proposal, and decision recorded; no assistant answers, goals, or new model kinds (approved from VS-03 proposal 1, 2026-12-06).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
