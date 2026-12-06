@@ -1,6 +1,6 @@
 # MODEL-007 — `ApplyProposal`: applying a proposal's steps as one command
 
-**Status:** Draft (2026-12-06), awaiting the product owner's decisions on §13. Proposal 1 decided as recommended ([D099](../../product/decisions/D099-vs03-proposal-step-source.md), 2026-12-06); proposals 2 and 3 and routine items 4–11 are open. Nothing is implemented.  
+**Status:** Draft (2026-12-06), awaiting the product owner's decisions on §13. Proposals 1 and 2 decided as recommended ([D099](../../product/decisions/D099-vs03-proposal-step-source.md), [D100](../../product/decisions/D100-vs03-proposal-step-error-paths.md), 2026-12-06); proposal 3 and routine items 4–11 are open. Nothing is implemented.  
 **Owner module:** `model` (the composite command, its checks, its preview fields, the classification table); `project` (reading a proposal's steps through a step source, §4)  
 **Slice:** VS-03 ([vs-03.md](../acceptance-tests/vs-03.md), agreed 2026-12-06)  
 **Depends on:** VS-02b (complete). No VS-03 task: this is the first (vs-03.md §19).  
@@ -170,7 +170,9 @@ The cap is `PROPOSAL_MAX_STEPS = 20` in `model/limits.py`, citing D092, so `AI-0
 
 D092 requires a failing step to be named by its index, with the path syntax set here. A step's errors come from `propose`: envelope paths (`type`, `args.offset_m`) and snapshot paths (`entities[<id>].offset_m`) on that step's candidate.
 
-**Recommendation** (proposal 2, **Your judgment**): the step's paths are rooted in the proposal's `steps` list:
+**Decided (2026-12-06): as recommended** ([D100](../../product/decisions/D100-vs03-proposal-step-error-paths.md)).
+
+**Recommendation** (proposal 2, **Your judgment**; **chosen**): the step's paths are rooted in the proposal's `steps` list:
 
 - **Envelope paths** of step `k` are prefixed with `steps[k].`: `steps[3].args.offset_m`, `steps[3].args.x_lines[1].fraction`, `steps[3].type`. That includes the argument paths that §7.1 of interfaces.md adds to `related_paths`.
 - **Snapshot paths** keep their D036 form; they address step `k`'s candidate.
@@ -263,7 +265,7 @@ The property sequences over proposals and the budgets are `TEST-004`'s (vs-03.md
 **Your judgment** (one at a time, in this order):
 
 1. ~~**How the command gets its steps before `API-002`** (§4).~~ **Approved: [D099](../../product/decisions/D099-vs03-proposal-step-source.md)** (2026-12-06), as recommended. *Recommendation:* a `proposal` input to the pure `propose()`, a `ProposalSource` interface in `project` read inside the preview and commit transactions, a `MemoryProposalSource` for tests, and no source on `main` (every `ApplyProposal` names an unknown proposal) until `API-002` adds the store-backed source; MODEL-007 merges on its own. *Alternatives:* one branch with `API-002` (and so `AI-001`); a minimal proposals table in MODEL-007; keeping the command out of the parser until `API-002`.
-2. **How errors name the failing step** (§7.2). *Recommendation:* the step's envelope paths are prefixed `steps[k].`, snapshot paths keep their D036 form, and every detail has `steps[k]` in its path or `related_paths`; no change to the error envelope. *Alternatives:* a top-level `step_index` field; prefixing every path.
+2. ~~**How errors name the failing step** (§7.2).~~ **Approved: [D100](../../product/decisions/D100-vs03-proposal-step-error-paths.md)** (2026-12-06), as recommended. *Recommendation:* the step's envelope paths are prefixed `steps[k].`, snapshot paths keep their D036 form, and every detail has `steps[k]` in its path or `related_paths`; no change to the error envelope. *Alternatives:* a top-level `step_index` field; prefixing every path.
 3. **A step that uses a record an earlier step created.** D092 decides that a step may reference only records in the base, because the IDs a step creates are minted at apply time and unknown to the engine. But vs-03.md §8 says `AddSection` is allowed "so 'use 10×10 posts' can add the section and then set it", and D098's evaluation set lists "10×10 posts (adds the section)" as supported. Reference House 001 v3 has no 10×10 section (its sections are 8x8, 8x12, 4x8, 8x10, 6x8, 4x6, 2x6, 2x8, and 1.5x18), and `SetMemberSection` needs the new section's ID, so under D092 that request cannot be one proposal. One of the two must give.
    - *Recommendation:* **keep D092's rule** (§5.5). "Use 10×10 posts" becomes a partial answer (D097): the proposal adds the section, and the explanation and the unsupported-part field say that using it for the posts is a second request after approval. vs-03.md §8's sentence is corrected, and D098's strawman example is marked partial. *Why:* D092's rule is a decision, and the example is a strawman (D098 says its requests are); it keeps the stored step format, the engine's schema, and the step list free of a reference syntax.
    - *Alternative:* **allow a reference to an earlier step's record**: an ID argument may be written `{"created_by_step": j}`, replaced by the server with the ID that step `j` (an `AddSection` or `AddOpening`, `j < k`) minted, before step `k` is parsed, so the step is still validated as sent alone. "Use 10×10 posts" is then one proposal. It amends D092, and adds that syntax to the step format (`AI-001`'s schema, `API-002`'s records, and `UI-005`'s step wording, "the section added in step 1").
