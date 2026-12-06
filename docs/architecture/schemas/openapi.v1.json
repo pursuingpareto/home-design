@@ -144,6 +144,59 @@
         "title": "AddSectionArgs",
         "type": "object"
       },
+      "ApplyProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/ApplyProposalArgs"
+          },
+          "base_revision_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "command_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Command Id",
+            "type": "string"
+          },
+          "project_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "ApplyProposal",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command_id",
+          "project_id",
+          "base_revision_id",
+          "type",
+          "args"
+        ],
+        "title": "ApplyProposal",
+        "type": "object"
+      },
+      "ApplyProposalArgs": {
+        "additionalProperties": false,
+        "description": "D092: the proposal whose stored steps are applied (MODEL-007 §5.1).",
+        "properties": {
+          "proposal_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Proposal Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id"
+        ],
+        "title": "ApplyProposalArgs",
+        "type": "object"
+      },
       "AreaWeightedFigure": {
         "additionalProperties": false,
         "properties": {
@@ -1132,11 +1185,12 @@
         "type": "object"
       },
       "Command": {
-        "description": "Any VS-01 command envelope, discriminated by `type` (interfaces.md §2).",
+        "description": "Any command envelope, discriminated by `type` (interfaces.md §2).",
         "discriminator": {
           "mapping": {
             "AddOpening": "#/components/schemas/AddOpening",
             "AddSection": "#/components/schemas/AddSection",
+            "ApplyProposal": "#/components/schemas/ApplyProposal",
             "CreateReferenceProject": "#/components/schemas/CreateReferenceProject",
             "RemoveOpening": "#/components/schemas/RemoveOpening",
             "SetConnectionType": "#/components/schemas/SetConnectionType",
@@ -1194,6 +1248,9 @@
           },
           {
             "$ref": "#/components/schemas/RemoveOpening"
+          },
+          {
+            "$ref": "#/components/schemas/ApplyProposal"
           }
         ],
         "title": "Command"
@@ -1206,6 +1263,7 @@
               "mapping": {
                 "AddOpening": "#/components/schemas/AddOpening",
                 "AddSection": "#/components/schemas/AddSection",
+                "ApplyProposal": "#/components/schemas/ApplyProposal",
                 "CreateReferenceProject": "#/components/schemas/CreateReferenceProject",
                 "RemoveOpening": "#/components/schemas/RemoveOpening",
                 "SetConnectionType": "#/components/schemas/SetConnectionType",
@@ -1263,6 +1321,9 @@
               },
               {
                 "$ref": "#/components/schemas/RemoveOpening"
+              },
+              {
+                "$ref": "#/components/schemas/ApplyProposal"
               }
             ],
             "title": "Command"
@@ -4289,6 +4350,21 @@
             ],
             "title": "Revision Id"
           },
+          "steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PreviewStep"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`ApplyProposal` only: its steps in order, each with its own classification and `is_noop` (MODEL-007 §6); null for every other command.",
+            "title": "Steps"
+          },
           "wall_framing": {
             "$ref": "#/components/schemas/WallFramingChanges"
           },
@@ -4319,9 +4395,41 @@
           "walls",
           "wall_framing",
           "impacted_artifacts",
-          "warnings"
+          "warnings",
+          "steps"
         ],
         "title": "PreviewResponse",
+        "type": "object"
+      },
+      "PreviewStep": {
+        "additionalProperties": false,
+        "description": "One step of an `ApplyProposal` (MODEL-007 §6): `args` as stored, so a step reference stays `{\"created_by_step\": j}`.",
+        "properties": {
+          "args": {
+            "additionalProperties": true,
+            "title": "Args",
+            "type": "object"
+          },
+          "classification": {
+            "title": "Classification",
+            "type": "string"
+          },
+          "is_noop": {
+            "title": "Is Noop",
+            "type": "boolean"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args",
+          "classification",
+          "is_noop"
+        ],
+        "title": "PreviewStep",
         "type": "object"
       },
       "PreviewWarning": {

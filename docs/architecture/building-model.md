@@ -133,7 +133,7 @@ Validation returns stable machine-readable codes and field paths, with human-rea
 
 ### 6.1 Detail codes
 
-Rows marked *Version 2* come from [MODEL-005](../implementation/tasks/MODEL-005.md) §12 item 3, and rows marked *Version 3* from [MODEL-006](../implementation/tasks/MODEL-006.md) §13 item 9 (paths and related paths in MODEL-006 §5.2 and §6). The connection conformance codes are reachable from fixture mutations since `vs02-frame-1` generates connections ([CONN-001](../implementation/tasks/CONN-001.md)).
+Rows marked *Version 2* come from [MODEL-005](../implementation/tasks/MODEL-005.md) §12 item 3, rows marked *Version 3* from [MODEL-006](../implementation/tasks/MODEL-006.md) §13 item 9 (paths and related paths in MODEL-006 §5.2 and §6), and rows marked *VS-03* from [MODEL-007](../implementation/tasks/MODEL-007.md) §13 item 9. The *VS-03* codes are command errors of `ApplyProposal`, not snapshot checks: their paths are rooted in the proposal's `steps` list or the command's arguments ([interfaces.md §7.1](interfaces.md#71-command-errors), [D100](../product/decisions/D100-vs03-proposal-step-error-paths.md)). The connection conformance codes are reachable from fixture mutations since `vs02-frame-1` generates connections ([CONN-001](../implementation/tasks/CONN-001.md)).
 
 Each detail code belongs to one stage, and the stage determines its top-level code. Adding a code is backward compatible. Renaming, removing, or moving a code to another stage requires a decision (D035). Checks that span several fields report the main field as `path` and the other contributing fields as `related_paths`, using the mapping in [D037](../product/decisions/D037-error-related-paths.md).
 
@@ -155,6 +155,7 @@ Each detail code belongs to one stage, and the stage determines its top-level co
 | `UNSUPPORTED_SCHEMA_VERSION` | 1 | `model_schema_version` or record `schema_version` is not supported |
 | `INVALID_SLUG` | 1 | *Version 3.* An assembly definition's `label` or a layer's `name` is not a slug, `^[a-z0-9]+(-[a-z0-9]+)*$` (MODEL-006 §4.3) |
 | `INVALID_DATE` | 1 | *Version 3.* A `DeclaredValue.date` is not an RFC 3339 full date, `YYYY-MM-DD` |
+| `PROPOSAL_STEP_NOT_ALLOWED` | 1 | *VS-03.* A proposal step's `type` is a command a proposal may not contain: `CreateReferenceProject`, `UndoToRevision`, or `ApplyProposal` ([D092](../product/decisions/D092-vs03-applying-a-proposal.md)); `path` is `steps[k].type`, `value` the type ([MODEL-007](../implementation/tasks/MODEL-007.md) §7.1) |
 | `DUPLICATE_ID` | 2 | Two records share an ID |
 | `DANGLING_REFERENCE` | 2 | A referenced ID does not exist |
 | `WRONG_REFERENCE_KIND` | 2 | A referenced ID exists but is the wrong kind |
@@ -176,6 +177,8 @@ Each detail code belongs to one stage, and the stage determines its top-level co
 | `FRAMING_SET_MISMATCH` | 2 | *Version 3.* A `WallFramingPiece` is not listed by exactly one wall. A piece listed by two walls is reported at the later wall's `framing_ids` (by ID), with the piece in `related_paths`; pieces that no wall lists are reported once, at `WallSystem.wall_ids`, with the pieces in `related_paths` |
 | `DUPLICATE_ASSEMBLY_LABEL` | 2 | *Version 3.* Two assembly definitions share a `label`; `path` is the later definition's (by ID), `related_paths` the first's (D067) |
 | `DUPLICATE_LAYER_NAME` | 2 | *Version 3.* Two layers of one definition share a `name`; `path` is the later `layers[k].name`, `related_paths` the first's (D074) |
+| `PROPOSAL_NOT_OPEN` | 2 | *VS-03.* The proposal's outcome is not `proposal`, or it was applied, rejected, or superseded by a follow-up ([D093](../product/decisions/D093-vs03-proposal-records.md)); `path` is `args.proposal_id` |
+| `INVALID_STEP_REFERENCE` | 2 | *VS-03.* A step reference `{"created_by_step": j}` names a step that is not earlier than its own, or that is not an `AddSection` or `AddOpening` ([D101](../product/decisions/D101-vs03-step-references.md)); `path` is the argument (`steps[k].args.<field>`), `value` is `j`, and `related_paths` has `steps[j]` when that step exists |
 | `OUT_OF_RANGE` | 3 | Physically meaningless value: non-positive length, pitch outside (0, π/2), negative overhang. *Version 3:* also non-positive layer thicknesses, stud spacing, opening sizes, and wall heights; negative girt counts, jack thresholds, sill heights, and offsets; a declared conductivity or resistance not > 0, or a negative vapor permeance (MODEL-006 §6.3) |
 | `NOT_STRICTLY_ASCENDING` | 3 | Grid fractions or level elevations not strictly increasing |
 | `GRID_ENDPOINT_MISSING` | 3 | Grid fractions do not start at 0 and end at 1 |
@@ -190,6 +193,7 @@ Each detail code belongs to one stage, and the stage determines its top-level co
 | `OPENING_CROSSES_BRACE` | 4 | *Version 3.* With the wall's brace plane on, a framed opening meets a knee-brace axis or lies in the triangle above it (D076, the rectangle rule); `path` is the opening's `offset_m` (start brace) or `width_m` (end brace) |
 | `OPENINGS_OVERLAP` | 4 | *Version 3.* Two framed openings in one wall overlap along the wall by more than 1e-6 m, whatever their heights (D079); `path` is the later opening's `offset_m` (by ID), `related_paths` the earlier's |
 | `GIRT_CROSSES_BRACE` | 4 | *Version 3.* With a brace plane on, the default definition's top girt is not below the brace feet by more than 1e-6 m (D066); `path` is the definition's `framing.girt_count`, reported once per level |
+| `PROPOSAL_STEP_COUNT` | 4 | *VS-03.* A proposal has fewer than 1 or more than 20 steps (D092), as `ENTITY_COUNT` is for records; `path` is `steps`, `value` the count |
 | `MISSING_GENERATED_MEMBER` | 5 | The rule generates a key that no member has; `path` is the frame's `member_ids`, `value` the key (D046) |
 | `UNEXPECTED_MEMBER` | 5 | A member's key is not generated by the rule; `path` is its `generation_key` (D046) |
 | `MEMBER_GEOMETRY_MISMATCH` | 5 | `start_m` or `end_m` differs from the rule by more than 1e-6 m in any coordinate (D046) |
@@ -206,13 +210,6 @@ Each detail code belongs to one stage, and the stage determines its top-level co
 | `UNEXPECTED_FRAMING` | 5 | *Version 3.* A piece's key is not generated by the rule; `path` is its `generation_key` |
 | `FRAMING_GEOMETRY_MISMATCH` | 5 | *Version 3.* `start_m` or `end_m` differs from the rule by more than 1e-6 m in any coordinate |
 | `FRAMING_ASSIGNMENT_MISMATCH` | 5 | *Version 3.* `piece_kind`, `opening_id`, `section_id`, or `material_id` differs from the rule (for section and material, `related_paths` is the definition's framing field), or a wall lists another wall's piece (`path` is that wall's `framing_ids`, `related_paths` the owner's) |
-
-**VS-03, not yet implemented** ([MODEL-007](../implementation/tasks/MODEL-007.md) §7.1, approved 2026-12-06). `ApplyProposal` adds four detail codes, which join the table above when implemented:
-
-- `PROPOSAL_NOT_OPEN`, stage 2: the proposal's outcome is not `proposal`, or it was applied, rejected, or superseded by a follow-up ([D093](../product/decisions/D093-vs03-proposal-records.md)); at `args.proposal_id`.
-- `PROPOSAL_STEP_COUNT`, stage 4: fewer than 1 or more than 20 steps ([D092](../product/decisions/D092-vs03-applying-a-proposal.md)); at `steps`, `value` the count.
-- `PROPOSAL_STEP_NOT_ALLOWED`, stage 1: a step's type is a command a proposal may not contain (D092); at `steps[k].type`.
-- `INVALID_STEP_REFERENCE`, stage 2: a step reference names a step that is not earlier, or that is not an `AddSection` or `AddOpening` ([D101](../product/decisions/D101-vs03-step-references.md)); at the argument's path, `value` the step index.
 
 ## 7. Revision and storage policy (confirmed, D026)
 

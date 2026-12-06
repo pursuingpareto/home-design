@@ -509,10 +509,11 @@ def test_preview_dict_shape():
     preview = run("SetFootprintDimensions", {"width_m": 12.192, "depth_m": FP.depth_m}).change.to_preview_dict()
     assert set(preview) == {
         "base_revision_id", "revision_id", "command_hash", "classification", "classification_version",
-        "confirmation_required", "is_noop", "changes", "members", "connections", "walls", "wall_framing", "warnings",
+        "confirmation_required", "is_noop", "changes", "members", "connections", "walls", "wall_framing", "warnings", "steps",
     }  # impacted_artifacts is computed by the service, which knows the derivations (DEP-001 §6)
     assert preview["classification_version"] == CLASSIFICATION_VERSION
     assert preview["warnings"][0]["code"] == "PRELIMINARY_UNVERIFIED"
+    assert preview["steps"] is None  # ApplyProposal only (MODEL-007 §6)
     assert preview["command_hash"].startswith("sha256:")
     json.dumps(preview, allow_nan=False)
 

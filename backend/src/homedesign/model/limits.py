@@ -68,6 +68,10 @@ STUD_SPACING_MIN_M = 0.3048  # 12"
 STUD_SPACING_MAX_M = 1.2192  # 48"
 GIRT_COUNT_MAX = 4
 
+# D092: at most 20 steps in one proposal. Limits one proposal's size and time (its steps run at
+# preview and again at commit), not the model's size (MODEL-007 §7.1). AI-001 imports the same cap.
+PROPOSAL_MAX_STEPS = 20
+
 # The only supported generation mode. Supported generation rules are those registered
 # in homedesign.timber.rules (TIMBER-001 §6).
 SUPPORTED_GENERATION_MODE = "DETERMINISTIC_RULE"

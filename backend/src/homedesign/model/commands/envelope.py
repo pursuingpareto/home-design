@@ -6,9 +6,11 @@ values are canonical units (meters, radians; D026).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Annotated, Any, Literal, Union
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Discriminator, Field, Tag, TypeAdapter, ValidationError, create_model, model_validator
 from pydantic.json_schema import SkipJsonSchema
 from pydantic_core import PydanticCustomError
 
@@ -131,6 +133,12 @@ class RemoveOpeningArgs(_Strict):
     opening_id: Uuid
 
 
+class ApplyProposalArgs(_Strict):
+    """D092: the proposal whose stored steps are applied (MODEL-007 §5.1)."""
+
+    proposal_id: Uuid
+
+
 # --- envelopes ---------------------------------------------------------------
 
 
@@ -213,6 +221,11 @@ class RemoveOpening(_Command):
     args: RemoveOpeningArgs
 
 
+class ApplyProposal(_Command):
+    type: Literal["ApplyProposal"]
+    args: ApplyProposalArgs
+
+
 AnyCommand = Annotated[
     Union[
         CreateReferenceProject,
@@ -229,6 +242,7 @@ AnyCommand = Annotated[
         AddOpening,
         SetOpening,
         RemoveOpening,
+        ApplyProposal,
     ],
     Field(discriminator="type"),
 ]
@@ -249,21 +263,137 @@ COMMAND_TYPES = frozenset(
         "AddOpening",
         "SetOpening",
         "RemoveOpening",
+        "ApplyProposal",
     }
 )
 
 
+# --- proposal steps (MODEL-007 §5.2, §5.5; D092, D101) ---------------------------
+
+
+class StepReference(_Strict):
+    """D101: "the record that step ``created_by_step`` created", in place of a UUID argument."""
+
+    created_by_step: Annotated[SafeInt, Field(ge=0)]
+
+
+def _uuid_or_reference(value: Any) -> str:
+    return _REFERENCE_TAG if isinstance(value, dict) else _UUID_TAG
+
+
+# Tags of the union below; stripped from error paths (no argument has these names).
+_UUID_TAG, _REFERENCE_TAG = "uuid", "step_reference"
+UuidOrStepReference = Annotated[
+    Union[Annotated[Uuid, Tag(_UUID_TAG)], Annotated[StepReference, Tag(_REFERENCE_TAG)]],
+    Discriminator(_uuid_or_reference),
+]
+
+
+class _MemberSectionStepArgs(MemberSectionArgs):
+    section_id: UuidOrStepReference
+
+
+class _WallAssemblyStepArgs(WallAssemblyArgs):
+    assembly_definition_id: UuidOrStepReference
+
+
+class _AddOpeningStepArgs(AddOpeningArgs):
+    wall_id: UuidOrStepReference
+
+
+class _SetOpeningStepArgs(SetOpeningArgs):
+    opening_id: UuidOrStepReference
+
+
+class _RemoveOpeningStepArgs(RemoveOpeningArgs):
+    opening_id: UuidOrStepReference
+
+
+def _step(name: str, args: type[BaseModel]) -> type[BaseModel]:
+    """A stored step: ``{type, args}`` only; the server builds the envelope (MODEL-007 §5.2)."""
+    return create_model(f"{name}Step", __base__=_Strict, __module__=__name__, type=(Literal[name], ...), args=(args, ...))
+
+
+# Every command of vs02b-change-classes-1 except CreateReferenceProject and UndoToRevision (D092).
+_STEP_ARGS: dict[str, type[BaseModel]] = {
+    "SetFootprintDimensions": FootprintArgs,
+    "SetStoryHeights": StoryHeightsArgs,
+    "SetGableRoofParameters": GableRoofArgs,
+    "SetTimberGrid": TimberGridArgs,
+    "SetMemberSection": _MemberSectionStepArgs,
+    "SetFrameParameters": FrameParametersArgs,
+    "SetConnectionType": ConnectionTypeArgs,
+    "AddSection": AddSectionArgs,
+    "SetWallAssembly": _WallAssemblyStepArgs,
+    "AddOpening": _AddOpeningStepArgs,
+    "SetOpening": _SetOpeningStepArgs,
+    "RemoveOpening": _RemoveOpeningStepArgs,
+}
+PROPOSAL_STEP_TYPES = frozenset(_STEP_ARGS)
+_STEP_MODELS = tuple(_step(name, args) for name, args in _STEP_ARGS.items())
+ProposalStep = Annotated[Union[_STEP_MODELS], Field(discriminator="type")]  # type: ignore[valid-type]
+PROPOSAL_STEP_ADAPTER: TypeAdapter = TypeAdapter(ProposalStep)
+# The commands that create exactly one authored record, and that record's creation key (D041, D101).
+CREATING_STEPS = {"AddSection": "section", "AddOpening": "opening"}
+# The arguments a step reference may replace, per step type: every UUID argument (D101).
+REFERENCE_ARGS = {
+    "SetMemberSection": "section_id",
+    "SetWallAssembly": "assembly_definition_id",
+    "AddOpening": "wall_id",
+    "SetOpening": "opening_id",
+    "RemoveOpening": "opening_id",
+}
+
+
+_REFERENCE_FIELDS = frozenset(REFERENCE_ARGS.values())
+
+
+@dataclass(frozen=True)
+class ProposalInput:
+    """The read model of a stored proposal that ``ApplyProposal`` needs (D099, MODEL-007 §4).
+
+    Built by whoever loaded the record. ``is_open`` is true when the outcome is ``proposal`` and no
+    ``applied``, ``rejected``, or follow-up ``superseded`` event exists (D093). ``steps`` are the
+    stored JSON values, each meant to be a ``ProposalStep``; they are checked when the command runs.
+    """
+
+    proposal_id: str
+    project_id: str
+    base_revision_id: str
+    is_open: bool
+    steps: Sequence[Any]
+
+
 def parse_command(raw: Any) -> tuple[Any | None, ValidationResult | None]:
     """Parse an envelope (stage 1, interfaces.md §7.1). Paths are under the envelope."""
+    return _parse(COMMAND_ADAPTER, raw, [])
+
+
+def parse_step(raw: Any, k: int) -> tuple[Any | None, ValidationResult | None]:
+    """Parse stored step ``k`` as a ``ProposalStep`` (stage 1, MODEL-007 §5.4 check 5).
+
+    Paths are rooted at ``steps[k]`` (D100). A command type that a proposal may not contain is
+    ``PROPOSAL_STEP_NOT_ALLOWED`` at ``steps[k].type``; an unknown type is ``INVALID_ENUM`` there.
+    Step references are checked against the other steps by the caller (stage 2).
+    """
+    kind = raw.get("type") if isinstance(raw, dict) else None
+    if isinstance(kind, str) and kind in COMMAND_TYPES and kind not in PROPOSAL_STEP_TYPES:
+        return None, reject(f"steps[{k}].type", codes.PROPOSAL_STEP_NOT_ALLOWED, f"A proposal may not contain {kind} (D092).", kind)
+    return _parse(PROPOSAL_STEP_ADAPTER, raw, ["steps", k])
+
+
+def _parse(adapter: TypeAdapter, raw: Any, root: list[str | int]) -> tuple[Any | None, ValidationResult | None]:
     try:
-        return COMMAND_ADAPTER.validate_python(raw), None
+        return adapter.validate_python(raw), None
     except ValidationError as exc:
         out = _Collector()
         seen: set[tuple[str, str]] = set()
         for error in exc.errors(include_url=False):
             loc = list(error["loc"])
-            if loc and loc[0] in COMMAND_TYPES:
+            if loc and (loc[0] in COMMAND_TYPES):
                 del loc[0]  # discriminator tag inserted by Pydantic
+            # ...and the tag of a UUID-or-step-reference argument (D101).
+            loc = [s for k, s in enumerate(loc) if not (k > 0 and s in (_UUID_TAG, _REFERENCE_TAG) and loc[k - 1] in _REFERENCE_FIELDS)]
             raw_input = error.get("input")
             if error["type"] in ("union_tag_invalid", "union_tag_not_found"):
                 loc = ["type"]
@@ -275,7 +405,7 @@ def parse_command(raw: Any) -> tuple[Any | None, ValidationResult | None]:
                 code = code_for_pydantic_error(error)
             if error["type"] == "missing":
                 raw_input = None
-            path = render(loc)
+            path = render([*root, *loc])
             if (path, code) in seen:
                 continue
             seen.add((path, code))
@@ -295,6 +425,15 @@ def reject(path: str, code: str, message: str, value: Any = None) -> ValidationR
 __all__ = [
     "AddOpening",
     "AddSection",
+    "ApplyProposal",
+    "CREATING_STEPS",
+    "PROPOSAL_STEP_ADAPTER",
+    "PROPOSAL_STEP_TYPES",
+    "ProposalInput",
+    "ProposalStep",
+    "REFERENCE_ARGS",
+    "StepReference",
+    "parse_step",
     "COMMAND_ADAPTER",
     "COMMAND_TYPES",
     "CreateReferenceProject",

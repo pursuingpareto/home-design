@@ -15,7 +15,7 @@ from typing import Any
 
 from homedesign.dependencies.registry import ARTIFACT_TYPES  # artifacts.md §1
 from homedesign.model.canonical import snapshot_fingerprint
-from homedesign.model.commands import CandidateChange, command_hash, parse_command, propose, propose_create
+from homedesign.model.commands import CandidateChange, ProposalInput, command_hash, parse_command, propose, propose_create
 from homedesign.model.paths import is_canonical_uuid
 from homedesign.model.schema import Snapshot
 from homedesign.model.validation import ValidationResult
@@ -32,6 +32,7 @@ from .errors import (
 )
 from .store import DuplicateCommand, OperationRow, ProjectRow, RevisionRow, RevisionStore
 from .loading import load_snapshot
+from .proposals import ProposalSource
 from .timefmt import format_timestamp
 
 PREVIEW_TTL = timedelta(minutes=15)  # D047
@@ -89,6 +90,7 @@ class ProjectService:
         project_id_factory: Callable[[], str] = lambda: str(uuid.uuid4()),
         preview_ttl: timedelta = PREVIEW_TTL,
         registry: Any = None,
+        proposals: ProposalSource | None = None,
     ) -> None:
         if not token_key:
             raise ValueError("token_key must be a non-empty secret (D047)")
@@ -99,6 +101,9 @@ class ProjectService:
         self._key = token_key
         self._new_project_id = project_id_factory
         self._ttl = preview_ttl
+        # D099: where ApplyProposal reads a proposal's steps. None until API-002 stores proposals,
+        # so every ApplyProposal names an unknown proposal.
+        self.proposals = proposals
 
     # --- create --------------------------------------------------------------
 
@@ -146,7 +151,8 @@ class ProjectService:
             project = _project(tx, project_id, lock=False)
             head = _load(tx, project_id, project.head_revision_id)
             target = _undo_target(tx, project_id, command)
-        proposed = propose(head, command, actor_id=actor_id, at=format_timestamp(now), target=target)
+            proposal = self._proposal(tx, project_id, command)
+        proposed = propose(head, command, actor_id=actor_id, at=format_timestamp(now), target=target, proposal=proposal)
         if not proposed.accepted:
             raise _rejection_error(proposed.rejection)
         change = proposed.change
@@ -217,9 +223,17 @@ class ProjectService:
         if base is not None and base != project.head_revision_id:
             return fail(RevisionConflict("base_revision_id is not the project head."), parsed)
 
-        # 3. Command validation (deterministic: same IDs and diff as the preview, D041).
+        # 3. Command validation (deterministic: same IDs and diff as the preview, D041). A proposal is
+        # read here, under the row lock and after the idempotency check (MODEL-007 §9.2).
         head = _load(tx, project_id, project.head_revision_id)
-        proposed = propose(head, command, actor_id=actor_id, at=format_timestamp(now), target=_undo_target(tx, project_id, command))
+        proposed = propose(
+            head,
+            command,
+            actor_id=actor_id,
+            at=format_timestamp(now),
+            target=_undo_target(tx, project_id, command),
+            proposal=self._proposal(tx, project_id, command),
+        )
         if not proposed.accepted:
             return fail(_rejection_error(proposed.rejection), parsed)
         change = proposed.change
@@ -249,7 +263,25 @@ class ProjectService:
         tx.insert_revision(_revision_row(change, project_id, sequence, now))
         tx.insert_operation(_operation_row(change, project_id, actor_id, parsed, head.revision_id, "committed", now))
         tx.set_head(project_id, change.revision_id, sequence)
+        if parsed.type == "ApplyProposal":
+            self._proposal_applied(tx, project_id, parsed.args.proposal_id, change.revision_id)
         return CommitResult(201, project_id, change.revision_id, head.revision_id, change.operation_id, sequence, False)
+
+    def _proposal(self, tx, project_id: str, command: Any) -> ProposalInput | None:
+        """The proposal an ``ApplyProposal`` names, read through the step source (D099)."""
+        if self.proposals is None or not (isinstance(command, dict) and command.get("type") == "ApplyProposal" and isinstance(command.get("args"), dict)):
+            return None
+        proposal_id = command["args"].get("proposal_id")
+        if not (isinstance(proposal_id, str) and is_canonical_uuid(proposal_id)):
+            return None  # propose reports the argument
+        return self.proposals.get(tx, project_id, proposal_id)
+
+    def _proposal_applied(self, tx, project_id: str, proposal_id: str, revision_id: str) -> None:
+        """Hook in the commit transaction, after the revision is written (MODEL-007 §9.3).
+
+        ``API-002`` appends the proposal's ``applied`` event with ``revision_id`` here; a failure
+        here must roll back the whole commit. Empty until then.
+        """
 
     # --- price books (EST-001 §5; artifacts.md §8.2) ----------------------------
 

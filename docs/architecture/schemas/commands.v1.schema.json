@@ -143,6 +143,59 @@
       "title": "AddSectionArgs",
       "type": "object"
     },
+    "ApplyProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "$ref": "#/$defs/ApplyProposalArgs"
+        },
+        "base_revision_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Base Revision Id",
+          "type": "string"
+        },
+        "command_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "project_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "ApplyProposal",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command_id",
+        "project_id",
+        "base_revision_id",
+        "type",
+        "args"
+      ],
+      "title": "ApplyProposal",
+      "type": "object"
+    },
+    "ApplyProposalArgs": {
+      "additionalProperties": false,
+      "description": "D092: the proposal whose stored steps are applied (MODEL-007 §5.1).",
+      "properties": {
+        "proposal_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Proposal Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id"
+      ],
+      "title": "ApplyProposalArgs",
+      "type": "object"
+    },
     "ConnectionTypeArgs": {
       "additionalProperties": false,
       "description": "D054, D059: a type per junction class, never per connection (CONN-001 §8.1).",
@@ -874,6 +927,7 @@
     "mapping": {
       "AddOpening": "#/$defs/AddOpening",
       "AddSection": "#/$defs/AddSection",
+      "ApplyProposal": "#/$defs/ApplyProposal",
       "CreateReferenceProject": "#/$defs/CreateReferenceProject",
       "RemoveOpening": "#/$defs/RemoveOpening",
       "SetConnectionType": "#/$defs/SetConnectionType",
@@ -931,6 +985,9 @@
     },
     {
       "$ref": "#/$defs/RemoveOpening"
+    },
+    {
+      "$ref": "#/$defs/ApplyProposal"
     }
   ],
   "title": "Command envelopes, model schema version 3 (MODEL-003, MODEL-005, MODEL-006)"

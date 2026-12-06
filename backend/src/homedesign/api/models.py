@@ -25,7 +25,7 @@ class _Strict(BaseModel):
 
 
 class Command(RootModel[AnyCommand]):
-    """Any VS-01 command envelope, discriminated by `type` (interfaces.md §2)."""
+    """Any command envelope, discriminated by `type` (interfaces.md §2)."""
 
 
 class CreateProjectRequest(RootModel[CreateReferenceProject]):
@@ -151,6 +151,15 @@ class PreviewWarning(_Strict):
     message: str
 
 
+class PreviewStep(_Strict):
+    """One step of an `ApplyProposal` (MODEL-007 §6): `args` as stored, so a step reference stays `{"created_by_step": j}`."""
+
+    type: str
+    args: dict[str, Any]
+    classification: str
+    is_noop: bool
+
+
 class PreviewResponse(_Strict):
     preview_token: str
     expires_at: str
@@ -172,6 +181,10 @@ class PreviewResponse(_Strict):
         "possibly empty (interfaces.md §3, DEP-001 §6). The others are reused unchanged.",
     )
     warnings: list[PreviewWarning]
+    steps: list[PreviewStep] | None = Field(
+        description="`ApplyProposal` only: its steps in order, each with its own classification and `is_noop` (MODEL-007 §6); "
+        "null for every other command.",
+    )
 
 
 class RevisionSummary(_Strict):

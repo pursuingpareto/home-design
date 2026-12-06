@@ -42,9 +42,9 @@ UI must visibly label `STALE`, `COMPUTING`, `FAILED`, or `UNAVAILABLE`; it may s
 - Classification is rule-based, versioned, conservative, and server-enforced; future AI may suggest classification but cannot override it.
 - For VS-01, any footprint/roof/grid change that regenerates framing is treated as **consequential** by default, until a more nuanced policy is approved.
 
-### 4.1 Classification table (`vs02b-change-classes-1`)
+### 4.1 Classification table (`vs03-change-classes-1`)
 
-Approved from [MODEL-003](../implementation/tasks/MODEL-003.md) §10, item 7, as `vs01-change-classes-1`, replaced in VS-02 by `vs02-change-classes-1` ([D057](../product/decisions/D057-vs02-frame-command-roof-classification.md), MODEL-005 §7.3), and in VS-02b by `vs02b-change-classes-1` ([MODEL-006](../implementation/tasks/MODEL-006.md) §8.4, approved as §13 item 11). The server applies this table; clients cannot override it.
+Approved from [MODEL-003](../implementation/tasks/MODEL-003.md) §10, item 7, as `vs01-change-classes-1`, replaced in VS-02 by `vs02-change-classes-1` ([D057](../product/decisions/D057-vs02-frame-command-roof-classification.md), MODEL-005 §7.3), in VS-02b by `vs02b-change-classes-1` ([MODEL-006](../implementation/tasks/MODEL-006.md) §8.4, approved as §13 item 11), and in VS-03 by `vs03-change-classes-1` ([MODEL-007](../implementation/tasks/MODEL-007.md) §8, approved as §13 item 10). The server applies this table; clients cannot override it.
 
 | Command | Class | Reason |
 |---|---|---|
@@ -62,6 +62,7 @@ Approved from [MODEL-003](../implementation/tasks/MODEL-003.md) §10, item 7, as
 | `SetConnectionType` | consequential | Changes every connection of a junction class, with per-piece budget implications ([D059](../product/decisions/D059-vs02-junction-rules-connection-type-command.md)) |
 | `UndoToRevision` | consequential | Can change anything ([D044](../product/decisions/D044-undo-to-revision.md)) |
 | `CreateReferenceProject` | consequential | Creates the whole model |
+| `ApplyProposal` | consequential | The AI, not the user, chose the edit, so approval always goes through the preview token, whatever its steps' classes ([D092](../product/decisions/D092-vs03-applying-a-proposal.md)) |
 
 `SetConnectionType` was added in VS-02 ([D059](../product/decisions/D059-vs02-junction-rules-connection-type-command.md), [CONN-001](../implementation/tasks/CONN-001.md)) within version `vs02-change-classes-1`, as D057 anticipated.
 
@@ -71,7 +72,7 @@ VS-02b's `vs02b-change-classes-1` keeps every row of `vs02-change-classes-1` and
 - A no-op never requires confirmation ([D045](../product/decisions/D045-no-op-commits.md)).
 - Every preview and commit result records the table version. Changing the table, for example once professional approvals exist and must make some routine edits consequential, means publishing a new version and updating this section.
 
-**VS-03, not yet implemented** ([MODEL-007](../implementation/tasks/MODEL-007.md) §8, approved as §13 item 10, 2026-12-06): `vs03-change-classes-1` will replace this version. It keeps every row above and adds `ApplyProposal` as **consequential**, because the AI, not the user, chose the edit, so approval always goes through the preview token whatever its steps' classes ([D092](../product/decisions/D092-vs03-applying-a-proposal.md)). The row joins the table when implemented.
+VS-03's `vs03-change-classes-1` keeps every row of `vs02b-change-classes-1` and adds `ApplyProposal` ([MODEL-007](../implementation/tasks/MODEL-007.md) §8). A proposal's preview lists each step with its own class from this table, but the command's class is always `consequential`. Every preview and commit records the new version, including those of the 14 earlier commands, whose classes do not change.
 
 ## 5. Change protocol
 

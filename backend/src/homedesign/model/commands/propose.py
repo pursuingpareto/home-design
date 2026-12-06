@@ -22,10 +22,10 @@ from ..limits import RECORD_SCHEMA_VERSIONS
 from ..paths import EntityStep, render
 from ..schema import Snapshot
 from ..validation import Issue, ValidationResult, _Collector, validate_value
-from .envelope import parse_command, reject
+from .envelope import ProposalInput, parse_command, reject
 from .mint import mint
 
-CLASSIFICATION_VERSION = "vs02b-change-classes-1"  # dependencies.md §4.1, D057, MODEL-006 §8.4
+CLASSIFICATION_VERSION = "vs03-change-classes-1"  # dependencies.md §4.1, D057, MODEL-006 §8.4, MODEL-007 §8
 CLASSIFICATION = {
     "AddSection": "routine",
     # D069: regenerate only their own wall's framing; no member, connection, or other wall changes.
@@ -45,6 +45,8 @@ CLASSIFICATION = {
     "SetConnectionType": "consequential",
     "UndoToRevision": "consequential",
     "CreateReferenceProject": "consequential",
+    # D092: the AI, not the user, chose the edit, so approval always goes through the preview token.
+    "ApplyProposal": "consequential",
 }
 WARNINGS = (
     {
@@ -99,6 +101,7 @@ class CandidateChange:
     wall_framing: _GeneratedDiff
     classification_version: str = CLASSIFICATION_VERSION
     warnings: tuple[dict[str, str], ...] = WARNINGS
+    steps: tuple[dict[str, Any], ...] | None = None  # ApplyProposal only (MODEL-007 §6)
 
     @property
     def confirmation_required(self) -> bool:
@@ -120,6 +123,7 @@ class CandidateChange:
             "walls": self.walls.to_dict(),
             "wall_framing": self.wall_framing.to_dict(),
             "warnings": [dict(w) for w in self.warnings],
+            "steps": None if self.steps is None else [copy.deepcopy(s) for s in self.steps],
         }
 
 
@@ -557,11 +561,20 @@ def command_hash(command: Any) -> str:
 # --- public API --------------------------------------------------------------
 
 
-def propose(base: Snapshot, command: Any, *, actor_id: str, at: str, target: Snapshot | None = None) -> ProposeResult:
+def propose(
+    base: Snapshot,
+    command: Any,
+    *,
+    actor_id: str,
+    at: str,
+    target: Snapshot | None = None,
+    proposal: ProposalInput | None = None,
+) -> ProposeResult:
     """Apply a command to ``base`` and return the validated candidate or a rejection.
 
     ``command`` is the parsed JSON envelope. ``at`` (RFC 3339 UTC) becomes ``created_at``.
-    ``target`` is the snapshot of ``args.target_revision_id`` for ``UndoToRevision``.
+    ``target`` is the snapshot of ``args.target_revision_id`` for ``UndoToRevision``, and
+    ``proposal`` the stored proposal ``args.proposal_id`` names for ``ApplyProposal`` (D099).
     Never raises for any ``command`` value.
     """
     # interfaces.md §7.1: a stale base is rejected before anything is computed.
@@ -574,6 +587,10 @@ def propose(base: Snapshot, command: Any, *, actor_id: str, at: str, target: Sna
         return _rejected(reject("type", codes.INVALID_ENUM, "CreateReferenceProject uses the creation envelope (propose_create).", parsed.type))
     if parsed.project_id != base.project_id:
         return _rejected(reject("project_id", codes.DANGLING_REFERENCE, "project_id does not match the base snapshot.", parsed.project_id))
+    if parsed.type == "ApplyProposal":
+        from .proposal import apply_proposal  # MODEL-007: runs propose() per step
+
+        return apply_proposal(base, parsed, actor_id=actor_id, at=at, proposal=proposal)
 
     ctx = _Context(base, parsed, actor_id, target)
     draft = base.model_dump(mode="json")

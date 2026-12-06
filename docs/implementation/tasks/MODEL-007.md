@@ -1,6 +1,6 @@
 # MODEL-007 — `ApplyProposal`: applying a proposal's steps as one command
 
-**Status:** Agreed (2026-12-06), not yet implemented. Proposals 1 and 2 were decided as recommended ([D099](../../product/decisions/D099-vs03-proposal-step-source.md), [D100](../../product/decisions/D100-vs03-proposal-step-error-paths.md)), proposal 3 as the alternative, step references ([D101](../../product/decisions/D101-vs03-step-references.md), amending D092), and routine items 4–11 were approved together, all on 2026-12-06. The contracts are recorded in interfaces.md §2, §3, and §7.1, dependencies.md §4.1, and building-model.md §6.1, each marked "not yet implemented".  
+**Status:** Done (2026-12-06). Agreed the same day: proposals 1 and 2 were decided as recommended ([D099](../../product/decisions/D099-vs03-proposal-step-source.md), [D100](../../product/decisions/D100-vs03-proposal-step-error-paths.md)), proposal 3 as the alternative, step references ([D101](../../product/decisions/D101-vs03-step-references.md), amending D092), and routine items 4–11 were approved together, all on 2026-12-06. The contracts are recorded in interfaces.md §2, §3, and §7.1, dependencies.md §4.1, and building-model.md §6.1. Implemented measurements are in §10.  
 **Owner module:** `model` (the composite command, its checks, its preview fields, the classification table); `project` (reading a proposal's steps through a step source, §4)  
 **Slice:** VS-03 ([vs-03.md](../acceptance-tests/vs-03.md), agreed 2026-12-06)  
 **Depends on:** VS-02b (complete). No VS-03 task: this is the first (vs-03.md §19).  
@@ -231,7 +231,19 @@ Measured on this branch's base (`f429d79`, 2026-12-06), in-process with the memo
 | 19 steps: remove every window | 1,758 ms | 1,679 ms | 21 kB | all but `timber_schedule` |
 | 20 steps: `SetOpening` on every opening | 2,013 ms | 1,921 ms | 7.4 kB | all but `timber_schedule` |
 
-For comparison, the service's preview of the same single `SetOpening` took 181 ms. Preview and commit each run the steps once, so a 20-step proposal costs about 4 s in-process from preview to commit. The cap of 20 keeps that bounded; `TEST-004` measures on CI and sets the ceilings (vs-03.md item 15).
+For comparison, the service's preview of the same single `SetOpening` took 181 ms.
+
+**Implemented (2026-12-06,** on `ea3d6c9` plus this task's change, same machine, median of 5): `propose` with the `ApplyProposal` command, and the service's preview (which adds `impacted_artifacts` and the token). Body is the diff, impact, and step list, now with each step's `args`.
+
+| Case | `propose` | Service preview | Body |
+|---|---|---|---|
+| 1 step: `SetOpening` | 113 ms | 181 ms | 0.77 kB |
+| 3 steps: `SetWallAssembly`, `SetOpening`, 40'-0" wide | 345 ms | 431 ms | 106 kB |
+| 19 steps: remove every window | 1,540 ms | 1,634 ms | 22 kB |
+| 20 steps: `SetOpening` on every opening | 1,820 ms | 1,920 ms | 10 kB |
+| 2 steps: "use 10×10 posts" (§5.5) | 220 ms | 293 ms | 3.6 kB |
+
+The same `SetOpening` sent alone previews in 162 ms, and committing the 20-step proposal (re-running the steps under the row lock, then deriving the artifacts) took 1,973 ms. The figures are in line with the prototype's; the 10×10 case is slower than the prototype's 146 ms because that figure covered the steps only, not the final diff. Preview and commit each run the steps once, so a 20-step proposal costs about 4 s in-process from preview to commit. The cap of 20 keeps that bounded; `TEST-004` measures on CI and sets the ceilings (vs-03.md item 15).
 
 ## 11. Acceptance criteria and automated tests
 
@@ -287,7 +299,7 @@ The property sequences over proposals and the budgets are `TEST-004`'s (vs-03.md
 10. **Classification and export** (§8): `vs03-change-classes-1` with `ApplyProposal` consequential; regenerated command schema, OpenAPI, and `schema.d.ts`.
 11. **Service integration** (§9): the proposal read inside the preview and commit transactions; the audit through the stored envelope; the `applied`-event hook left for `API-002`.
 
-The judgment items are recorded as [D099](../../product/decisions/D099-vs03-proposal-step-source.md)–[D101](../../product/decisions/D101-vs03-step-references.md). The approved contracts are recorded in interfaces.md §2, §3, and §7.1, dependencies.md §4.1, and building-model.md §6.1, each marked "not yet implemented" and kept out of the tables that tests compare with the code (the §6.1 code table and the §4.1 classification table); the implementation moves the new codes and the `ApplyProposal` row into those tables and removes the markers.
+The judgment items are recorded as [D099](../../product/decisions/D099-vs03-proposal-step-source.md)–[D101](../../product/decisions/D101-vs03-step-references.md). The approved contracts are recorded in interfaces.md §2, §3, and §7.1, dependencies.md §4.1, and building-model.md §6.1, each marked "not yet implemented" and kept out of the tables that tests compare with the code (the §6.1 code table and the §4.1 classification table); the implementation moves the new codes and the `ApplyProposal` row into those tables and removes the markers. **Done (2026-12-06):** the codes and the row are in those tables, and the markers are gone.
 
 **Noted for later task files** (not MODEL-007 questions):
 

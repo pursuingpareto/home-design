@@ -21,7 +21,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs02b-change-classes-1",
+    "classification_version": "vs03-change-classes-1",
     "command_hash": "sha256:d4f0e0e25d8ca61b03ecdcff0c1c3c079e24d938bb4e6fac376cc84b609bb342",
     "confirmation_required": true,
     "connections": {
@@ -44,6 +44,7 @@
     },
     "preview_token": "eyJhY3Rvcl9pZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsImJhc2VfcmV2aXNpb25faWQiOiI3ZGIwOTNkNC1kNWI2LTU4ZGEtYTgzMy1mODhmNzllMTFhMTIiLCJjb21tYW5kX2hhc2giOiJzaGEyNTY6ZDRmMGUwZTI1ZDhjYTYxYjAzZWNkY2ZmMGMxYzNjMDc5ZTI0ZDkzOGJiNGU2ZmFjMzc2Y2M4NGI2MDliYjM0MiIsImV4cGlyZXNfYXQiOiIyMDI2LTExLTE5VDEyOjE1OjAwLjAwMDAwMFoiLCJwcm9qZWN0X2lkIjoiNmYxZTJkM2MtNGI1YS00OTg3LThhNmItNWM0ZDNlMmYxYTBiIn0.Wfl1xzQMIJvxyz4QTACgTbIr6JxlZ2II1R1SKE5zJ3k",
     "revision_id": "19a15581-2e68-54a2-8092-12e1df5448e9",
+    "steps": null,
     "wall_framing": {
       "added": [
         {
@@ -29230,7 +29231,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs02b-change-classes-1",
+    "classification_version": "vs03-change-classes-1",
     "command_hash": "sha256:79f19014c919054ea57b5e298c4f89bc975a9697fdac44ed95b60a9e273eef34",
     "confirmation_required": true,
     "connections": {
@@ -29663,6 +29664,7 @@
     },
     "preview_token": "eyJhY3Rvcl9pZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsImJhc2VfcmV2aXNpb25faWQiOiI3ZGIwOTNkNC1kNWI2LTU4ZGEtYTgzMy1mODhmNzllMTFhMTIiLCJjb21tYW5kX2hhc2giOiJzaGEyNTY6NzlmMTkwMTRjOTE5MDU0ZWE1N2I1ZTI5OGM0Zjg5YmM5NzVhOTY5N2ZkYWM0NGVkOTViNjBhOWUyNzNlZWYzNCIsImV4cGlyZXNfYXQiOiIyMDI2LTExLTE5VDEyOjE1OjAwLjAwMDAwMFoiLCJwcm9qZWN0X2lkIjoiNmYxZTJkM2MtNGI1YS00OTg3LThhNmItNWM0ZDNlMmYxYTBiIn0.G_JZTHhA4wbsKJDFB5EX8A-i4JscCz9ESR022663wDA",
     "revision_id": "599892be-98b9-50e5-9cee-a1a767ce2d6f",
+    "steps": null,
     "wall_framing": {
       "added": [],
       "removed": [],
@@ -31157,7 +31159,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs02b-change-classes-1",
+    "classification_version": "vs03-change-classes-1",
     "command_hash": "sha256:72f576af3d06545e5a690c47774b7c804cd49ea9f97c883f4244b0d8feac0c2f",
     "confirmation_required": true,
     "connections": {
@@ -33801,6 +33803,7 @@
     },
     "preview_token": "eyJhY3Rvcl9pZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsImJhc2VfcmV2aXNpb25faWQiOiI3ZGIwOTNkNC1kNWI2LTU4ZGEtYTgzMy1mODhmNzllMTFhMTIiLCJjb21tYW5kX2hhc2giOiJzaGEyNTY6NzJmNTc2YWYzZDA2NTQ1ZTVhNjkwYzQ3Nzc0YjdjODA0Y2Q0OWVhOWY5N2M4ODNmNDI0NGIwZDhmZWFjMGMyZiIsImV4cGlyZXNfYXQiOiIyMDI2LTExLTE5VDEyOjE1OjAwLjAwMDAwMFoiLCJwcm9qZWN0X2lkIjoiNmYxZTJkM2MtNGI1YS00OTg3LThhNmItNWM0ZDNlMmYxYTBiIn0.1ozCRmxHv2_PoDbfAvA8d1PBmC_ugqpCAc4eWgv2R-Q",
     "revision_id": "f71e6292-81a1-5b90-ae56-bb068a4a91fb",
+    "steps": null,
     "wall_framing": {
       "added": [],
       "removed": [
@@ -77916,7 +77919,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs02b-change-classes-1",
+    "classification_version": "vs03-change-classes-1",
     "command_hash": "sha256:66a6c2bf9aec40720f853d390457f6fa57fcea481ba299e6e8530028a05b8441",
     "confirmation_required": true,
     "connections": {
@@ -78000,6 +78003,7 @@
     },
     "preview_token": "eyJhY3Rvcl9pZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsImJhc2VfcmV2aXNpb25faWQiOiI3ZGIwOTNkNC1kNWI2LTU4ZGEtYTgzMy1mODhmNzllMTFhMTIiLCJjb21tYW5kX2hhc2giOiJzaGEyNTY6NjZhNmMyYmY5YWVjNDA3MjBmODUzZDM5MDQ1N2Y2ZmE1N2ZjZWE0ODFiYTI5OWU2ZTg1MzAwMjhhMDViODQ0MSIsImV4cGlyZXNfYXQiOiIyMDI2LTExLTE5VDEyOjE1OjAwLjAwMDAwMFoiLCJwcm9qZWN0X2lkIjoiNmYxZTJkM2MtNGI1YS00OTg3LThhNmItNWM0ZDNlMmYxYTBiIn0.qhI-cQVtj9axK23LL2ywtPAlGvxqxwd7KcdikgcBthc",
     "revision_id": "61a7753a-fa79-5725-88e0-576c555767bd",
+    "steps": null,
     "wall_framing": {
       "added": [],
       "removed": [],
@@ -79085,7 +79089,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs02b-change-classes-1",
+    "classification_version": "vs03-change-classes-1",
     "command_hash": "sha256:d285e4d00e27a2decccee403429fd2877e81cbdf554e4bc407ff8193e4e45d3d",
     "confirmation_required": true,
     "connections": {
@@ -79580,6 +79584,7 @@
     },
     "preview_token": "eyJhY3Rvcl9pZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsImJhc2VfcmV2aXNpb25faWQiOiI3ZGIwOTNkNC1kNWI2LTU4ZGEtYTgzMy1mODhmNzllMTFhMTIiLCJjb21tYW5kX2hhc2giOiJzaGEyNTY6ZDI4NWU0ZDAwZTI3YTJkZWNjY2VlNDAzNDI5ZmQyODc3ZTgxY2JkZjU1NGU0YmM0MDdmZjgxOTNlNGU0NWQzZCIsImV4cGlyZXNfYXQiOiIyMDI2LTExLTE5VDEyOjE1OjAwLjAwMDAwMFoiLCJwcm9qZWN0X2lkIjoiNmYxZTJkM2MtNGI1YS00OTg3LThhNmItNWM0ZDNlMmYxYTBiIn0.Yh5fuIiqGzSuqa4B_2TWo_tKwe8NjIFdS5K_zUF2iJU",
     "revision_id": "58fa1610-85ca-5164-8c8c-1fc6e63ecb04",
+    "steps": null,
     "wall_framing": {
       "added": [],
       "removed": [],

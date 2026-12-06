@@ -11,11 +11,12 @@ from .errors import (
     ProjectError,
     RevisionConflict,
 )
+from .proposals import MemoryProposalSource, ProposalSource
 from .service import CommitResult, PreviewResult, ProjectService
 from .store import MemoryStore, OperationRow, ProjectRow, RevisionRow
 
 __all__ = [
-    "CommandRejected", "CommitResult", "CorruptRevision", "IdempotencyConflict", "MemoryStore", "NotFound",
-    "OperationRow", "PreviewExpired", "PreviewInvalid", "PreviewRequired", "PreviewResult", "ProjectError",
+    "CommandRejected", "CommitResult", "CorruptRevision", "IdempotencyConflict", "MemoryProposalSource", "MemoryStore", "NotFound",
+    "OperationRow", "PreviewExpired", "PreviewInvalid", "PreviewRequired", "PreviewResult", "ProjectError", "ProposalSource",
     "ProjectRow", "ProjectService", "RevisionConflict", "RevisionRow",
 ]

@@ -220,6 +220,29 @@ export interface components {
             /** Nominal Label */
             nominal_label: string;
         };
+        /** ApplyProposal */
+        ApplyProposal: {
+            args: components["schemas"]["ApplyProposalArgs"];
+            /** Base Revision Id */
+            base_revision_id: string;
+            /** Command Id */
+            command_id: string;
+            /** Project Id */
+            project_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ApplyProposal";
+        };
+        /**
+         * ApplyProposalArgs
+         * @description D092: the proposal whose stored steps are applied (MODEL-007 §5.1).
+         */
+        ApplyProposalArgs: {
+            /** Proposal Id */
+            proposal_id: string;
+        };
         /** AreaWeightedFigure */
         AreaWeightedFigure: {
             /** Missing Inputs */
@@ -631,13 +654,13 @@ export interface components {
         };
         /**
          * Command
-         * @description Any VS-01 command envelope, discriminated by `type` (interfaces.md §2).
+         * @description Any command envelope, discriminated by `type` (interfaces.md §2).
          */
-        Command: components["schemas"]["CreateReferenceProject"] | components["schemas"]["SetFootprintDimensions"] | components["schemas"]["SetStoryHeights"] | components["schemas"]["SetGableRoofParameters"] | components["schemas"]["SetTimberGrid"] | components["schemas"]["SetMemberSection"] | components["schemas"]["SetFrameParameters"] | components["schemas"]["SetConnectionType"] | components["schemas"]["AddSection"] | components["schemas"]["UndoToRevision"] | components["schemas"]["SetWallAssembly"] | components["schemas"]["AddOpening"] | components["schemas"]["SetOpening"] | components["schemas"]["RemoveOpening"];
+        Command: components["schemas"]["CreateReferenceProject"] | components["schemas"]["SetFootprintDimensions"] | components["schemas"]["SetStoryHeights"] | components["schemas"]["SetGableRoofParameters"] | components["schemas"]["SetTimberGrid"] | components["schemas"]["SetMemberSection"] | components["schemas"]["SetFrameParameters"] | components["schemas"]["SetConnectionType"] | components["schemas"]["AddSection"] | components["schemas"]["UndoToRevision"] | components["schemas"]["SetWallAssembly"] | components["schemas"]["AddOpening"] | components["schemas"]["SetOpening"] | components["schemas"]["RemoveOpening"] | components["schemas"]["ApplyProposal"];
         /** CommitRequest */
         CommitRequest: {
             /** Command */
-            command: components["schemas"]["CreateReferenceProject"] | components["schemas"]["SetFootprintDimensions"] | components["schemas"]["SetStoryHeights"] | components["schemas"]["SetGableRoofParameters"] | components["schemas"]["SetTimberGrid"] | components["schemas"]["SetMemberSection"] | components["schemas"]["SetFrameParameters"] | components["schemas"]["SetConnectionType"] | components["schemas"]["AddSection"] | components["schemas"]["UndoToRevision"] | components["schemas"]["SetWallAssembly"] | components["schemas"]["AddOpening"] | components["schemas"]["SetOpening"] | components["schemas"]["RemoveOpening"];
+            command: components["schemas"]["CreateReferenceProject"] | components["schemas"]["SetFootprintDimensions"] | components["schemas"]["SetStoryHeights"] | components["schemas"]["SetGableRoofParameters"] | components["schemas"]["SetTimberGrid"] | components["schemas"]["SetMemberSection"] | components["schemas"]["SetFrameParameters"] | components["schemas"]["SetConnectionType"] | components["schemas"]["AddSection"] | components["schemas"]["UndoToRevision"] | components["schemas"]["SetWallAssembly"] | components["schemas"]["AddOpening"] | components["schemas"]["SetOpening"] | components["schemas"]["RemoveOpening"] | components["schemas"]["ApplyProposal"];
             /**
              * Preview Token
              * @description Required for consequential commands that are not no-ops (D047).
@@ -1690,10 +1713,31 @@ export interface components {
             preview_token: string;
             /** Revision Id */
             revision_id: string | null;
+            /**
+             * Steps
+             * @description `ApplyProposal` only: its steps in order, each with its own classification and `is_noop` (MODEL-007 §6); null for every other command.
+             */
+            steps: components["schemas"]["PreviewStep"][] | null;
             wall_framing: components["schemas"]["WallFramingChanges"];
             walls: components["schemas"]["WallChanges"];
             /** Warnings */
             warnings: components["schemas"]["PreviewWarning"][];
+        };
+        /**
+         * PreviewStep
+         * @description One step of an `ApplyProposal` (MODEL-007 §6): `args` as stored, so a step reference stays `{"created_by_step": j}`.
+         */
+        PreviewStep: {
+            /** Args */
+            args: {
+                [key: string]: unknown;
+            };
+            /** Classification */
+            classification: string;
+            /** Is Noop */
+            is_noop: boolean;
+            /** Type */
+            type: string;
         };
         /** PreviewWarning */
         PreviewWarning: {
