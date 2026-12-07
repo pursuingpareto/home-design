@@ -15,9 +15,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from homedesign.model.commands import content_equal, run_steps
-from homedesign.model.paths import render
+from homedesign.model.paths import EntityAddresser, render
 from homedesign.model.schema import Snapshot
-from homedesign.model.validation import ValidationResult
+from homedesign.model.validation import ValidationResult, _Collector, _scan_raw, text_problem
 
 from .context import build_context
 from .engine import (
@@ -131,7 +131,8 @@ def check_reply(reply: EngineReply | RawReply) -> tuple[Any, dict[str, Any] | No
         if name not in value:
             return value, _malformed(name)
     for name in sorted(set(value) - set(_REPLY_FIELDS)):
-        return value, _malformed(render([name]))
+        # A key the store cannot hold is reported at the object's path, as the scan below does (D114).
+        return value, _malformed("" if text_problem(name) is not None else render([name]))
     if not isinstance(value["explanation"], str):
         return value, _malformed("explanation")
     if not isinstance(value["steps"], list):
@@ -145,6 +146,12 @@ def check_reply(reply: EngineReply | RawReply) -> tuple[Any, dict[str, Any] | No
             return value, _malformed(name, len(text))
     if not value["steps"] and value["no_change_reason"] is None:
         return value, _malformed("no_change_reason")  # the engine must say why it proposes nothing
+    # API-003 §6 (D113): the parser-level scan, as for a client's body. U+0000 or a lone surrogate
+    # anywhere in the reply is malformed at that string's path (the object's path for a key).
+    found = _Collector()
+    _scan_raw(value, [], EntityAddresser(None, []), found, set())
+    if found.issues:
+        return value, _malformed(found.issues[0].path)  # the first, in the reply's order
     return value, None
 
 
@@ -200,8 +207,8 @@ def decide(
         reply = engine.propose(EngineRequest(request_text, context, tuple(thread), tuple(attempts)), deadline=deadline)
         identity = reply.identity or engine.identity
         value, problem = check_reply(reply)
-        if isinstance(value, dict) and isinstance(value.get("explanation"), str):
-            explanation = value["explanation"]
+        if isinstance(value, dict) and isinstance(value.get("explanation"), str) and text_problem(value["explanation"]) is None:
+            explanation = value["explanation"]  # an explanation the store cannot hold is never kept (API-003 §6)
         else:
             explanation = ""
         if problem is not None:

@@ -1,4 +1,4 @@
-"""Validation codes (D035; stage 5 added by D046; version 2 codes from MODEL-005 §6; version 3 from MODEL-006 §5–6; proposal codes from MODEL-007 §7.1; proposal request codes from API-002 §11).
+"""Validation codes (D035; stage 5 added by D046; version 2 codes from MODEL-005 §6; version 3 from MODEL-006 §5–6; proposal codes from MODEL-007 §7.1; proposal request codes from API-002 §11; INVALID_CHARACTER from API-003).
 
 The detail-code catalog here must match building-model.md §6.1 exactly; a test
 enforces that. Each detail code belongs to one stage, and the stage determines
@@ -44,6 +44,7 @@ INVALID_SLUG = "INVALID_SLUG"
 INVALID_DATE = "INVALID_DATE"
 PROPOSAL_STEP_NOT_ALLOWED = "PROPOSAL_STEP_NOT_ALLOWED"  # MODEL-007 §7.1 (D092)
 EMPTY_TEXT = "EMPTY_TEXT"  # API-002 §11: a request text with no character that is not white space
+INVALID_CHARACTER = "INVALID_CHARACTER"  # API-003 (D113, D114): a string or object key contains U+0000
 
 # Stage 2 — referential
 DUPLICATE_ID = "DUPLICATE_ID"
@@ -127,6 +128,7 @@ CATALOG: dict[str, Stage] = {
     INVALID_DATE: Stage.SYNTACTIC,
     PROPOSAL_STEP_NOT_ALLOWED: Stage.SYNTACTIC,
     EMPTY_TEXT: Stage.SYNTACTIC,
+    INVALID_CHARACTER: Stage.SYNTACTIC,
     DUPLICATE_ID: Stage.REFERENTIAL,
     DANGLING_REFERENCE: Stage.REFERENTIAL,
     WRONG_REFERENCE_KIND: Stage.REFERENTIAL,

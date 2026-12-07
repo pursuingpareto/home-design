@@ -7,6 +7,8 @@ snapshots are stored as JSON values (``Snapshot.model_dump(mode="json")``).
 from __future__ import annotations
 
 import copy
+import dataclasses
+import re
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -164,6 +166,43 @@ class DuplicateEvent(Exception):
     """The proposal already has its event (API-002 §4.2). In PostgreSQL the transaction is aborted."""
 
 
+class UnstorableText(ValueError):
+    """The memory store's counterpart of PostgreSQL refusing U+0000 (``text`` and ``jsonb``) or a lone
+    surrogate (not UTF-8). An unexpected error: a route reports it as 500 ``INTERNAL`` (API-003 §7)."""
+
+
+_UNSTORABLE = re.compile(r"[\x00\ud800-\udfff]")
+_CONTAINERS = (dict, list, tuple)
+
+
+def _unstorable(text: str) -> bool:
+    # An ASCII string cannot hold a surrogate, and `in` is much faster than a search (API-003 §11 notes).
+    return ("\x00" in text) if text.isascii() else _UNSTORABLE.search(text) is not None
+
+
+def _check_storable(row: Any) -> None:
+    """Raise ``UnstorableText`` if a string or key anywhere in ``row`` (a row object, or a dict for a
+    price book) holds a character PostgreSQL cannot store. Nothing should reach a store with one after
+    the parser-level scan (D113); this keeps the two stores failing alike if something does."""
+    if dataclasses.is_dataclass(row) and not isinstance(row, type):
+        row = [getattr(row, item.name) for item in dataclasses.fields(row)]
+    _walk([row])
+
+
+def _walk(container: Any) -> None:
+    # Numbers are skipped in the loop, without a call each: a snapshot and its artifacts are mostly numbers.
+    items = container.items() if type(container) is dict else ((None, child) for child in container)
+    for key, child in items:
+        if type(key) is str and _unstorable(key):
+            raise UnstorableText("A key holds U+0000 or a lone surrogate, which the store cannot hold.")
+        kind = type(child)
+        if kind is str:
+            if _unstorable(child):
+                raise UnstorableText("A string holds U+0000 or a lone surrogate, which the store cannot hold.")
+        elif kind in _CONTAINERS:
+            _walk(child)
+
+
 # --- in-memory -------------------------------------------------------------------
 
 
@@ -212,11 +251,13 @@ class _MemoryTx:
         return [o for o in self.operations if o.project_id == project_id]
 
     def insert_project(self, row):
+        _check_storable(row)
         if row.project_id in self.projects:
             raise ValueError("duplicate project")
         self.projects[row.project_id] = row
 
     def insert_revision(self, row):
+        _check_storable(row)
         if row.revision_id in self.revisions:
             raise ValueError("revisions are append-only")
         if any(r.project_id == row.project_id and r.sequence == row.sequence for r in self.revisions.values()):
@@ -224,6 +265,7 @@ class _MemoryTx:
         self.revisions[row.revision_id] = copy.deepcopy(row)
 
     def insert_operation(self, row):
+        _check_storable(row)
         if any(o.operation_id == row.operation_id for o in self.operations):
             raise ValueError("operations are append-only")
         if row.result in ("committed", "noop") and row.command_type != "CreateReferenceProject":
@@ -241,6 +283,7 @@ class _MemoryTx:
         return [copy.deepcopy(r) for (rev, kind, _), r in self.artifacts.items() if (rev, kind) == (revision_id, artifact_type)]
 
     def put_artifact(self, row):
+        _check_storable(row)
         self.artifacts.setdefault((row.revision_id, row.artifact_type, row.input_fingerprint), copy.deepcopy(row))
 
     def find_reusable_artifact(self, project_id, artifact_type, input_fingerprint, generator_version):
@@ -259,6 +302,7 @@ class _MemoryTx:
         return copy.deepcopy(max(versions, key=lambda r: r["version"])) if versions else None
 
     def insert_price_book(self, row):
+        _check_storable(row)
         key = (row["project_id"], row["version"])
         if key in self.price_books:
             raise ValueError("price books are append-only")
@@ -267,6 +311,7 @@ class _MemoryTx:
     # --- proposals (API-002 §4) ---
 
     def insert_proposal(self, row):
+        _check_storable(row)
         if row.proposal_id in self.proposals:
             raise DuplicateProposal()
         if self.find_proposal_by_key(row.project_id, row.actor_id, row.request_key) is not None:
@@ -293,6 +338,7 @@ class _MemoryTx:
         return [(copy.deepcopy(p), copy.deepcopy(self.proposal_events.get(p.proposal_id))) for p in rows[:limit]]
 
     def insert_proposal_event(self, row):
+        _check_storable(row)
         if row.proposal_id in self.proposal_events:
             raise DuplicateEvent()
         self.proposal_events[row.proposal_id] = copy.deepcopy(row)

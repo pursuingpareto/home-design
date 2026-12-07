@@ -8,6 +8,7 @@ input: no I/O, clock, or randomness, and independent of the order of ``entities`
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -146,27 +147,27 @@ def _validate_parsed(value: Any, max_depth: int) -> ValidationResult:
 
 
 def _scan_raw(value: Any, steps: list[str | int], addresser: EntityAddresser, out: _Collector, flagged: set[str]) -> None:
-    """Report parser-level problems: duplicate keys, non-finite numbers, lone surrogates."""
+    """Report parser-level problems: duplicate keys, non-finite numbers, lone surrogates, and U+0000 (D113)."""
     if isinstance(value, NonFinite) or (isinstance(value, float) and not math.isfinite(value)):
         path = addresser.path(steps)
         flagged.add(path)
         out.add(path, codes.NON_FINITE_NUMBER, "Numbers must be finite.")
         return
     if isinstance(value, str):
-        if _has_surrogate(value):
+        if (code := text_problem(value)) is not None:
             path = addresser.path(steps)
             flagged.add(path)
-            out.add(path, codes.MALFORMED_JSON, "String contains a lone surrogate (not I-JSON).")
+            out.add(path, code, _STRING_MESSAGES[code])
         return
     if isinstance(value, dict):
         if isinstance(value, DuplicateKeyDict):
             for key in value.duplicate_keys:
                 out.add(addresser.path([*steps, key]), codes.DUPLICATE_KEY, "Object key appears more than once.")
         for key, child in value.items():
-            if isinstance(key, str) and _has_surrogate(key):
-                path = addresser.path(steps)
+            if isinstance(key, str) and (code := text_problem(key)) is not None:
+                path = addresser.path(steps)  # the key cannot be addressed without the character
                 flagged.add(path)
-                out.add(path, codes.MALFORMED_JSON, "Object key contains a lone surrogate (not I-JSON).")
+                out.add(path, code, _KEY_MESSAGES[code])
                 continue
             _scan_raw(child, [*steps, key], addresser, out, flagged)
         return
@@ -175,8 +176,31 @@ def _scan_raw(value: Any, steps: list[str | int], addresser: EntityAddresser, ou
             _scan_raw(child, [*steps, index], addresser, out, flagged)
 
 
-def _has_surrogate(text: str) -> bool:
-    return any(0xD800 <= ord(char) <= 0xDFFF for char in text)
+# One pattern finds both characters the scan refuses: a lone surrogate (not I-JSON; the strict parser
+# keeps one as a single code point) and U+0000 (I-JSON, but PostgreSQL `text` and `jsonb` cannot hold it).
+_REFUSED_CHARACTER = re.compile(r"[\x00\ud800-\udfff]")
+_SURROGATE = re.compile(r"[\ud800-\udfff]")
+_STRING_MESSAGES = {
+    codes.MALFORMED_JSON: "String contains a lone surrogate (not I-JSON).",
+    codes.INVALID_CHARACTER: "String contains U+0000, which the project does not accept.",
+}
+_KEY_MESSAGES = {
+    codes.MALFORMED_JSON: "Object key contains a lone surrogate (not I-JSON).",
+    codes.INVALID_CHARACTER: "Object key contains U+0000, which the project does not accept.",
+}
+
+
+def text_problem(text: str) -> str | None:
+    """The detail code for a string or key the project refuses, or ``None`` (D113, D114).
+
+    ``MALFORMED_JSON`` for a lone surrogate, else ``INVALID_CHARACTER`` for U+0000: a string with
+    both gets one detail, the surrogate's."""
+    found = _REFUSED_CHARACTER.search(text)
+    if found is None:
+        return None
+    if found.group() != "\x00" or _SURROGATE.search(text, found.end()) is not None:
+        return codes.MALFORMED_JSON
+    return codes.INVALID_CHARACTER
 
 
 _PYDANTIC_CODE = {
@@ -206,6 +230,7 @@ _MESSAGES = {
     codes.INTEGER_OUT_OF_RANGE: "Must be an integer within ±(2^53 − 1).",
     codes.UNSUPPORTED_SCHEMA_VERSION: "Schema version is not supported.",
     codes.NON_FINITE_NUMBER: "Numbers must be finite.",
+    codes.INVALID_CHARACTER: "String contains U+0000, which the project does not accept.",
     codes.WRONG_TYPE: "Value has the wrong type or shape.",
     codes.INVALID_SLUG: "Must be a slug: lowercase letters and digits, in words joined by single hyphens (MODEL-006 §4.3).",
     codes.INVALID_DATE: "Must be an RFC 3339 full date, YYYY-MM-DD.",

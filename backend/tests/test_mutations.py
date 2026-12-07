@@ -322,6 +322,11 @@ CASES: list[Case] = [
     text_case("32a-too-large", lambda b: b + b" " * (4 * 1024 * 1024), VF,
               [Expect(codes.PAYLOAD_LIMIT_EXCEEDED, "")], only=True),
     doc_case("32b-too-deep", _deep, VF, [Expect(codes.PAYLOAD_LIMIT_EXCEEDED, "")], only=True),
+    # API-003 (D113, D114): U+0000 is valid JSON, but the project refuses it; the escape and the parsed value alike.
+    text_case("32c-u0000-escape", lambda b: b.replace(b'"nominal_label": "8x8"', b'"nominal_label": "8x\\u00008"'), VF,
+              [Expect(codes.INVALID_CHARACTER, epath(SECTION_8X8, "nominal_label"))], only=True),
+    doc_case("32d-u0000-value", _set(SECTION_8X8["id"], "nominal_label", "8x\u00008"), VF,
+             [Expect(codes.INVALID_CHARACTER, epath(SECTION_8X8, "nominal_label"))], only=True),
     doc_case("33-width-string", _set(FOOTPRINT["id"], "width_m", "36"), VF,
              [Expect(codes.WRONG_TYPE, epath(FOOTPRINT, "width_m"))], only=True),
     doc_case("34-ridge-axis-z", _set(ROOF["id"], "ridge_axis", "Z"), VF,
