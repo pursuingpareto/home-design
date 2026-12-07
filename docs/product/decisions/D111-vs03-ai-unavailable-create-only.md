@@ -1,6 +1,6 @@
 # D111 — VS-03 without an engine: only creating a proposal is unavailable; an AI status route
 
-**Status:** Confirmed  
+**Status:** Confirmed. The browser's part ("hides the panel") is refined by [D118](D118-vs03-browser-ai-off.md) (2026-12-07): the request box is hidden, and stored proposals stay reviewable in the panel.  
 **Date:** 2026-12-07  
 **Scope:** Which proposal routes return `AI_UNAVAILABLE` when no engine is configured or the provider fails, and how the browser learns whether the AI is available and which provider it uses. Chosen as the recommendation of [API-002](../../implementation/tasks/API-002.md) §17 (proposal 3).  
 **Refines:** [D095](D095-vs03-ai-engine.md) ("the proposal routes return a stable error … `AI_UNAVAILABLE`") and [vs-03.md](../../implementation/acceptance-tests/vs-03.md) AC3-08 ("proposal routes return `AI_UNAVAILABLE`"), which are read as "the route that asks the AI".

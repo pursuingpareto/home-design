@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D114. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D120. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -114,6 +114,12 @@
 - D112: [VS-03 the audit of proposal requests and decisions](D112-vs03-audit-of-requests-and-decisions.md) — the append-only proposal records and events are that audit; `operations` stays one row per commit attempt, now with `proposal_id`; refused requests leave only a content-free log line (approved from API-002 proposal 4, 2026-12-07).
 - D113: [Refuse U+0000 in JSON text](D113-refuse-u0000-in-json-text.md) — the parser-level scan refuses U+0000 in any string or key, so every JSON body with it gets a 422 before any work and snapshots with it are invalid at stage 1; engine replies follow the same rule; PostgreSQL cannot store it (approved from API-003 proposal 1, 2026-12-07).
 - D114: [The `INVALID_CHARACTER` detail code](D114-invalid-character-detail-code.md) — a new stage-1 code for D113, at the string's path (the object's for a key), with no `value` (approved from API-003 proposal 2, 2026-12-07).
+- D115: [VS-03 browser: the "Ask the AI" panel](D115-vs03-browser-proposal-panel.md) — at the top of the side column, on the head only: the request box and disclosure, the proposals newest first, and one open card (approved from UI-005 proposal 1, 2026-12-07).
+- D116: [VS-03 browser: inline review](D116-vs03-browser-inline-review.md) — an open proposal's card previews `ApplyProposal` at once and shows the confirmation dialog's content, with Approve and Reject at its end, not in a modal; the editors keep the modal (approved from UI-005 proposal 2, 2026-12-07).
+- D117: [VS-03 browser: before and after in the existing views](D117-vs03-browser-before-after-views.md) — during review the views show the proposal's result under a banner with a Before / After switch, picking off; closed proposals have Show result (approved from UI-005 proposal 3, 2026-12-07).
+- D118: [VS-03 browser: when the AI is off](D118-vs03-browser-ai-off.md) — no request box; no panel without stored proposals; otherwise the list and cards stay reviewable and approvable; refines D111 (approved from UI-005 proposal 4, 2026-12-07).
+- D119: [VS-03 browser: waiting for the AI](D119-vs03-browser-waiting-for-the-ai.md) — no cancel; elapsed seconds while the rest of the workspace works; network failures retried with the same request key; Try again after other failures (approved from UI-005 proposal 5, 2026-12-07).
+- D120: [VS-03 browser: "Ask again"](D120-vs03-browser-ask-again.md) — an out-of-date proposal's Ask again fills the request box as a follow-up with the same text; nothing is sent until Send (approved from UI-005 proposal 6, 2026-12-07).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
