@@ -17,6 +17,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from api_support import conforms, make_api
+from proposal_support import StoreSource
 from homedesign.model import codes, validate_value
 from homedesign.model.canonical import snapshot_fingerprint
 from homedesign.model.commands import (
@@ -615,9 +616,18 @@ def test_random_step_lists_never_raise(steps, is_open):
 # --- service tests (MemoryProposalSource; both stores) --------------------------------------------------
 
 
+@pytest.fixture(params=["memory-source", "store-source"])
+def source(request):
+    """API-002 §14 item 18: MODEL-007's ApplyProposal tests pass with either step source."""
+    return request.param
+
+
 class Setup:
-    def __init__(self, store, proposals=True):
-        self.source = MemoryProposalSource() if proposals else None
+    def __init__(self, store, source="memory-source", proposals=True):
+        if not proposals:
+            self.source = None
+        else:
+            self.source = MemoryProposalSource() if source == "memory-source" else StoreSource(store)
         self.svc = ProjectService(store, token_key=KEY, proposals=self.source)
         self.created = create(self.svc)
         self.pid = self.created.project_id
@@ -642,9 +652,9 @@ def three_steps(s: Setup):
     return [add_section(), step("SetMemberSection", role="POST", section_id={"created_by_step": 0}), set_opening(window, offset_m=window.offset_m + 0.1)]
 
 
-def test_one_revision_one_operation(store):
+def test_one_revision_one_operation(store, source):
     """§11 item 3 (AC3-03)."""
-    s = Setup(store)
+    s = Setup(store, source)
     prop = s.add(three_steps(s))
     command = s.command(prop)
     preview = s.svc.preview(s.pid, command, actor_id=ACTOR, now=T0)
@@ -662,9 +672,9 @@ def test_one_revision_one_operation(store):
 
 
 @pytest.mark.parametrize("k", [0, 1, 2])
-def test_all_or_nothing(store, k):
+def test_all_or_nothing(store, k, source):
     """§11 item 4 (AC3-03): a failing first, middle, or last step leaves only a rejected audit row."""
-    s = Setup(store)
+    s = Setup(store, source)
     steps = [three_steps(s)[2], add_section(), width(40 * FT)]
     steps[k] = width(30.0)
     prop = s.add(steps)
@@ -682,8 +692,8 @@ def test_all_or_nothing(store, k):
         assert all(i.path.startswith(f"steps[{k}]") or f"steps[{k}]" in i.related_paths for i in error.result.issues)
 
 
-def test_stale_proposal_through_the_service(store):
-    s = Setup(store)
+def test_stale_proposal_through_the_service(store, source):
+    s = Setup(store, source)
     prop = s.add([width(40 * FT)])
     s.svc.commit(s.pid, {**s.command(prop), "type": "AddSection", "args": add_section()["args"]}, actor_id=ACTOR, now=T0)
     with pytest.raises(RevisionConflict):
@@ -692,9 +702,9 @@ def test_stale_proposal_through_the_service(store):
         s.svc.commit(s.pid, s.command(prop), None, actor_id=ACTOR, now=T0)
 
 
-def test_always_consequential(store):
+def test_always_consequential(store, source):
     """§11 item 10 (AC3-03): 19 routine RemoveOpening steps still commit only with the token (D047)."""
-    s = Setup(store)
+    s = Setup(store, source)
     windows = [o for o in of_kind(s.head(), "Opening") if o.opening_kind == "WINDOW"]
     assert len(windows) == 19
     prop = s.add([step("RemoveOpening", opening_id=o.id) for o in windows])
@@ -716,8 +726,8 @@ def test_always_consequential(store):
     assert s.svc.commit(s.pid, command, preview.preview_token, actor_id=ACTOR, now=at(2)).http_status == 201
 
 
-def test_noop_proposal_commits_as_noop(store):
-    s = Setup(store)
+def test_noop_proposal_commits_as_noop(store, source):
+    s = Setup(store, source)
     window = three_steps(s)[2]
     back = copy.deepcopy(window)
     back["args"]["offset_m"] -= 0.1
@@ -730,9 +740,9 @@ def test_noop_proposal_commits_as_noop(store):
     assert s.svc.list_operations(s.pid)[-1].result == "noop" and len(s.svc.list_revisions(s.pid)) == 1
 
 
-def test_undo_reverts_an_applied_proposal(store):
+def test_undo_reverts_an_applied_proposal(store, source):
     """§11 item 12 (AC3-05)."""
-    s = Setup(store)
+    s = Setup(store, source)
     prop = s.add(three_steps(s))
     command = s.command(prop)
     s.svc.commit(s.pid, command, s.svc.preview(s.pid, command, actor_id=ACTOR, now=T0).preview_token, actor_id=ACTOR, now=T0)
@@ -743,7 +753,8 @@ def test_undo_reverts_an_applied_proposal(store):
 
 
 def test_replay_with_the_same_source(store):
-    """§11 item 13 (AC-09)."""
+    """§11 item 13 (AC-09). A test source outside the store: replaying into a fresh store needs the
+    proposals as they were before they were applied, which the store's own records no longer are."""
     s = Setup(store)
     first = s.add(three_steps(s))
     command = s.command(first)
@@ -768,9 +779,9 @@ def SECTIONS_OF(s: Setup):
     return {e.nominal_label: e.id for e in of_kind(s.head(), "Section")}
 
 
-def test_idempotent_retry_does_not_reread_the_proposal(store):
+def test_idempotent_retry_does_not_reread_the_proposal(store, source):
     """§11 item 14: the retry replays before the proposal is read, so closing it changes nothing."""
-    s = Setup(store)
+    s = Setup(store, source)
     prop = s.add(three_steps(s))
     command = s.command(prop)
     first = s.svc.commit(s.pid, command, s.svc.preview(s.pid, command, actor_id=ACTOR, now=T0).preview_token, actor_id=ACTOR, now=T0)
@@ -785,8 +796,8 @@ def test_idempotent_retry_does_not_reread_the_proposal(store):
     assert retry.http_status == 200 and retry.body() == first.body() | {"replayed": True}
 
 
-def test_closed_proposal_through_the_service(store):
-    s = Setup(store)
+def test_closed_proposal_through_the_service(store, source):
+    s = Setup(store, source)
     prop = s.add([width(40 * FT)], is_open=False)
     with pytest.raises(CommandRejected) as error:
         s.svc.preview(s.pid, s.command(prop), actor_id=ACTOR, now=T0)
@@ -805,8 +816,8 @@ def test_no_source_is_dangling(store):
         assert issues(error.value.result) == [("DANGLING_REFERENCE", "args.proposal_id", set())]
 
 
-def test_other_projects_proposal_through_the_service(store):
-    s = Setup(store)
+def test_other_projects_proposal_through_the_service(store, source):
+    s = Setup(store, source)
     other = create(s.svc).project_id
     prop = str(uuid.uuid4())
     s.source.add(prop, other, s.svc.get_project(other)["head_revision_id"], [width(40 * FT)])
@@ -815,9 +826,9 @@ def test_other_projects_proposal_through_the_service(store):
     assert issues(error.value.result) == [("DANGLING_REFERENCE", "args.proposal_id", set())]
 
 
-def test_classification_recorded_everywhere(store):
+def test_classification_recorded_everywhere(store, source):
     """§11 item 16: every preview and commit records vs03-change-classes-1, the 14 commands too."""
-    s = Setup(store)
+    s = Setup(store, source)
     routine = {**apply_cmd(s.head(), command_id=str(uuid.uuid4())), "type": "AddSection", "args": add_section()["args"]}
     assert s.svc.preview(s.pid, routine, actor_id=ACTOR, now=T0).body["classification_version"] == CLASSIFICATION_VERSION == "vs03-change-classes-1"
     s.svc.commit(s.pid, routine, None, actor_id=ACTOR, now=T0)

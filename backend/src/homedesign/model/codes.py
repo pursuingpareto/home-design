@@ -1,4 +1,4 @@
-"""Validation codes (D035; stage 5 added by D046; version 2 codes from MODEL-005 §6; version 3 from MODEL-006 §5–6; proposal codes from MODEL-007 §7.1).
+"""Validation codes (D035; stage 5 added by D046; version 2 codes from MODEL-005 §6; version 3 from MODEL-006 §5–6; proposal codes from MODEL-007 §7.1; proposal request codes from API-002 §11).
 
 The detail-code catalog here must match building-model.md §6.1 exactly; a test
 enforces that. Each detail code belongs to one stage, and the stage determines
@@ -43,6 +43,7 @@ UNSUPPORTED_SCHEMA_VERSION = "UNSUPPORTED_SCHEMA_VERSION"
 INVALID_SLUG = "INVALID_SLUG"
 INVALID_DATE = "INVALID_DATE"
 PROPOSAL_STEP_NOT_ALLOWED = "PROPOSAL_STEP_NOT_ALLOWED"  # MODEL-007 §7.1 (D092)
+EMPTY_TEXT = "EMPTY_TEXT"  # API-002 §11: a request text with no character that is not white space
 
 # Stage 2 — referential
 DUPLICATE_ID = "DUPLICATE_ID"
@@ -68,6 +69,7 @@ DUPLICATE_ASSEMBLY_LABEL = "DUPLICATE_ASSEMBLY_LABEL"
 DUPLICATE_LAYER_NAME = "DUPLICATE_LAYER_NAME"
 PROPOSAL_NOT_OPEN = "PROPOSAL_NOT_OPEN"  # MODEL-007 §7.1 (D093)
 INVALID_STEP_REFERENCE = "INVALID_STEP_REFERENCE"  # MODEL-007 §7.1 (D101)
+PROPOSAL_NOT_LATEST = "PROPOSAL_NOT_LATEST"  # API-002 §6.4 (D110): a follow-up names an earlier proposal of its thread
 
 # Stage 3 — geometric
 OUT_OF_RANGE = "OUT_OF_RANGE"
@@ -124,6 +126,7 @@ CATALOG: dict[str, Stage] = {
     INVALID_SLUG: Stage.SYNTACTIC,
     INVALID_DATE: Stage.SYNTACTIC,
     PROPOSAL_STEP_NOT_ALLOWED: Stage.SYNTACTIC,
+    EMPTY_TEXT: Stage.SYNTACTIC,
     DUPLICATE_ID: Stage.REFERENTIAL,
     DANGLING_REFERENCE: Stage.REFERENTIAL,
     WRONG_REFERENCE_KIND: Stage.REFERENTIAL,
@@ -147,6 +150,7 @@ CATALOG: dict[str, Stage] = {
     DUPLICATE_LAYER_NAME: Stage.REFERENTIAL,
     PROPOSAL_NOT_OPEN: Stage.REFERENTIAL,
     INVALID_STEP_REFERENCE: Stage.REFERENTIAL,
+    PROPOSAL_NOT_LATEST: Stage.REFERENTIAL,
     OUT_OF_RANGE: Stage.GEOMETRIC,
     NOT_STRICTLY_ASCENDING: Stage.GEOMETRIC,
     GRID_ENDPOINT_MISSING: Stage.GEOMETRIC,

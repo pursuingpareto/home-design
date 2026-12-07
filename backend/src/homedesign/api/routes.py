@@ -1,4 +1,4 @@
-"""VS-01 routes (interfaces.md §5; API-001 §4). Parse, authenticate, authorize, call, map: no business logic."""
+"""Routes (interfaces.md §5; API-001 §4; API-002 §6–§9). Parse, authenticate, authorize, call, map: no business logic."""
 
 from __future__ import annotations
 
@@ -16,12 +16,14 @@ from homedesign.model.codes import Stage
 from homedesign.model.paths import render
 from homedesign.model.schema import Snapshot
 from homedesign.model.validation import ValidationResult, _Collector
-from homedesign.project import ProjectService
+from homedesign.project import ProjectService, ProposalService
 from homedesign.project.errors import CommandRejected
 
 from .body import read_json
 from .models import (
+    AiStatus,
     CommitRequest,
+    CreateProposalRequest,
     CommitResponse,
     CreateProjectRequest,
     Command,
@@ -31,6 +33,10 @@ from .models import (
     PreviewResponse,
     ProjectList,
     ProjectResponse,
+    ProposalList,
+    ProposalRecord,
+    ProposalViews,
+    RejectProposalRequest,
     RevisionList,
 )
 
@@ -48,6 +54,8 @@ def _errors(*statuses: int) -> dict[int | str, dict[str, Any]]:
         415: "The body is not application/json.",
         422: "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details.",
         428: "PREVIEW_REQUIRED: a consequential command needs a preview token.",
+        429: "AI_RATE_LIMITED: the caller's request limit is reached; `Retry-After` gives the seconds to wait (D095, D104).",
+        503: "AI_UNAVAILABLE: no AI engine is configured, the provider failed, or the 60 s deadline passed (D095, D111).",
     }
     responses: dict[int | str, dict[str, Any]] = {s: {"model": ErrorEnvelope, "description": described[s]} for s in statuses}
     responses["default"] = {"model": ErrorEnvelope, "description": "Any other error, including 500 INTERNAL."}
@@ -59,13 +67,17 @@ def _body(component: str, description: str) -> dict[str, Any]:
     return {"requestBody": {"required": True, "description": description, "content": {"application/json": {"schema": schema}}}}
 
 
-REQUEST_COMPONENTS = (Command, CreateProjectRequest, CommitRequest)  # added to components by openapi.py
+REQUEST_COMPONENTS = (Command, CreateProjectRequest, CommitRequest, CreateProposalRequest, RejectProposalRequest)  # added by openapi.py
 
 # --- plumbing -------------------------------------------------------------------------
 
 
 def _service(request: Request) -> ProjectService:
     return request.app.state.service
+
+
+def _proposals(request: Request) -> ProposalService:
+    return request.app.state.proposals
 
 
 async def _run(fn: Callable[..., T], *args: Any, **kwargs: Any) -> T:
@@ -256,3 +268,83 @@ async def set_price_book(request: Request, project_id: str) -> Response:
 async def get_price_book(request: Request, project_id: str) -> Response:
     await _owner(request, project_id)
     return JSONResponse({"price_book": await _run(_service(request).get_price_book, project_id)})
+
+
+# --- proposals (API-002; ai-proposals.md §8) --------------------------------------------------------------
+
+
+@router.post(
+    "/projects/{project_id}/proposals",
+    status_code=201,
+    operation_id="createProposal",
+    summary="Ask the AI for a proposal; stores and returns its record whatever the outcome (API-002 §6)",
+    responses={
+        201: {"model": ProposalRecord, "description": "The new record (`proposal`, `no_change`, or `invalid`)."},
+        200: {"model": ProposalRecord, "description": "An idempotent retry with the same `request_key` (`replayed: true`, D109)."},
+        **_errors(401, 404, 409, 415, 422, 429, 503),
+    },
+    openapi_extra=_body("CreateProposalRequest", "The request in words."),
+)
+async def create_proposal(request: Request, project_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    body = await read_json(request)
+    clock = request.app.state.clock
+    status, record = await _run(_proposals(request).create, project_id, body, actor_id=actor, clock=clock)
+    return JSONResponse(record, status_code=status)
+
+
+@router.get(
+    "/projects/{project_id}/proposals",
+    operation_id="listProposals",
+    summary="Proposal summaries, newest first (API-002 §7.2)",
+    responses={200: {"model": ProposalList, "description": "One page."}, **_errors(401, 404, 422)},
+)
+async def list_proposals(request: Request, project_id: str, limit: str | None = None, before: str | None = None) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse(await _run(_proposals(request).list, project_id, limit, before))
+
+
+@router.get(
+    "/projects/{project_id}/proposals/{proposal_id}",
+    operation_id="getProposal",
+    summary="A proposal record with its derived status (API-002 §7.1)",
+    responses={200: {"model": ProposalRecord, "description": "The record."}, **_errors(401, 404)},
+)
+async def get_proposal(request: Request, project_id: str, proposal_id: str) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse(await _run(_proposals(request).get, project_id, proposal_id))
+
+
+@router.post(
+    "/projects/{project_id}/proposals/{proposal_id}/reject",
+    operation_id="rejectProposal",
+    summary="Reject an open proposal (API-002 §7.3); a repeated reject returns the record unchanged",
+    responses={200: {"model": ProposalRecord, "description": "The record, now `rejected`."}, **_errors(401, 404, 415, 422)},
+    openapi_extra=_body("RejectProposalRequest", "An empty object."),
+)
+async def reject_proposal(request: Request, project_id: str, proposal_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    body = await read_json(request)
+    return JSONResponse(await _run(_proposals(request).reject, project_id, proposal_id, body, actor_id=actor, now=_now(request)))
+
+
+@router.get(
+    "/projects/{project_id}/proposals/{proposal_id}/views",
+    operation_id="getProposalViews",
+    summary="The candidate's plan2d and mesh3d, on the proposal's base, not stored (API-002 §8; D094)",
+    responses={200: {"model": ProposalViews, "description": "Both views."}, **_errors(401, 404, 422)},
+)
+async def get_proposal_views(request: Request, project_id: str, proposal_id: str, command_id: str | None = None) -> Response:
+    actor = await _owner(request, project_id)
+    return JSONResponse(await _run(_proposals(request).views, project_id, proposal_id, command_id, actor_id=actor, now=_now(request)))
+
+
+@router.get(
+    "/ai",
+    operation_id="getAiStatus",
+    summary="Whether the AI is available and which provider and model it uses (API-002 §9.1; D111)",
+    responses={200: {"model": AiStatus, "description": "The status."}, **_errors(401)},
+)
+async def get_ai_status(request: Request) -> Response:
+    _actor(request)
+    return JSONResponse(request.app.state.ai_status)

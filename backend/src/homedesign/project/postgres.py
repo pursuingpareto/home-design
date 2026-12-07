@@ -10,13 +10,29 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from .store import ArtifactRow, DuplicateCommand, OperationRow, ProjectRow, RevisionRow
+from .store import (
+    ArtifactRow,
+    DuplicateCommand,
+    DuplicateEvent,
+    DuplicateProposal,
+    OperationRow,
+    ProjectRow,
+    ProposalEventRow,
+    ProposalRow,
+    RevisionRow,
+)
 
 _REVISION_COLUMNS = "revision_id, project_id, parent_revision_id, sequence, model_schema_version, snapshot, fingerprint, created_at"
 _OPERATION_COLUMNS = (
     "operation_id, project_id, actor_id, command_id, command_type, command, command_hash, base_revision_id, "
-    "result, rejection_code, revision_id, classification, classification_version, created_at"
+    "result, rejection_code, revision_id, classification, classification_version, created_at, proposal_id"
 )
+_PROPOSAL_COLUMNS = (
+    "proposal_id, project_id, actor_id, request_key, request_hash, base_revision_id, request_text, thread_id, "
+    "follows_proposal_id, thread_position, engine, engine_version, context_format, outcome, explanation, steps, "
+    "unsupported, no_change_reason, attempts, requested_at, created_at"
+)
+_EVENT_COLUMNS = "event_id, proposal_id, project_id, kind, actor_id, revision_id, operation_id, superseded_by, created_at"
 
 
 def _s(value: Any) -> Any:
@@ -40,6 +56,23 @@ def _operation(row: dict) -> OperationRow:
         _s(row["operation_id"]), _s(row["project_id"]), _s(row["actor_id"]), _s(row["command_id"]), row["command_type"],
         row["command"], row["command_hash"], _s(row["base_revision_id"]), row["result"], row["rejection_code"],
         _s(row["revision_id"]), row["classification"], row["classification_version"], row["created_at"],
+        _s(row["proposal_id"]),
+    )
+
+
+def _proposal(r: dict) -> ProposalRow:
+    return ProposalRow(
+        _s(r["proposal_id"]), _s(r["project_id"]), _s(r["actor_id"]), _s(r["request_key"]), r["request_hash"],
+        _s(r["base_revision_id"]), r["request_text"], _s(r["thread_id"]), _s(r["follows_proposal_id"]), r["thread_position"],
+        r["engine"], r["engine_version"], r["context_format"], r["outcome"], r["explanation"], r["steps"], r["unsupported"],
+        r["no_change_reason"], r["attempts"], r["requested_at"], r["created_at"], r["log_position"],
+    )
+
+
+def _event(r: dict) -> ProposalEventRow:
+    return ProposalEventRow(
+        _s(r["event_id"]), _s(r["proposal_id"]), _s(r["project_id"]), r["kind"], _s(r["actor_id"]), _s(r["revision_id"]),
+        _s(r["operation_id"]), _s(r["superseded_by"]), r["created_at"],
     )
 
 
@@ -128,11 +161,11 @@ class _PostgresTx:
         try:
             with self.conn.transaction():  # savepoint, so a duplicate does not abort the outer transaction
                 self.conn.execute(
-                    f"INSERT INTO operations ({_OPERATION_COLUMNS}) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    f"INSERT INTO operations ({_OPERATION_COLUMNS}) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                     (row.operation_id, row.project_id, row.actor_id, row.command_id, row.command_type,
                      None if row.command is None else Jsonb(row.command), row.command_hash, row.base_revision_id,
                      row.result, row.rejection_code, row.revision_id, row.classification, row.classification_version,
-                     row.created_at),
+                     row.created_at, row.proposal_id),
                 )
         except psycopg.errors.UniqueViolation as exc:
             raise DuplicateCommand() from exc
@@ -185,6 +218,69 @@ class _PostgresTx:
             "INSERT INTO price_books (project_id, version, price_book_id, book, set_by, set_at) VALUES (%s, %s, %s, %s, %s, %s)",
             (row["project_id"], row["version"], row["price_book_id"], Jsonb(row["book"]), row["set_by"], row["set_at"]),
         )
+
+    # --- proposals (API-002 §4) ---
+
+    def insert_proposal(self, row):
+        try:
+            with self.conn.transaction():  # savepoint: a taken key or position does not abort the outer transaction
+                self.conn.execute(
+                    f"INSERT INTO proposals ({_PROPOSAL_COLUMNS}) VALUES ({', '.join(['%s'] * 21)})",
+                    (row.proposal_id, row.project_id, row.actor_id, row.request_key, row.request_hash, row.base_revision_id,
+                     row.request_text, row.thread_id, row.follows_proposal_id, row.thread_position, row.engine, row.engine_version,
+                     row.context_format, row.outcome, row.explanation, Jsonb(row.steps), row.unsupported, row.no_change_reason,
+                     Jsonb(row.attempts), row.requested_at, row.created_at),
+                )
+        except psycopg.errors.UniqueViolation as exc:
+            raise DuplicateProposal() from exc
+
+    def get_proposal(self, project_id, proposal_id):
+        row = self._one(f"SELECT log_position, {_PROPOSAL_COLUMNS} FROM proposals WHERE project_id = %s AND proposal_id = %s",
+                        (project_id, proposal_id))
+        return _proposal(row) if row else None
+
+    def find_proposal_by_key(self, project_id, actor_id, request_key):
+        row = self._one(
+            f"SELECT log_position, {_PROPOSAL_COLUMNS} FROM proposals WHERE project_id = %s AND actor_id = %s AND request_key = %s",
+            (project_id, actor_id, request_key),
+        )
+        return _proposal(row) if row else None
+
+    def get_thread(self, thread_id):
+        rows = self.conn.execute(
+            f"SELECT log_position, {_PROPOSAL_COLUMNS} FROM proposals WHERE thread_id = %s ORDER BY thread_position", (thread_id,)
+        ).fetchall()
+        return [_proposal(r) for r in rows]
+
+    def list_proposals(self, project_id, limit, before_position):
+        columns = ", ".join(f"p.{c}" for c in ("log_position", *_PROPOSAL_COLUMNS.split(", ")))
+        events = ", ".join(f"e.{c} AS e_{c}" for c in _EVENT_COLUMNS.split(", "))
+        rows = self.conn.execute(  # proposals_by_project
+            f"SELECT {columns}, {events} FROM proposals p LEFT JOIN proposal_events e ON e.proposal_id = p.proposal_id"
+            " WHERE p.project_id = %s AND (%s::bigint IS NULL OR p.log_position < %s::bigint)"
+            " ORDER BY p.log_position DESC LIMIT %s",
+            (project_id, before_position, before_position, limit),
+        ).fetchall()
+        out = []
+        for r in rows:
+            event = {c: r[f"e_{c}"] for c in _EVENT_COLUMNS.split(", ")}
+            out.append((_proposal(r), _event(event) if event["event_id"] is not None else None))
+        return out
+
+    def insert_proposal_event(self, row):
+        # No savepoint: a second event aborts the whole transaction (API-002 §5.3, the backstop).
+        try:
+            self.conn.execute(
+                f"INSERT INTO proposal_events ({_EVENT_COLUMNS}) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                (row.event_id, row.proposal_id, row.project_id, row.kind, row.actor_id, row.revision_id, row.operation_id,
+                 row.superseded_by, row.created_at),
+            )
+        except psycopg.errors.UniqueViolation as exc:
+            raise DuplicateEvent() from exc
+
+    def get_proposal_event(self, proposal_id):
+        row = self._one(f"SELECT {_EVENT_COLUMNS} FROM proposal_events WHERE proposal_id = %s", (proposal_id,))
+        return _event(row) if row else None
 
 
 class PostgresStore:

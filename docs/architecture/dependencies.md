@@ -144,7 +144,7 @@ VS-02b examples ([ART-003](../implementation/tasks/ART-003.md) §8.3, measured o
 
 ## 9. Observability
 
-Record operation ID, project ID, base/new revision, impacted-node count, derivation duration, generator version, cache hit/miss, and failure code. Exclude private project content from routine logs. Since DEP-001, every artifact stored after a commit or on read is logged (`homedesign.dependencies`) as a cache hit (a reused row) or a miss, with project, revision, type, and generator version; a miss also records the derivation's duration, status, and failure code.
+Record operation ID, project ID, base/new revision, impacted-node count, derivation duration, generator version, cache hit/miss, and failure code. Exclude private project content from routine logs. Since DEP-001, every artifact stored after a commit or on read is logged (`homedesign.dependencies`) as a cache hit (a reused row) or a miss, with project, revision, type, and generator version; a miss also records the derivation's duration, status, and failure code. Since API-002, every proposal request is logged (`homedesign.project.proposals`): one `INFO` line per stored or replayed record with project, proposal ID, outcome, engine and version, step and attempt counts, and duration, and one `WARNING` line per `AI_UNAVAILABLE` with the exception's class; never the request text, explanation, steps, errors, or key ([ai-proposals.md](ai-proposals.md) §11).
 
 ## 10. Open issues
 

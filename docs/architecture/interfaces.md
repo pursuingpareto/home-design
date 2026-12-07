@@ -4,14 +4,14 @@
 
 ## 1. Ownership and boundaries
 
-- `project`: identity, authorization, current head, revision persistence.
+- `project`: identity, authorization, current head, revision persistence; since VS-03, the append-only proposal records and events, the store-backed step source, and the proposal service that calls `ai`'s `decide` ([ai-proposals.md](ai-proposals.md) §7–§11, [API-002](../implementation/tasks/API-002.md)). `project` may import `ai`; `ai` imports nothing from `project`.
 - `model`: schema, typed operations, candidate snapshots, validation.
 - `assemblies` (VS-02b, [MODEL-006](../implementation/tasks/MODEL-006.md) §7): wall rules, keyed by `WallSystem.generation_rule_version` in their own registry, and the shared conformance comparison for walls and wall framing; the template's assembly definitions. It depends only on model types (and `timber`'s conformance value type), as `timber` does.
 - `timber`: deterministic member generation and stable generation keys. Rules live in a registry keyed by `generation_rule_version`; each rule provides `generate` and `conformance`. Model validation reaches a rule only through the registry, `timber` depends only on model types, and the model module contains no rule logic. New rule versions are added by registration ([TIMBER-001](../implementation/tasks/TIMBER-001.md) §6, §10 item 5).
 - `geometry`: derive 2D/3D render data from semantic snapshots; never mutate authoritative model.
 - `dependencies`: preview impacted outputs, invalidate, schedule, and track artifact freshness.
 - `estimating`: preliminary quantities and cost using explicit dated price inputs.
-- `ai`: produces typed proposed operations; has no direct persistence access. The engine interface, the outcome and repair loop over `run_steps`, the context, the scripted engine and the Anthropic adapter, configuration, and limits are specified in [ai-proposals.md](ai-proposals.md) (v1, [AI-001](../implementation/tasks/AI-001.md)). It imports nothing from `project`, `api`, or `dependencies`.
+- `ai`: produces typed proposed operations; has no direct persistence access. The engine interface, the outcome and repair loop over `run_steps`, the context, the scripted engine and the Anthropic adapter, configuration, and limits are specified in [ai-proposals.md](ai-proposals.md) (§1–§6, [AI-001](../implementation/tasks/AI-001.md)). It imports nothing from `project`, `api`, or `dependencies`.
 
 No module may write another module's private tables. Cross-module communication uses typed calls or durable events; one application-level command handler owns transactions.
 
@@ -69,7 +69,7 @@ Each opening argument links to the field it sets (§7.1). Fit errors from any co
 - **Steps:** a stored step is `{type, args}` of one of the 12 editing commands (not `CreateReferenceProject`, `UndoToRevision`, or `ApplyProposal`), 1 to 20 of them (`PROPOSAL_MAX_STEPS`). The step type is `ProposalStep` in `backend/src/homedesign/model/commands/envelope.py`, shared with `AI-001` and `API-002`. A UUID argument (`section_id`, `assembly_definition_id`, `wall_id`, `opening_id`) may be the step reference `{"created_by_step": j}`, the record an earlier `AddSection` or `AddOpening` step created ([D101](../product/decisions/D101-vs03-step-references.md)). Grid line IDs are not records, so a step may name a line an earlier step added.
 - **Running:** step `k` runs on the previous step's candidate with an envelope the server builds: `command_id` = `mint("proposal-step", project_id, actor_id, <ApplyProposal command_id>, str(k))` ([D041](../product/decisions/D041-deterministic-id-minting.md)), `base_revision_id` = that candidate's revision. A step reference is replaced, before the step is parsed, by the ID step `j` minted for its record (creation key `"section"` or `"opening"`), and the step is then validated exactly as if sent alone. The final candidate's `revision_id` and the operation ID are minted from the `ApplyProposal` command, with the base as parent. The result is one candidate, one revision, and one operation, or a rejection naming the failing step (§7.1). The same function, `run_steps`, decides whether a list of steps is valid for `AI-001`.
 - **Errors before any step runs**, in this order: an unknown proposal, or one of another project, is `DANGLING_REFERENCE` at `args.proposal_id`; a proposal that is not open is `PROPOSAL_NOT_OPEN` there; a proposal whose base is not the command's base is `REVISION_CONFLICT` with no details; fewer than 1 or more than 20 steps is `PROPOSAL_STEP_COUNT` at `steps`; then the first step that does not parse as a `ProposalStep` (`PROPOSAL_STEP_NOT_ALLOWED` or `INVALID_ENUM` at `steps[k].type`, stage 1 codes at its arguments) or whose step reference does not name an earlier creating step (`INVALID_STEP_REFERENCE`).
-- **Reading the steps:** the service reads the proposal through a step source (`ProposalSource` in `backend/src/homedesign/project/proposals.py`) inside the preview transaction and, at commit, under the project's row lock after the idempotency check, as it loads an undo target ([D099](../product/decisions/D099-vs03-proposal-step-source.md)). Until `API-002` stores proposals, no source is configured, and every `ApplyProposal` is `DANGLING_REFERENCE`. The commit has an empty hook after the revision is written, where `API-002` appends the proposal's `applied` event.
+- **Reading the steps:** the service reads the proposal through a step source (`ProposalSource` in `backend/src/homedesign/project/proposals.py`) inside the preview transaction and, at commit, under the project's row lock after the idempotency check, as it loads an undo target ([D099](../product/decisions/D099-vs03-proposal-step-source.md)). The application configures the store-backed source over the proposal records ([API-002](../implementation/tasks/API-002.md); [ai-proposals.md](ai-proposals.md) §7), so an unknown proposal, or another project's, is `DANGLING_REFERENCE`. After the revision is written, the commit appends the proposal's `applied` event in the same transaction, and the operation names the proposal (`operations.proposal_id`).
 
 Commands use full typed arguments, not generic JSON patch paths. The envelopes' JSON Schema is exported to [`schemas/commands.v1.schema.json`](schemas/commands.v1.schema.json) (D028).
 
@@ -193,10 +193,18 @@ All routes are under `/api/v1` and require authentication ([API-001](../implemen
 | `GET /api/v1/projects/{id}/artifacts/{type}?revision_id=...` | Derived 2D, 3D, schedule, or estimate | see below |
 | `PUT /api/v1/projects/{id}/price-book` | Set a new price-book version ([artifacts.md §8.2](artifacts.md#82-price-book)) | 201 `{price_book_id, version, set_at}` |
 | `GET /api/v1/projects/{id}/price-book` | Current price book | 200 `{price_book: {...} \| null}` |
+| `POST /api/v1/projects/{id}/proposals` | Ask the AI for a proposal `{request_key, request_text, follows_proposal_id?}` (VS-03) | 201 the record, whatever its outcome; 200 for a retry (`"replayed": true`) |
+| `GET /api/v1/projects/{id}/proposals?limit=&before=` | Proposal summaries, newest first | 200 `{proposals: [...], next_before}` |
+| `GET /api/v1/projects/{id}/proposals/{pid}` | A proposal record with its derived status | 200 |
+| `POST /api/v1/projects/{id}/proposals/{pid}/reject` | Reject an open proposal (`{}`) | 200 the record |
+| `GET /api/v1/projects/{id}/proposals/{pid}/views?command_id=` | The candidate's `plan2d` and `mesh3d`, not stored | 200 |
+| `GET /api/v1/ai` | Whether the AI is available, its engine, provider, model, and limit (no project) | 200 |
 
 The OpenAPI document is served at `/openapi.json`, outside `/api/v1`, and committed as [`schemas/openapi.v1.json`](schemas/openapi.v1.json). `GET …/revisions/{rev}` returns the snapshot's canonical bytes (D029, D030).
 
 The connection catalog (D054) is not served by any route. It is committed as [`schemas/connection-catalog.json`](schemas/connection-catalog.json), generated from `backend/src/homedesign/model/connections.py` with the other exports (`homedesign.model.schema_export`): the catalog version, each junction class's default and alternative type, and each type's family and description. The frontend turns it into `src/api/connectionCatalog.ts` with `npm run generate:api`; both drift checks fail when it is stale ([D062](../product/decisions/D062-vs02-browser-connections.md), UI-003 §10). It only limits what the browser offers; the server still validates every command (D028).
+
+The proposal routes, their bodies, statuses, and errors are specified in [ai-proposals.md](ai-proposals.md) §7–§11 ([API-002](../implementation/tasks/API-002.md)). A proposal is previewed and applied with the existing preview and commit routes and `ApplyProposal` (§2). `GET …/revisions` gives each revision's `proposal_id` (null unless an `ApplyProposal` committed it).
 
 Artifact envelopes and payloads are specified in [artifacts.md](artifacts.md) (D027). `{type}` is one of `plan2d`, `mesh3d`, `timber_schedule`, `preliminary_estimate`.
 
@@ -204,7 +212,7 @@ Artifact envelopes and payloads are specified in [artifacts.md](artifacts.md) (D
 - `CURRENT`, `UNAVAILABLE`, and `FAILED` return 200 with the envelope. `FAILED` carries `error`.
 - `MISSING` returns 202 without payload. In VS-01 this happens only for a type with no registered derivation, because reading an artifact derives it when missing or stale.
 - An unknown type or revision returns 404.
-- VS-01 never returns 503, because it has no external dependency that can be unavailable.
+- The artifact routes never return 503: they have no external dependency that can be unavailable. Since VS-03, only the proposal create route returns 503, `AI_UNAVAILABLE`, when no AI engine is configured, the provider fails, or its deadline passes ([D095](../product/decisions/D095-vs03-ai-engine.md), [D111](../product/decisions/D111-vs03-ai-unavailable-create-only.md)).
 
 Stale data is never served as current. Browser 2D/3D views must consume derived data tagged to the same revision.
 
@@ -258,7 +266,7 @@ Interfaces are illustrative. Schema definition is confirmed by [D028](../product
 }
 ```
 
-Stable codes: `VALIDATION_FAILED` (422), `UNSUPPORTED_CONFIGURATION` (422), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405, a known path with an unsupported method; the response carries `Allow`; API-001 §13, item 1), `REVISION_CONFLICT` (409), `IDEMPOTENCY_CONFLICT` (409), `PREVIEW_EXPIRED` (409), `PREVIEW_INVALID` (409), `PREVIEW_REQUIRED` (428) ([D047](../product/decisions/D047-stateless-preview-tokens.md)), `DERIVATION_FAILED` (500/503 as appropriate), `INTERNAL` (500, any unexpected server error). No internal stack traces in API responses.
+Stable codes: `VALIDATION_FAILED` (422), `UNSUPPORTED_CONFIGURATION` (422), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405, a known path with an unsupported method; the response carries `Allow`; API-001 §13, item 1), `REVISION_CONFLICT` (409), `IDEMPOTENCY_CONFLICT` (409), `PREVIEW_EXPIRED` (409), `PREVIEW_INVALID` (409), `PREVIEW_REQUIRED` (428) ([D047](../product/decisions/D047-stateless-preview-tokens.md)), `AI_RATE_LIMITED` (429 with `Retry-After`, the proposal create route; [D104](../product/decisions/D104-vs03-request-limit-counts-requests.md)), `AI_UNAVAILABLE` (503, the proposal create route; [D111](../product/decisions/D111-vs03-ai-unavailable-create-only.md)), `DERIVATION_FAILED` (500/503 as appropriate), `INTERNAL` (500, any unexpected server error). No internal stack traces in API responses.
 
 **HTTP request handling** ([API-001](../implementation/tasks/API-001.md) §5, approved as §11 item 3):
 
@@ -297,7 +305,8 @@ Approved from [MODEL-003](../implementation/tasks/MODEL-003.md) §10, item 8. Th
 - Never accept arbitrary executable expressions, geometry scripts, or SQL from AI/client as commands.
 - API version prefix `/api/v1`; model schema versions independent of API version.
 - Schema changes require backward-compatible readers or explicit migrations, contract tests, and fixture upgrades. **Pre-release exception ([D055](../product/decisions/D055-pre-release-schema-replacement.md)):** until the first release, a new schema or generation rule replaces the old one. Older snapshots are rejected with `UNSUPPORTED_SCHEMA_VERSION`, and fixtures and golden records are regenerated as reviewed diffs.
-- An audit record is appended for **every commit attempt**: actor, command, `command_hash`, base revision, result (`committed`, `noop`, or `rejected`), top-level error code if rejected, new revision if any, classification and its version, and timestamp. Audit rows are never updated or deleted. Routine logs carry no snapshot content ([MODEL-004](../implementation/tasks/MODEL-004.md) §4.5).
+- An audit record is appended for **every commit attempt**: actor, command, `command_hash`, base revision, result (`committed`, `noop`, or `rejected`), top-level error code if rejected, new revision if any, classification and its version, the applied proposal (`proposal_id`, VS-03), and timestamp. Audit rows are never updated or deleted. Routine logs carry no snapshot content ([MODEL-004](../implementation/tasks/MODEL-004.md) §4.5).
+- **The project's audit trail** is `operations` plus `proposals` plus `proposal_events` ([D112](../product/decisions/D112-vs03-audit-of-requests-and-decisions.md)): every AI request that the engine answers is an append-only record, and every decision on it an event (`applied` also has its committed operation). A request refused before or by the engine leaves no record, only a log line without project content ([ai-proposals.md](ai-proposals.md) §11).
 
 ## 9. Contract test matrix
 
@@ -312,4 +321,4 @@ Approved from [MODEL-003](../implementation/tasks/MODEL-003.md) §10, item 8. Th
 
 ## 10. Deferred contracts
 
-Professional approval signatures, alternative branches/merges, IFC export, engineering load cases, natural-language proposals, multi-user live editing, and detailed connection machining are not VS-01 endpoints. Add them via separate versioned design documents.
+Professional approval signatures, alternative branches/merges, IFC export, engineering load cases, multi-user live editing, and detailed connection machining are not VS-01 endpoints. Add them via separate versioned design documents. Natural-language proposals (VS-03) are specified in [ai-proposals.md](ai-proposals.md).

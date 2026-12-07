@@ -10,8 +10,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from homedesign.dependencies.envelope import ArtifactEnvelope
 from homedesign.estimating.pricebook import PriceBook
-from homedesign.model.commands.envelope import AnyCommand, CreateReferenceProject
+from homedesign.model.commands.envelope import AnyCommand, CreateReferenceProject, ProposalStep
 
 ArtifactStatus = Literal["CURRENT", "STALE", "MISSING", "UNAVAILABLE", "FAILED"]
 ArtifactType = Literal["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate"]  # artifacts.md §1
@@ -35,6 +36,18 @@ class CreateProjectRequest(RootModel[CreateReferenceProject]):
 class CommitRequest(_Strict):
     command: AnyCommand
     preview_token: str | None = Field(default=None, description="Required for consequential commands that are not no-ops (D047).")
+
+
+class CreateProposalRequest(_Strict):
+    """A request in words (API-002 §6.1; ai-proposals.md §8)."""
+
+    request_key: str = Field(description="A canonical UUID chosen by the client: the idempotency key, per project and actor (D109).")
+    request_text: str = Field(min_length=1, max_length=2000, description="At least one character that is not white space; at most 2,000 (D105).")
+    follows_proposal_id: str | None = Field(default=None, description="The latest proposal of the thread this request follows (D110), or null.")
+
+
+class RejectProposalRequest(_Strict):
+    """An empty object (API-002 §7.3)."""
 
 
 # --- responses ------------------------------------------------------------------------
@@ -194,6 +207,7 @@ class RevisionSummary(_Strict):
     created_at: str
     operation_id: str | None
     command_type: str | None
+    proposal_id: str | None = Field(description="The proposal the committing `ApplyProposal` applied, or null (API-002 §10.1).")
 
 
 class RevisionList(_Strict):
@@ -216,3 +230,93 @@ class StoredPriceBook(_Strict):
 
 class PriceBookResponse(_Strict):
     price_book: StoredPriceBook | None
+
+
+# --- proposals (API-002; ai-proposals.md §8–§12) -------------------------------------------------------
+
+ProposalOutcomeName = Literal["proposal", "no_change", "invalid"]
+ProposalStatus = Literal["open", "applied", "rejected", "superseded"]
+
+
+class EngineIdentity(_Strict):
+    engine: str = Field(description="`scripted` or the provider's name, `anthropic`.")
+    version: str
+
+
+class ProposalAttempt(_Strict):
+    """A failed attempt's errors, as sent back to the engine for repair (ai-proposals.md §2.2)."""
+
+    code: str
+    details: list[ErrorDetail]
+
+
+class ProposalRecord(_Strict):
+    proposal_id: str
+    project_id: str
+    actor_id: str
+    request_key: str
+    base_revision_id: str = Field(description="The head the engine saw.")
+    request_text: str
+    thread_id: str
+    follows_proposal_id: str | None
+    thread_position: int = Field(ge=1, le=10)
+    outcome: ProposalOutcomeName
+    explanation: str
+    steps: list[ProposalStep] = Field(description="As the engine wrote them, step references unresolved (D101); empty unless `proposal`.")
+    unsupported: str | None
+    no_change_reason: str | None
+    attempts: list[ProposalAttempt]
+    engine: EngineIdentity
+    context_format: str
+    status: ProposalStatus | None = Field(description="Derived on read (API-002 §5.1); null unless the outcome is `proposal`.")
+    superseded_reason: Literal["follow_up", "head_moved"] | None
+    superseded_by: str | None
+    revision_id: str | None = Field(description="`applied` only: the revision the commit created.")
+    closed_at: str | None
+    warnings: list[PreviewWarning] = Field(description="`PRELIMINARY_UNVERIFIED` and `AI_GENERATED_UNVERIFIED`, on every record.")
+    requested_at: str
+    created_at: str
+    replayed: Literal[True] | None = Field(default=None, description="Present (true) only for an idempotent retry (D109).")
+
+
+class ProposalSummary(_Strict):
+    proposal_id: str
+    thread_id: str
+    follows_proposal_id: str | None
+    thread_position: int
+    request_text: str
+    outcome: ProposalOutcomeName
+    status: ProposalStatus | None
+    superseded_reason: Literal["follow_up", "head_moved"] | None
+    superseded_by: str | None
+    revision_id: str | None
+    step_count: int
+    engine: EngineIdentity
+    base_revision_id: str
+    created_at: str
+    closed_at: str | None
+
+
+class ProposalList(_Strict):
+    proposals: list[ProposalSummary] = Field(description="Newest first.")
+    next_before: str | None = Field(description="Pass as `before` for the next page; null on the last page.")
+
+
+class ProposalViews(_Strict):
+    """The candidate's views (D094): the same IDs as the `ApplyProposal` preview and commit with this `command_id`."""
+
+    proposal_id: str
+    base_revision_id: str
+    revision_id: str = Field(description="The revision the commit with this `command_id` would create.")
+    plan2d: ArtifactEnvelope
+    mesh3d: ArtifactEnvelope
+
+
+class AiStatus(_Strict):
+    """Whether the AI is available, and what the disclosure names (D096, D111)."""
+
+    available: bool
+    engine: str | None = Field(description="`scripted` or `anthropic`; null when the AI is off.")
+    provider: str | None = Field(description="The provider the browser names (`Anthropic`); null for the scripted engine and when off.")
+    model: str | None
+    requests_per_hour: int | None
