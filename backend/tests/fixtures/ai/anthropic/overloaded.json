@@ -1,0 +1,109 @@
+{
+ "source": "Hand-written on 2026-12-06 from the documented response shape (not provoked from the live API); request as recorded for 'valid'.",
+ "request": {
+  "max_tokens": 16000,
+  "model": "claude-opus-5-5",
+  "output_config": {
+   "effort": "medium",
+   "format": {
+    "type": "json_schema",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "explanation": {
+       "type": "string",
+       "description": "What the steps change, in plain words.\n\n{maxLength: 2000}"
+      },
+      "steps": {
+       "type": "array",
+       "description": "The steps, in order; empty when nothing is proposed.\n\n{maxItems: 20}",
+       "items": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "enum": [
+           "SetFootprintDimensions",
+           "SetStoryHeights",
+           "SetGableRoofParameters",
+           "SetTimberGrid",
+           "SetMemberSection",
+           "SetFrameParameters",
+           "SetConnectionType",
+           "AddSection",
+           "SetWallAssembly",
+           "AddOpening",
+           "SetOpening",
+           "RemoveOpening"
+          ],
+          "description": "The step type."
+         },
+         "args": {
+          "type": "string",
+          "description": "The step's args object as JSON text, per the step catalog's schema for this type."
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "type",
+         "args"
+        ]
+       }
+      },
+      "unsupported": {
+       "anyOf": [
+        {
+         "type": "string",
+         "description": "{maxLength: 1000}"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The part of the request the steps do not do, or null."
+      },
+      "no_change_reason": {
+       "anyOf": [
+        {
+         "type": "string",
+         "description": "{maxLength: 1000}"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Why no steps are proposed, or null when there are steps."
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "explanation",
+      "steps",
+      "unsupported",
+      "no_change_reason"
+     ]
+    }
+   }
+  },
+  "system": {
+   "sha256": "6668f856e39ca465b7e60ce5c76cdb07df62f34d67506716f381c9739c774b36",
+   "chars": 18652
+  },
+  "messages": {
+   "sha256": "48f2411bfc898eb0db6edfc0d4eb5156f61321db888063cd3b1955c8b90a6c06",
+   "chars": 48884
+  }
+ },
+ "response": {
+  "status": 529,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "overloaded_error",
+    "message": "Overloaded"
+   }
+  }
+ }
+}

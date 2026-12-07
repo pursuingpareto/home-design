@@ -465,6 +465,15 @@ def _content(value: dict | None) -> bytes:
     return canonical_json({"building": value["building"], "entities": sorted(value["entities"], key=lambda e: e["id"])})
 
 
+def content_equal(a: Snapshot, b: Snapshot) -> bool:
+    """D045: whether two snapshots have the same building and records, revision metadata aside.
+
+    A commit whose candidate equals its base in this sense is a no-op; ``AI-001`` uses it to tell a
+    proposal whose steps cancel out (MODEL-007 §13).
+    """
+    return _content(a.model_dump(mode="json")) == _content(b.model_dump(mode="json"))
+
+
 def _generated_diff(before: dict[str, dict], after: dict[str, dict]) -> _GeneratedDiff:
     def summary(r):
         return {"id": r["id"], "generation_key": r["generation_key"]}

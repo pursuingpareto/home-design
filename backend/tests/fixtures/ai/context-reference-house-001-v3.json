@@ -1,0 +1,2389 @@
+{
+ "catalogs": {
+  "format": "ai-context-1",
+  "step_catalog": {
+   "schema": {
+    "$defs": {
+     "AddOpeningStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "AddOpening",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/_AddOpeningStepArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "AddOpeningStep",
+      "type": "object"
+     },
+     "AddSectionArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "nominal_label": {
+        "title": "Nominal Label",
+        "type": "string"
+       },
+       "actual_width_m": {
+        "title": "Actual Width M",
+        "type": "number"
+       },
+       "actual_depth_m": {
+        "title": "Actual Depth M",
+        "type": "number"
+       }
+      },
+      "required": [
+       "nominal_label",
+       "actual_width_m",
+       "actual_depth_m"
+      ],
+      "title": "AddSectionArgs",
+      "type": "object"
+     },
+     "AddSectionStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "AddSection",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/AddSectionArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "AddSectionStep",
+      "type": "object"
+     },
+     "ConnectionTypeArgs": {
+      "additionalProperties": false,
+      "description": "D054, D059: a type per junction class, never per connection (CONN-001 §8.1).",
+      "properties": {
+       "junction_class": {
+        "enum": [
+         "post-beam",
+         "post-sill",
+         "brace",
+         "joist-beam",
+         "rafter-peak",
+         "rafter-foot",
+         "purlin-rafter"
+        ],
+        "title": "Junction Class",
+        "type": "string"
+       },
+       "connection_type": {
+        "enum": [
+         "PEGGED_MORTISE_TENON",
+         "BRIDLE",
+         "HOUSED_DOVETAIL",
+         "STEEL_KNIFE_PLATE",
+         "JOIST_HANGER"
+        ],
+        "title": "Connection Type",
+        "type": "string"
+       }
+      },
+      "required": [
+       "junction_class",
+       "connection_type"
+      ],
+      "title": "ConnectionTypeArgs",
+      "type": "object"
+     },
+     "FootprintArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "width_m": {
+        "title": "Width M",
+        "type": "number"
+       },
+       "depth_m": {
+        "title": "Depth M",
+        "type": "number"
+       }
+      },
+      "required": [
+       "width_m",
+       "depth_m"
+      ],
+      "title": "FootprintArgs",
+      "type": "object"
+     },
+     "FrameParametersArgs": {
+      "additionalProperties": false,
+      "description": "D057: every frame parameter, all required (MODEL-005 §7.1).",
+      "properties": {
+       "joist_spacing_m": {
+        "title": "Joist Spacing M",
+        "type": "number"
+       },
+       "purlins_per_slope": {
+        "ge": -9007199254740991,
+        "le": 9007199254740991,
+        "title": "Purlins Per Slope",
+        "type": "integer"
+       },
+       "knee_brace_leg_m": {
+        "title": "Knee Brace Leg M",
+        "type": "number"
+       },
+       "knee_braces_level_1": {
+        "title": "Knee Braces Level 1",
+        "type": "boolean"
+       },
+       "knee_braces_eave": {
+        "title": "Knee Braces Eave",
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "joist_spacing_m",
+       "purlins_per_slope",
+       "knee_brace_leg_m",
+       "knee_braces_level_1",
+       "knee_braces_eave"
+      ],
+      "title": "FrameParametersArgs",
+      "type": "object"
+     },
+     "GableRoofArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "pitch_rad": {
+        "title": "Pitch Rad",
+        "type": "number"
+       },
+       "eave_overhang_m": {
+        "title": "Eave Overhang M",
+        "type": "number"
+       }
+      },
+      "required": [
+       "pitch_rad",
+       "eave_overhang_m"
+      ],
+      "title": "GableRoofArgs",
+      "type": "object"
+     },
+     "GridLineArg": {
+      "additionalProperties": false,
+      "description": "Either ``{\"id\", \"fraction\"}`` (keep an existing line) or ``{\"fraction\"}`` (new line).",
+      "properties": {
+       "id": {
+        "title": "Id",
+        "type": "string"
+       },
+       "fraction": {
+        "title": "Fraction",
+        "type": "number"
+       }
+      },
+      "required": [
+       "fraction"
+      ],
+      "title": "GridLineArg",
+      "type": "object"
+     },
+     "RemoveOpeningStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "RemoveOpening",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/_RemoveOpeningStepArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "RemoveOpeningStep",
+      "type": "object"
+     },
+     "SetConnectionTypeStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "SetConnectionType",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/ConnectionTypeArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "SetConnectionTypeStep",
+      "type": "object"
+     },
+     "SetFootprintDimensionsStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "SetFootprintDimensions",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/FootprintArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "SetFootprintDimensionsStep",
+      "type": "object"
+     },
+     "SetFrameParametersStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "SetFrameParameters",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/FrameParametersArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "SetFrameParametersStep",
+      "type": "object"
+     },
+     "SetGableRoofParametersStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "SetGableRoofParameters",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/GableRoofArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "SetGableRoofParametersStep",
+      "type": "object"
+     },
+     "SetMemberSectionStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "SetMemberSection",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/_MemberSectionStepArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "SetMemberSectionStep",
+      "type": "object"
+     },
+     "SetOpeningStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "SetOpening",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/_SetOpeningStepArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "SetOpeningStep",
+      "type": "object"
+     },
+     "SetStoryHeightsStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "SetStoryHeights",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/StoryHeightsArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "SetStoryHeightsStep",
+      "type": "object"
+     },
+     "SetTimberGridStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "SetTimberGrid",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/TimberGridArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "SetTimberGridStep",
+      "type": "object"
+     },
+     "SetWallAssemblyStep": {
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "const": "SetWallAssembly",
+        "title": "Type",
+        "type": "string"
+       },
+       "args": {
+        "$ref": "#/$defs/_WallAssemblyStepArgs"
+       }
+      },
+      "required": [
+       "type",
+       "args"
+      ],
+      "title": "SetWallAssemblyStep",
+      "type": "object"
+     },
+     "StepReference": {
+      "additionalProperties": false,
+      "description": "D101: \"the record that step ``created_by_step`` created\", in place of a UUID argument.",
+      "properties": {
+       "created_by_step": {
+        "ge": 0,
+        "le": 9007199254740991,
+        "title": "Created By Step",
+        "type": "integer"
+       }
+      },
+      "required": [
+       "created_by_step"
+      ],
+      "title": "StepReference",
+      "type": "object"
+     },
+     "StoryHeightsArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "story_heights_m": {
+        "items": {
+         "type": "number"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "title": "Story Heights M",
+        "type": "array"
+       }
+      },
+      "required": [
+       "story_heights_m"
+      ],
+      "title": "StoryHeightsArgs",
+      "type": "object"
+     },
+     "TimberGridArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "x_lines": {
+        "items": {
+         "$ref": "#/$defs/GridLineArg"
+        },
+        "title": "X Lines",
+        "type": "array"
+       },
+       "y_lines": {
+        "items": {
+         "$ref": "#/$defs/GridLineArg"
+        },
+        "title": "Y Lines",
+        "type": "array"
+       }
+      },
+      "required": [
+       "x_lines",
+       "y_lines"
+      ],
+      "title": "TimberGridArgs",
+      "type": "object"
+     },
+     "_AddOpeningStepArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "wall_id": {
+        "oneOf": [
+         {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+         },
+         {
+          "$ref": "#/$defs/StepReference"
+         }
+        ],
+        "title": "Wall Id"
+       },
+       "opening_kind": {
+        "enum": [
+         "WINDOW",
+         "DOOR"
+        ],
+        "title": "Opening Kind",
+        "type": "string"
+       },
+       "width_m": {
+        "title": "Width M",
+        "type": "number"
+       },
+       "height_m": {
+        "title": "Height M",
+        "type": "number"
+       },
+       "sill_height_m": {
+        "title": "Sill Height M",
+        "type": "number"
+       },
+       "offset_m": {
+        "title": "Offset M",
+        "type": "number"
+       }
+      },
+      "required": [
+       "wall_id",
+       "opening_kind",
+       "width_m",
+       "height_m",
+       "sill_height_m",
+       "offset_m"
+      ],
+      "title": "_AddOpeningStepArgs",
+      "type": "object"
+     },
+     "_MemberSectionStepArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "role": {
+        "enum": [
+         "POST",
+         "BEAM",
+         "SILL",
+         "FLOOR_JOIST",
+         "PRINCIPAL_RAFTER",
+         "PURLIN",
+         "KNEE_BRACE"
+        ],
+        "title": "Role",
+        "type": "string"
+       },
+       "section_id": {
+        "oneOf": [
+         {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+         },
+         {
+          "$ref": "#/$defs/StepReference"
+         }
+        ],
+        "title": "Section Id"
+       }
+      },
+      "required": [
+       "role",
+       "section_id"
+      ],
+      "title": "_MemberSectionStepArgs",
+      "type": "object"
+     },
+     "_RemoveOpeningStepArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "opening_id": {
+        "oneOf": [
+         {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+         },
+         {
+          "$ref": "#/$defs/StepReference"
+         }
+        ],
+        "title": "Opening Id"
+       }
+      },
+      "required": [
+       "opening_id"
+      ],
+      "title": "_RemoveOpeningStepArgs",
+      "type": "object"
+     },
+     "_SetOpeningStepArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "opening_id": {
+        "oneOf": [
+         {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+         },
+         {
+          "$ref": "#/$defs/StepReference"
+         }
+        ],
+        "title": "Opening Id"
+       },
+       "width_m": {
+        "title": "Width M",
+        "type": "number"
+       },
+       "height_m": {
+        "title": "Height M",
+        "type": "number"
+       },
+       "sill_height_m": {
+        "title": "Sill Height M",
+        "type": "number"
+       },
+       "offset_m": {
+        "title": "Offset M",
+        "type": "number"
+       }
+      },
+      "required": [
+       "opening_id",
+       "width_m",
+       "height_m",
+       "sill_height_m",
+       "offset_m"
+      ],
+      "title": "_SetOpeningStepArgs",
+      "type": "object"
+     },
+     "_WallAssemblyStepArgs": {
+      "additionalProperties": false,
+      "properties": {
+       "assembly_definition_id": {
+        "oneOf": [
+         {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+         },
+         {
+          "$ref": "#/$defs/StepReference"
+         }
+        ],
+        "title": "Assembly Definition Id"
+       }
+      },
+      "required": [
+       "assembly_definition_id"
+      ],
+      "title": "_WallAssemblyStepArgs",
+      "type": "object"
+     }
+    },
+    "discriminator": {
+     "mapping": {
+      "AddOpening": "#/$defs/AddOpeningStep",
+      "AddSection": "#/$defs/AddSectionStep",
+      "RemoveOpening": "#/$defs/RemoveOpeningStep",
+      "SetConnectionType": "#/$defs/SetConnectionTypeStep",
+      "SetFootprintDimensions": "#/$defs/SetFootprintDimensionsStep",
+      "SetFrameParameters": "#/$defs/SetFrameParametersStep",
+      "SetGableRoofParameters": "#/$defs/SetGableRoofParametersStep",
+      "SetMemberSection": "#/$defs/SetMemberSectionStep",
+      "SetOpening": "#/$defs/SetOpeningStep",
+      "SetStoryHeights": "#/$defs/SetStoryHeightsStep",
+      "SetTimberGrid": "#/$defs/SetTimberGridStep",
+      "SetWallAssembly": "#/$defs/SetWallAssemblyStep"
+     },
+     "propertyName": "type"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/$defs/SetFootprintDimensionsStep"
+     },
+     {
+      "$ref": "#/$defs/SetStoryHeightsStep"
+     },
+     {
+      "$ref": "#/$defs/SetGableRoofParametersStep"
+     },
+     {
+      "$ref": "#/$defs/SetTimberGridStep"
+     },
+     {
+      "$ref": "#/$defs/SetMemberSectionStep"
+     },
+     {
+      "$ref": "#/$defs/SetFrameParametersStep"
+     },
+     {
+      "$ref": "#/$defs/SetConnectionTypeStep"
+     },
+     {
+      "$ref": "#/$defs/AddSectionStep"
+     },
+     {
+      "$ref": "#/$defs/SetWallAssemblyStep"
+     },
+     {
+      "$ref": "#/$defs/AddOpeningStep"
+     },
+     {
+      "$ref": "#/$defs/SetOpeningStep"
+     },
+     {
+      "$ref": "#/$defs/RemoveOpeningStep"
+     }
+    ]
+   },
+   "steps": {
+    "SetFootprintDimensions": "Set the footprint's width_m (along X) and depth_m (along Y). Grid lines keep their fractions, so bays scale with the footprint.",
+    "SetStoryHeights": "Set story_heights_m = [level 0 story height, level 1 story height]; level 1's elevation becomes the first value.",
+    "SetGableRoofParameters": "Set the gable roof's pitch_rad (radians) and eave_overhang_m.",
+    "SetTimberGrid": "Replace both grid axes' lines. Each line is {id, fraction} to keep (and move) an existing line or {fraction} to add one; unlisted lines are removed; fractions strictly ascending, first 0 and last 1.",
+    "SetMemberSection": "Set the section of every member of one role (POST, BEAM, SILL, FLOOR_JOIST, PRINCIPAL_RAFTER, PURLIN, KNEE_BRACE); never a single member.",
+    "SetFrameParameters": "Replace all five frame parameters: joist_spacing_m, purlins_per_slope, knee_brace_leg_m, knee_braces_level_1, knee_braces_eave.",
+    "SetConnectionType": "Set the connection type of every connection of one junction class, to a type the connection catalog allows for that class.",
+    "AddSection": "Add a rectangular section to the project's catalog (nominal_label unique in the project). It changes no member; use SetMemberSection to apply it.",
+    "SetWallAssembly": "Set the one wall assembly used by every wall, by assembly definition ID.",
+    "AddOpening": "Add a WINDOW or DOOR rough opening to one wall: width_m, height_m, sill_height_m (0 for a door), and offset_m from the wall's start post axis.",
+    "SetOpening": "Replace one opening's width_m, height_m, sill_height_m, and offset_m; its kind and wall do not change.",
+    "RemoveOpening": "Remove one opening and its framing."
+   },
+   "step_references": "In place of a UUID argument (section_id, assembly_definition_id, wall_id, opening_id), a step may write {\"created_by_step\": j}: the record that step j (zero-based, earlier in the same proposal) created. Only AddSection and AddOpening steps create a record that a later step may name this way (D101). Generated records (members, connections, walls, wall framing) cannot be named this way."
+  },
+  "connection_catalog": {
+   "version": "vs02-connections-1",
+   "junction_classes": {
+    "post-beam": {
+     "default": "PEGGED_MORTISE_TENON",
+     "alternative": "STEEL_KNIFE_PLATE"
+    },
+    "post-sill": {
+     "default": "PEGGED_MORTISE_TENON",
+     "alternative": "STEEL_KNIFE_PLATE"
+    },
+    "brace": {
+     "default": "PEGGED_MORTISE_TENON",
+     "alternative": "STEEL_KNIFE_PLATE"
+    },
+    "joist-beam": {
+     "default": "HOUSED_DOVETAIL",
+     "alternative": "JOIST_HANGER"
+    },
+    "rafter-peak": {
+     "default": "BRIDLE",
+     "alternative": "STEEL_KNIFE_PLATE"
+    },
+    "rafter-foot": {
+     "default": "PEGGED_MORTISE_TENON",
+     "alternative": "STEEL_KNIFE_PLATE"
+    },
+    "purlin-rafter": {
+     "default": "PEGGED_MORTISE_TENON",
+     "alternative": "STEEL_KNIFE_PLATE"
+    }
+   },
+   "types": {
+    "PEGGED_MORTISE_TENON": "Pegged mortise and tenon. Representational only: no capacity, sizes, or fasteners.",
+    "BRIDLE": "Bridle joint. Representational only: no capacity, sizes, or fasteners.",
+    "HOUSED_DOVETAIL": "Housed dovetail. Representational only: no capacity, sizes, or fasteners.",
+    "STEEL_KNIFE_PLATE": "Concealed steel knife plate with dowels. Representational only: no capacity, sizes, or fasteners.",
+    "JOIST_HANGER": "Joist hanger. Representational only: no capacity, sizes, or fasteners."
+   }
+  }
+ },
+ "project": {
+  "building": {
+   "id": "b4d57ae8-a2e8-568d-a2d8-0f83ef42682f",
+   "kind": "Building",
+   "schema_version": 2,
+   "name": "Reference House 001",
+   "footprint_id": "9ba359f1-6354-5019-9b3f-d15f8e53523b",
+   "level_ids": [
+    "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "85281672-fc1f-5723-a2e1-f85e25b1d336"
+   ],
+   "roof_id": "488040a1-800d-5b05-a1d6-84d22c8f3929",
+   "frame_system_id": "00f66257-d812-58c6-8b69-f90baae2e70e",
+   "wall_system_id": "f00b472c-eb52-58ee-9c17-950d18a80496"
+  },
+  "records": [
+   {
+    "id": "9ba359f1-6354-5019-9b3f-d15f8e53523b",
+    "kind": "Footprint",
+    "schema_version": 1,
+    "origin_m": [
+     0.0,
+     0.0
+    ],
+    "width_m": 10.9728,
+    "depth_m": 7.3152,
+    "rotation_rad": 0.0
+   },
+   {
+    "id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "kind": "Level",
+    "schema_version": 1,
+    "index": 0,
+    "elevation_m": 0.0,
+    "story_height_m": 3.048
+   },
+   {
+    "id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "kind": "Level",
+    "schema_version": 1,
+    "index": 1,
+    "elevation_m": 3.048,
+    "story_height_m": 2.7432
+   },
+   {
+    "id": "488040a1-800d-5b05-a1d6-84d22c8f3929",
+    "kind": "GableRoof",
+    "schema_version": 1,
+    "ridge_axis": "X",
+    "pitch_rad": 0.6435011087932844,
+    "eave_overhang_m": 0.6096,
+    "ridge_offset_m": 0.0
+   },
+   {
+    "id": "4223b175-1758-59fc-95fc-073ee00eaf99",
+    "kind": "TimberGrid",
+    "schema_version": 1,
+    "x_lines": [
+     {
+      "id": "x0",
+      "fraction": 0.0
+     },
+     {
+      "id": "x1",
+      "fraction": 0.3333333333333333
+     },
+     {
+      "id": "x2",
+      "fraction": 0.6666666666666666
+     },
+     {
+      "id": "x3",
+      "fraction": 1.0
+     }
+    ],
+    "y_lines": [
+     {
+      "id": "y0",
+      "fraction": 0.0
+     },
+     {
+      "id": "y1",
+      "fraction": 0.5
+     },
+     {
+      "id": "y2",
+      "fraction": 1.0
+     }
+    ],
+    "generation_rule_version": "vs02-frame-1"
+   },
+   {
+    "id": "bf84459d-6300-5def-9665-e7ee995d816f",
+    "kind": "Section",
+    "schema_version": 1,
+    "shape": "rectangular",
+    "actual_width_m": 0.2032,
+    "actual_depth_m": 0.2032,
+    "nominal_label": "8x8"
+   },
+   {
+    "id": "e87a56f9-76cb-58a8-b8ee-4722c031a40b",
+    "kind": "Section",
+    "schema_version": 1,
+    "shape": "rectangular",
+    "actual_width_m": 0.2032,
+    "actual_depth_m": 0.3048,
+    "nominal_label": "8x12"
+   },
+   {
+    "id": "c4648631-ac40-5708-816b-cbe12d485df5",
+    "kind": "Section",
+    "schema_version": 1,
+    "shape": "rectangular",
+    "actual_width_m": 0.1016,
+    "actual_depth_m": 0.2032,
+    "nominal_label": "4x8"
+   },
+   {
+    "id": "53da78af-c351-5582-b0ee-b6a0bbd69ed3",
+    "kind": "Section",
+    "schema_version": 1,
+    "shape": "rectangular",
+    "actual_width_m": 0.2032,
+    "actual_depth_m": 0.254,
+    "nominal_label": "8x10"
+   },
+   {
+    "id": "09e23b73-541f-5ba8-b32c-fb3e597cb8c5",
+    "kind": "Section",
+    "schema_version": 1,
+    "shape": "rectangular",
+    "actual_width_m": 0.1524,
+    "actual_depth_m": 0.2032,
+    "nominal_label": "6x8"
+   },
+   {
+    "id": "53fc2e08-26f5-5c28-9f72-02c7f502374c",
+    "kind": "Section",
+    "schema_version": 1,
+    "shape": "rectangular",
+    "actual_width_m": 0.1016,
+    "actual_depth_m": 0.1524,
+    "nominal_label": "4x6"
+   },
+   {
+    "id": "d0055c4c-1014-56ac-95ed-86f72b05df37",
+    "kind": "Material",
+    "schema_version": 1,
+    "name": "Eastern white pine",
+    "species": "eastern-white-pine",
+    "grade": null,
+    "density_kg_m3": null,
+    "provenance": null
+   },
+   {
+    "id": "00f66257-d812-58c6-8b69-f90baae2e70e",
+    "kind": "FrameSystem",
+    "schema_version": 2,
+    "grid_id": "4223b175-1758-59fc-95fc-073ee00eaf99",
+    "member_ids": [
+     "2e7c8a64-9380-5690-99fd-fea739808f21",
+     "bd508230-4308-5bc8-81dd-67f70e1e982e",
+     "ad431d92-44af-5dd5-a71b-9401fbf77853",
+     "b8612043-3f18-5de8-8e4c-fea18b38973c",
+     "e8282ba6-3486-5c3a-a005-1ffc606c873e",
+     "0ca728d9-2451-5743-8a79-df474a742b25",
+     "d5a7fbef-3a6e-5eb5-af27-66c856077a43",
+     "f44183b5-f158-58e0-a729-2fb14eecee3d",
+     "daa41560-d2e7-57e0-af50-32b579900129",
+     "71b16b11-4259-59c5-b552-3e13c4f4f5f5",
+     "ceeaaf17-0be8-52a7-8360-394587470c26",
+     "3e6f3c47-53cd-5388-8eef-66d9020e1a86",
+     "2fc1c4e4-4e3f-50b6-a2bf-499da4dfdc5e",
+     "eee011a9-e040-5733-9c89-4045c1ec5b3f",
+     "c81c10f3-ffae-535d-b9eb-3c3558e3069c",
+     "1627e864-4089-57be-8f58-11f9b7f835ff",
+     "750a0c58-89c9-5a20-bfa7-c2cdc91f5bad",
+     "4df92e91-35d9-5937-8808-3cf4e19d439c",
+     "3d46f93f-cf24-5a30-9a68-20339b3db5a8",
+     "7ed905bd-a645-5e9a-b830-f05529687380",
+     "ee52d815-13ed-50fe-a0a5-dba82bacc2ef",
+     "8ac29b14-aec4-5ce3-91c8-b8387fc9752a",
+     "5ccd0981-cc93-5041-b851-8531d1e612a5",
+     "721eccc9-c54a-56f8-8c3e-7eee4b603488",
+     "874533f2-4493-5b2f-a592-67ad54396a6d",
+     "dbe4f0df-8887-54b2-a2e9-d606c740f144",
+     "962fc869-7dad-5ba4-b94f-6a159ea23bd2",
+     "c80eeb4b-a18c-5e45-8daa-dcd69e565604",
+     "0edc9103-6133-5ddc-a8c6-0e0ecfba74b6",
+     "8ed56b05-67ca-5c9a-9d03-e9d6955dd521",
+     "fb7b3005-f9f2-5bf2-be95-71e6eefda060",
+     "f177457e-7255-50a3-a24b-8ef415c48275",
+     "7e9332ab-f643-5444-b7e5-be4c64ea0624",
+     "84a82a02-08ff-5faa-a7d5-dd282d26a06d",
+     "608bbd67-501a-509f-8243-72787d5996f7",
+     "0894fc5c-d25d-501b-a1d7-cefc5b71b9dd",
+     "f2bc04f5-4701-5dcc-8e6c-f3e4a9c30292",
+     "0cfafe37-b027-59b5-9b5f-8d1d04220475",
+     "614969d4-460d-5bfa-9677-8025cb40a0cb",
+     "fe44d799-4fe0-5b6e-9423-4e0cecfcb5f1",
+     "435dee62-c128-5fe0-b5ee-eaad862fd8c2",
+     "12934d94-384d-5f39-b1c3-cb57e35c7d34",
+     "43e9ae2a-02d0-55a4-9293-5e9c8b3a23ba",
+     "00242a16-9849-54d2-8758-e8b47738d9bc",
+     "15f56a1f-7828-5039-a429-427e8f53c3c9",
+     "6d5d0e6b-c42c-5c16-8205-3e2e3674922b",
+     "4449d4f7-d5d5-578c-bd1c-48439a90f0ee",
+     "20889ce7-0a44-5870-8682-059008db4956",
+     "a308b4bd-b7a8-5668-aae4-dde41e6b942e",
+     "19c1c5a1-b132-5c65-9b98-7ac8de95b879",
+     "44c3efe9-7bc5-56a5-a957-970d092aba34",
+     "39bf8699-6861-57a7-8caa-96948a5bb098",
+     "d2b34575-65d2-592c-838b-89616628f649",
+     "db220cd7-38bd-5776-b392-92b28d820bde",
+     "d44de1c9-c3da-5037-97af-e412e3b5ea11",
+     "3a6958e8-a994-5913-a36c-2f59415ebd3b",
+     "2e416e35-5f68-5196-a4a2-ad0e41be6590",
+     "0b75442c-bed8-5e3a-ad11-b6c6fd071fcf",
+     "4229b308-b866-5f6d-8d6c-23c66d5b6c5e",
+     "cc9b5301-9e52-55cf-aed5-10b04a2cd24c",
+     "849f881c-2877-5c8d-9482-e2438fa793a1",
+     "9daa2f7d-98b4-5942-a18f-db29f8ed55e7",
+     "8cce3cfa-87d5-5ab3-9fe5-8ec353dbfc89",
+     "df8edf63-b38b-5fc8-a443-11b805d1bc41",
+     "1fa50487-0bdf-5d9b-bc4a-3c48e3727594",
+     "8a46d2a8-936c-5014-a308-e2e04fbf012d",
+     "f27a9092-5819-528d-9091-e4df04e66a1f",
+     "17f5b4a7-1f69-54b5-896d-8b0423f25cbe",
+     "c1881249-a626-5274-bb12-d40f1d5dbabf",
+     "76b307d4-bc4e-52bc-b5fc-3c85262db01d",
+     "b5841ebd-94b6-52d3-96f0-1a0ed296b442",
+     "711f4721-1881-5f25-bccc-29b0e0795436",
+     "6a60dbe1-c232-56a1-b81e-b64908d7a288",
+     "63fa453e-9771-5b3c-9b29-766f7299a7a4",
+     "f90b98d1-8a6f-5be4-b9a4-c736efbc3636",
+     "9b69f3ed-9804-52f7-a7c2-21b9f0f4d110",
+     "b6c6432e-92c1-506d-aefa-b21c40b60323",
+     "24d38ffc-18fb-56b8-a7c5-11729a90c10a",
+     "eb201584-a64a-5932-9ca6-0a555474f39b",
+     "7d3187ed-1484-5fc3-864a-0529d71e1795",
+     "8090c679-d3a5-59f5-aecf-b0d6307d5c6d",
+     "7a02d90c-ef6c-54a2-bae4-0d1b23a2952d",
+     "88830705-8086-5b45-9411-16cd776b38b9",
+     "21288b30-13d1-5c60-94ad-048942ffdbf5",
+     "f40aed22-b7a3-53e0-823e-5df9de2e4292",
+     "85781e4d-f09c-5212-899f-e5e3f87fbd90",
+     "e7db35b9-2cff-56d9-9804-c56efcae217f",
+     "0393051a-cb3c-577f-8982-03c0a6321665",
+     "594e41ee-0cf1-5af2-9f72-4ae0e5d96ff1",
+     "f5aa7339-d913-511d-9cd3-dc5f813e952a",
+     "67c365ac-8b6f-579f-9dbc-b99da7ba7f66",
+     "a0d93f06-dc0f-51ab-b4ca-1b6d02bcd830",
+     "6a699d58-1acc-50ae-a076-78bf7efc5149",
+     "25d6f389-bc57-5018-81b2-ff7afc300fcb",
+     "7595ba38-eb37-56ac-b7e0-8051f031bbc2",
+     "27ad9d02-6652-51ca-a155-38877d7ff794",
+     "836fb7e4-d8a5-5deb-af91-f18ebebfa52d",
+     "f6ccd296-5a96-52cd-a22a-f15c7c1431ca",
+     "7fd14d9f-d337-5d09-9d97-86d14d80456a",
+     "1d38a7b4-0531-5535-bc53-0d207e25091a",
+     "f2df1212-8e83-5580-9edb-a0beb39bd100",
+     "eb56fc8f-81f6-5694-b11d-f70a151ec3cd",
+     "2e924d1c-35b8-5e1c-9b0c-0d67d946d634",
+     "4c24313e-8720-569a-9fa0-255ff3557c0f",
+     "76c084ac-bdc9-5ce2-a07a-82c10e1aca94",
+     "f944812a-bf94-5843-b0fe-6b9026ebfe18",
+     "6ac1a542-2aa0-5203-b313-bc0dd4cbf020",
+     "aa24169e-3cc5-5017-8c1d-3b4308657b15",
+     "0ddf79d1-aae6-58fc-a278-fef3fdae810f",
+     "2d6757dd-fa9b-5dc6-a6d4-c0a815850ce4",
+     "8e12c980-4597-5d89-901f-34c3486adde0",
+     "2641f3b7-2a5f-552b-b03b-8104f8903767",
+     "fa5ff2bb-edf1-5a0d-bb34-ffc89d780fb7",
+     "74916c0a-3fb7-5ec8-b7b8-8e63d52d586c",
+     "be2e6347-0b35-5416-ad46-409e974edec1",
+     "aabb880f-60f0-57ba-b7b9-afe02fc1a0d1",
+     "eda8f45f-560d-5e7c-8359-566a15842b7a",
+     "82261103-6feb-589d-b780-9b15c54fa3a2",
+     "34b619ca-0804-5c25-9082-4c255c593e79",
+     "fa6e5641-d778-57f1-9331-9cf0659ec304",
+     "135f4570-51e9-5ce2-a12a-100194094e66",
+     "4ddf16e4-2e2c-577a-b6de-189a5cc897a8",
+     "40ad55a4-c5e9-5a1e-a147-052c71ccb969",
+     "c47aa281-36ea-539d-b5bc-999005269f4c",
+     "9c4492b1-2c72-5f99-9ac4-99368cf6779d",
+     "5cb23cde-c4a8-5b09-9970-b4f9a74fec41",
+     "64f3ad41-a55b-5335-9c9b-ccbe8376b712",
+     "982b41d3-173d-5089-a443-c8191466309b",
+     "d2531b66-a90f-5676-9b6f-0600e9acc50f",
+     "25e87970-ecb2-5e8a-84fc-0d9654d00c28",
+     "7d10dc18-54a3-5e7e-a210-613b8c31ffb2",
+     "6acc9c36-c1c7-50c8-bdf9-6d0a9e5712dc",
+     "efd2aa7b-02b6-50ae-85e3-dd95a9585ed5",
+     "93e7e565-aa11-5d44-bd4a-992c797853ad",
+     "4d62e9f1-8de9-51d5-b4bc-7681749baa99",
+     "cfaafe43-fb9c-58af-9a49-9838374f2fb7",
+     "b5ee0f0b-3739-5f52-a850-ba7562c36739",
+     "c3d625a0-8028-515a-80e2-79ee170d2587",
+     "4e697afd-df2b-546f-b04e-0e08562624f1",
+     "7473ab3e-e50a-5ccd-ba79-18772406260e",
+     "115af591-5d03-5927-b5c9-9cd6da585ddf",
+     "530c0605-b4cd-5b43-ab0f-a675e27a978e",
+     "00e048cc-3a28-5f80-ac66-337ec969c26d",
+     "6bc147a3-2e17-56ab-a4f3-f53a5018b94d",
+     "1713c67e-78ff-5b83-b5a3-3e45843e7d94",
+     "16184669-e3cf-5b82-b96c-d1f483cc1092",
+     "784d04af-f256-5f6a-9d3e-f40678e7b601",
+     "72d7b9df-b04b-5c23-ba13-db42e5902454",
+     "6dcc04a6-757d-5786-a712-f0086483168f",
+     "4d09e733-d3e6-5238-9030-fcba2563ec98",
+     "e0e91390-5a09-5a4f-ab65-c58d728be2b6",
+     "3d077757-6d02-5f2c-924b-404a56455ba6",
+     "db1e289c-1450-5e05-9355-ba836b52818c",
+     "35a2032c-421e-52ca-aeb9-7f9b59d6d939",
+     "220e565d-0bcf-56fd-a36a-527f188da57c",
+     "dd4aae5b-48e0-5b92-a6f7-c39745f2ecbe",
+     "27adb6df-6fec-555b-89d3-1a46ad3f2b62",
+     "afd4cb15-c0fa-5acf-9a7b-6c0310756864",
+     "13f8dd39-7e31-58df-a995-52e684e1943b",
+     "2ce9a294-5a2c-56c3-91b7-67378f66d1be",
+     "3b5b3fe1-370c-5732-9f06-11c00b804be2",
+     "b492c2ca-b9be-5538-bb57-fdd1d61d3bbb",
+     "2d7d8d97-9c50-5ed4-b1ad-bb283a45e45c",
+     "9cf37b67-a33e-5835-a142-48310a21a9fe",
+     "b156bbe4-73fe-5a1c-93de-a535cbaf3993",
+     "280e3278-33a9-590d-9c95-f5ba58dde5b2",
+     "75b4943b-533f-5e77-bdad-f8a4ac05ba8c",
+     "1ed7f9db-e858-53fc-912f-70207ccef4b9",
+     "51c1c3ed-1a5c-5ea5-9b9d-03c683cab19b",
+     "53f7964d-8e2d-5609-9c26-8a1263322cd2",
+     "2e045f5f-8220-5e1b-920a-84edb6b23189",
+     "7a006774-5806-54a5-986f-f484b392c7d2",
+     "b26a76a2-c27b-53e4-a59f-ca655dc91356",
+     "8e9ac73b-2ec6-52d7-8ddd-d8725e7a094c",
+     "fe408321-8a29-587d-a1d6-ad400d807c8e",
+     "54ab6150-1243-50a7-b62c-adf42cc16682",
+     "a5b46ab3-03ad-560b-aee7-9743f6994c24",
+     "41a41d25-43ef-5bab-8268-ed0d1fa5edba",
+     "d65fd220-84e9-572e-a12a-4b6e6cfdde5d",
+     "031b3943-3db0-5b96-b83c-f8c93b39bcb9",
+     "73f4657e-9327-5714-a890-fd64d8c97797",
+     "ec9e7d13-471e-5666-b9e7-cd860e97ca40",
+     "0fc93830-b49b-560f-a724-3f349cfdf275",
+     "b79bdc72-429d-5147-91e3-34366ca5e56c",
+     "d4ccbc2e-27be-535d-821c-58bb4b93f809",
+     "ed4ab249-aee2-5bea-b1c7-c34be7fd1388",
+     "fa37e581-49a0-58bc-b2ca-8bbe8b97b606",
+     "07709fdb-fbcb-512a-ac62-5b2bc4c59a63",
+     "33646aed-76c3-5f05-979b-7e6eafb9f540",
+     "caf8d0ac-9216-56d7-be7d-c58cf5826c60",
+     "b02b2b34-0d12-585f-8974-c7f1efbe54a4",
+     "ce88246a-8e41-5c2b-8416-d146125d53d0",
+     "918ee44c-3346-5843-9e71-52f48273384b"
+    ],
+    "generation_mode": "DETERMINISTIC_RULE",
+    "member_defaults": {
+     "POST": {
+      "section_id": "bf84459d-6300-5def-9665-e7ee995d816f",
+      "material_id": "d0055c4c-1014-56ac-95ed-86f72b05df37"
+     },
+     "BEAM": {
+      "section_id": "e87a56f9-76cb-58a8-b8ee-4722c031a40b",
+      "material_id": "d0055c4c-1014-56ac-95ed-86f72b05df37"
+     },
+     "SILL": {
+      "section_id": "bf84459d-6300-5def-9665-e7ee995d816f",
+      "material_id": "d0055c4c-1014-56ac-95ed-86f72b05df37"
+     },
+     "FLOOR_JOIST": {
+      "section_id": "c4648631-ac40-5708-816b-cbe12d485df5",
+      "material_id": "d0055c4c-1014-56ac-95ed-86f72b05df37"
+     },
+     "PRINCIPAL_RAFTER": {
+      "section_id": "53da78af-c351-5582-b0ee-b6a0bbd69ed3",
+      "material_id": "d0055c4c-1014-56ac-95ed-86f72b05df37"
+     },
+     "PURLIN": {
+      "section_id": "09e23b73-541f-5ba8-b32c-fb3e597cb8c5",
+      "material_id": "d0055c4c-1014-56ac-95ed-86f72b05df37"
+     },
+     "KNEE_BRACE": {
+      "section_id": "53fc2e08-26f5-5c28-9f72-02c7f502374c",
+      "material_id": "d0055c4c-1014-56ac-95ed-86f72b05df37"
+     }
+    },
+    "parameters": {
+     "joist_spacing_m": 0.6096,
+     "purlins_per_slope": 2,
+     "knee_brace_leg_m": 0.9144,
+     "knee_braces_level_1": true,
+     "knee_braces_eave": true
+    },
+    "connection_ids": [
+     "39ad3528-4ff7-55f6-8ee8-5e87b856e224",
+     "d4bb0485-19f2-5d28-947a-984d7fa83b0d",
+     "402de636-31e2-5c9d-ae74-ff8fd2ae712a",
+     "96dc28ed-1dc6-5e96-b4d9-0e44cef77cc4",
+     "6885510c-90cc-5796-9388-e87b23557283",
+     "9864ebbb-622a-573f-8a31-a64047d49b97",
+     "247de7d9-0b29-5e2e-b812-4970b20aa370",
+     "df860cb6-bbf9-5683-9ea8-6cbca369a324",
+     "6fdcc05d-3233-5154-b3d0-ca5da26b1a7b",
+     "9e59b0f8-9227-5561-bd15-3cb46d55d3f6",
+     "8f4e0b89-c258-58b9-b021-d200f93a6dc3",
+     "a7657cf5-f8cc-5d2e-808e-c6f4f96e3de7",
+     "4d87c299-c94b-50dd-857d-cda0e617850a",
+     "76799e90-20b3-5443-9660-b4b73a2fdaf8",
+     "0837aa02-db3b-5f01-908c-05d33471bf2c",
+     "3b800d6c-39fe-5e94-911a-6d1091afcd26",
+     "eeba9423-8ed8-538c-9406-5f3adb930acc",
+     "213e7e95-6c42-5216-96b0-358cb2020872",
+     "66bfa701-1eba-5fa8-a469-6d39d8ac43c5",
+     "98923a41-21b3-57fe-a96a-cb753a41a864",
+     "2c9afe02-b2c0-58a7-9c8e-91dcc9527714",
+     "7f75e664-1300-53c5-a79d-c033ff750b2f",
+     "5893325f-3591-58ad-948c-6cebe0e21af7",
+     "2e539962-161d-5232-9086-5d5c4117c5fd",
+     "953bf02d-5284-51bd-9ec9-a94b14f3b1f2",
+     "d051de31-a9ad-5ea3-883f-43a97cb27cc3",
+     "f574348b-e0da-5378-8419-53d9eddb02c0",
+     "cdba28bc-7bfd-578e-9ba0-2ceedfee188a",
+     "63e382df-e1ed-56ab-a8fc-ee9370f8d0f9",
+     "4695dee9-fc02-58b6-85cb-60dc8fdfb197",
+     "48243a9e-be4c-5b99-be30-c3b6d9b64b56",
+     "b1a8a129-dd81-50cd-a273-31789b1e8ab9",
+     "fe13d4a6-6be5-51c2-af7d-734a2a2f90f4",
+     "d8f8c9dd-2687-52dc-aa7b-dd0a22285ec6",
+     "e1f12793-8a27-57a2-803c-9db39de3b001",
+     "300b119a-ef3c-5d9f-9a01-cc79a63be141",
+     "54b64ff0-5127-5046-a981-68caa658d464",
+     "2b53c8ab-f409-5e67-9583-46f1632f2f5b",
+     "6d9a2845-7896-50b7-be64-cdfaa9768a38",
+     "42d495b7-c069-5687-9ef8-94b7d8452bf8",
+     "372d347d-98e3-5ea7-9c23-12b6a0b47d60",
+     "b216567a-9b23-5d91-80d5-461cc5170241",
+     "395aa59e-c709-5343-82ba-c8de36c5ba5b",
+     "febcdd2f-94a2-513a-afa4-aa938945d1c0",
+     "7d6e3162-f05b-5808-8408-8aa819e6b456",
+     "83edbf1f-3798-5acc-bc2e-c24566f50164",
+     "5c2a370c-be6b-5860-bd96-b4343d8b0787",
+     "f9efcba5-21bc-5c84-af9a-665b516ce23d",
+     "45391740-8c40-5412-bd67-78af267bd91b",
+     "99aafd92-187f-5f50-9713-c71bc72f1af9",
+     "1eb141d3-4f5d-57e3-8d53-33e6ee27eaf2",
+     "45c97f3a-4f15-5840-8c02-bfb7c16ae6da",
+     "951ed2bf-73f0-5f45-9f3b-9eefa2463d75",
+     "5768bed5-0d16-54cd-bddf-9a872a49b818",
+     "0ef98f4f-24d6-5b43-acdb-8a292645304f",
+     "e2669f37-59bf-54fc-9ea0-baa9eb147a61",
+     "ddbdc093-b72d-58dc-af95-faf03fe2d815",
+     "495c0290-5a7d-5c70-9754-d1de3f95d92a",
+     "8af412c5-7aa6-5936-a3fd-0dd9d73a548a",
+     "079de902-6212-539b-8a81-b5f71774053a",
+     "85376ebe-a74b-5aeb-8aa7-45b69b914b08",
+     "9fbe3642-6b78-5f6d-954c-a54ee17435ad",
+     "7a333df5-4163-5934-8027-365043c2a526",
+     "475ede19-7b49-5dc4-8f63-b9e7a83b913d",
+     "65e39fc9-3629-5394-9c97-2015e57a3cbf",
+     "29d5c462-3844-5e25-8213-423767aeb3b1",
+     "4826e957-ef52-5922-8692-f9521349cafe",
+     "75f69369-849c-5306-9c78-434d66793ead",
+     "c7c1759b-4f34-5955-acc4-5a4e3cf89918",
+     "06556c9e-3c5f-5f3d-97c5-b9cb40405216",
+     "9ec4e71e-7568-5a1a-a8e1-76004d694d28",
+     "5b79ddd8-8e38-589b-a27d-b983d69ccbc8",
+     "1fd9d04f-b796-5a8c-8d05-437c3dbf7a4a",
+     "ab3ec934-4fcb-58a2-b6ef-ad5fd83ba0c2",
+     "4ba08c7f-6b2e-5663-8126-e7a3a42d7961",
+     "be5a718a-9cca-5211-856e-f45602ae3c35",
+     "4cb7d87a-6155-54d5-98c4-7233ce949766",
+     "50d5db23-0908-5d67-a971-c3f460c79f62",
+     "579f0f89-6dd8-50dc-969c-830d4e549f47",
+     "c457b536-67d8-5a9c-94d6-7dce19b33135",
+     "78e54310-865a-57cc-8ff2-4ce41a1453bd",
+     "ad4b700b-5249-5962-a053-25ba43927c33",
+     "016862eb-2adc-5d5a-a738-7059d0f30317",
+     "54f4b504-cb55-59f3-a0ca-a80a16764ab9",
+     "574d5918-8dfc-516d-920b-e6464b5d614c",
+     "661ba67b-a4ea-5c7c-b664-352a46d9a4b6",
+     "8cc4a1df-f617-5cbe-92e8-23aa77632fe4",
+     "554839d9-77ed-5b64-9f7e-1f343b97b6ac",
+     "3535379d-2eec-5f31-bea2-e5c55139c998",
+     "dc963913-cf06-5028-8e28-f9455e4442f6",
+     "afdeb4b4-6d4b-5d86-8411-0d929dc5766e",
+     "e0e268cb-9f08-5514-900b-08c6f60572ff",
+     "2bfdcda6-5f44-55e6-9b2f-9178ad019708",
+     "b33489aa-27e4-5c0c-867c-699b1a707a41",
+     "0fbc3ee9-249e-5661-b193-7fe9026b802f",
+     "9c6a948c-46a8-565e-83ee-20f949a43e66",
+     "0d1d8e05-55cc-5923-8966-9a9fac27d712",
+     "4cb2170c-7e81-51f4-8dd9-0691b52a53bb",
+     "6965f983-7650-5f4a-96e7-081dc6da307b",
+     "a3197ba3-5ee4-5938-b977-5a4319dfc3bb",
+     "ac693026-66b8-581d-a21c-6e18fb06b2c7",
+     "33c582a1-867f-5768-90a7-5a39fa6b4924",
+     "deac82fe-b3af-5e5f-9b6a-913602248a0e",
+     "55004c70-3b3f-5f0c-98c0-7921b559e4ef",
+     "b856509b-d530-5bac-9d0c-e46e58e8a6e5",
+     "64479915-458c-568c-85e0-234f6692d1cc",
+     "15c49255-e8e0-5dc0-a68b-735b5b3d13f3",
+     "79794e0f-f1c7-564e-a810-3d6593ef613b",
+     "7f8230e4-d27f-57f4-a640-6e7df11bb218",
+     "c837077b-3bd5-51cf-95a3-b6e870f7d57e",
+     "33aa7fb8-6158-568d-a601-370b728d5d07",
+     "ead3efa3-add8-5d6f-af7b-88b750f65006",
+     "0061270f-5103-5819-b22b-ad2493c2c24b",
+     "f8c1940a-3fe6-56fd-8b71-63f72c13d491",
+     "e720ecb8-f789-54bd-935e-6d26d02eab7e",
+     "c144e50b-1f7a-583c-9320-5042f23cd8a4",
+     "2f7ed798-1cca-5110-bf39-7b5ebfdb62ac",
+     "bbb5c770-5536-58d5-943c-681a0dc22e7d",
+     "b231234e-ebdb-5475-8413-c78fa6fe38ce",
+     "0b430844-4451-52e1-b2cc-998dfbdec7be",
+     "aedf047e-b4d9-506c-a8d8-79d600bc02b0",
+     "7dd8ab1b-7219-565b-9090-22999b03c5b8",
+     "460e78e3-8ce6-55ae-9bad-549bf0199c85",
+     "a1dc989f-5796-5cdc-abc4-6df9ee611aec",
+     "5dc65f05-4224-5287-96bd-b627cbeeb4e3",
+     "1f8a3960-25e0-50b1-bea9-96005b2f2722",
+     "12b295f3-dbe7-5c39-bcd0-87a170454635",
+     "181df750-367c-5a72-8204-fb140df7e614",
+     "46d55051-890c-532e-9baf-7fb378186395",
+     "bdf6cc37-cdfe-58ed-8540-976ce3e5cd37",
+     "41b64c30-e7ae-511b-9a68-7da7da7bba60",
+     "288b2420-9e46-5d0e-b021-bbfa8dc02da3",
+     "27694aaf-f518-5882-8ef7-7d03011a5ee2",
+     "c5406a15-878b-5bb8-87be-21a14d957406",
+     "e04f34e7-3ece-5a1f-8742-446bd09aa9a2",
+     "eca6e006-857a-5e01-8ac2-0f461fb922e1",
+     "f71844d4-5663-539a-b9ed-8688ec91cc7f",
+     "26dedd56-a9c9-5c7f-bbd0-07b4b7913499",
+     "bea4eb92-20af-5b38-a515-e355098efde0",
+     "320889f9-31a7-509d-a1f5-7b1f4cd5445b",
+     "35eb322b-6449-52b4-b9f7-4d2f49fa2dc4",
+     "8c2d0ee3-e177-5a50-9a67-ac30ee3c5b66",
+     "8ceea81c-f3e4-5c29-98c4-63a649a79cb3",
+     "dbc97f06-387a-5982-8d8f-9ab039b16ab5",
+     "d8e6e4e2-68fb-5880-b4df-d55fed15cc31",
+     "c8a5c27c-8a0d-5532-983b-a50a5aadfe3f",
+     "c4650def-a8ed-5ab4-9706-1173946229b8",
+     "4e365b25-f5fc-567c-92d8-17d65d0532ab",
+     "a90e27d0-c789-5bff-9d69-e06cd21d9f54",
+     "d0617e1f-c915-5877-bbc8-91158ee5191e",
+     "f419971e-5367-5db3-928e-bfb759db25ad",
+     "3c06f0a5-9c99-526c-ab81-33df860289c4",
+     "965f739b-d423-5675-b88e-d936f31a0024",
+     "fee69959-d8d6-51d7-9a91-42156f3c81f5",
+     "f75a5d91-e6fc-5f0c-a8b6-26e632ace9bf",
+     "281e2cbd-3374-5eda-a43c-a4f762b1c752",
+     "923d1022-7431-5bfb-9dd5-8e0a33520121",
+     "611fa41b-a4fd-55af-a236-9d9bee312e9d",
+     "1a55ece9-6dca-5f83-85a3-2306cdb0b375",
+     "3bc29495-ff6e-5588-bcb9-73a759286132",
+     "c7f4e3b7-3c52-5bb8-b7fd-5344fcfecc5b",
+     "0b3262a3-cd51-5d49-8f6a-a5efcfbe80c8",
+     "ce996c26-74d0-586b-9c94-a4366efb8120",
+     "25281966-f066-5b84-bc59-063ca11c298b",
+     "673028fa-653c-508f-888e-0d8fe5e47012",
+     "e0ef67ca-dbcc-5406-90e3-319ff7e327d4",
+     "79a26c92-25d0-5c52-bfff-9fb10e53e470",
+     "bbff2ee1-2cc3-5f7c-b6b6-12bf0cc7d839",
+     "0e260458-cbe9-57d7-875b-e5a5e3b4a48e",
+     "87473b1d-a968-5aae-a966-05c46a4e1861",
+     "0e456e82-00c4-5aff-aeb9-09c1308a242c",
+     "916f256a-3d51-556b-9d5a-db2911b94a6c",
+     "e95bab13-c2a9-53c8-a950-1789aaa26ed1",
+     "1146268d-0808-5c1c-a845-07fd36961ee8",
+     "3be0e85b-17c8-54c7-89b8-542ffc7a7af0",
+     "3ca79ad5-10c7-5a8f-aa6f-fa740fbcd50b",
+     "ee2e51f2-5041-5378-b413-975e6e667074",
+     "e4315529-7bfa-5659-a06b-0cea19abfbf8",
+     "cdcc65ce-579d-528c-af59-88991ee98f6d",
+     "295b317a-b694-51f0-ad24-04341bf24c39",
+     "aa191b87-0c7b-54cd-9718-eee868611393",
+     "b2b87510-9559-57b5-81c9-7306ab83e491",
+     "2574888b-8491-59e4-b677-2ec47f705b85",
+     "02c9439b-62f7-55a8-8b39-5e68f8b29f9c",
+     "755e3fb5-08e9-54fb-b9a7-1c45076d84b4",
+     "065aed9d-fd1b-53f0-8c64-e8ba0f496db6",
+     "cd70e29d-1229-5c43-a190-09e6d780b810",
+     "f1c3a52d-e423-5b6e-9665-5fada070e506",
+     "71f42624-f9e5-518e-a303-5e44a0299fcf",
+     "582c26e8-8d66-5bdf-92d4-f53b0d25144a",
+     "2296cbf4-918d-5942-b088-0412efd6ee06",
+     "b83da52a-a335-5669-a7e9-b865208965eb",
+     "e9333d69-8fd2-53d4-8a83-a513296f9ed8",
+     "ab12c3df-417a-59fd-8aef-e395d40e79a6",
+     "c316ab6d-84f3-5740-83a5-5d21b74ad501",
+     "694e8be1-f2f4-5745-9fcb-765e1a6645ce",
+     "e41c3d1c-dc37-5d16-9da6-df6ff2bf1d73",
+     "f47fb40b-290a-5a6a-8e1c-e403955dae9e",
+     "efba5c53-084a-5c40-82c6-fd26917d72b0",
+     "c8670be6-f5ef-5473-8f22-97a1251b4d4b",
+     "e929c4e3-aa40-5d8a-bc1e-8cf0dcb14461",
+     "2deee202-2341-5a96-b506-a9599e65369a",
+     "e6d4a33a-65ab-5081-8cdb-cf6eb77f4ef0",
+     "f440926c-a192-591e-9b3b-3ff64f8018bc",
+     "9615cc16-5373-5673-9bd1-a0b2ae024b62",
+     "9387da14-9250-5fe6-b57b-1620dbf33ad6",
+     "c21a2df6-ac95-520b-9fbb-2f17200108f6",
+     "62706148-0941-534a-b351-f465aaf5ae6b",
+     "ff78db16-b095-5741-833f-ec8c999edc13",
+     "90c65703-0423-5066-aa06-7dd3be3f28de",
+     "40fa6b53-1f6a-547f-a524-ecae39273017",
+     "8e271425-90b7-58ab-816a-c2c74e4e8121",
+     "5b8e4d93-c3c6-5cbe-8150-0f401235cf7f",
+     "49c1dcb4-ac89-55aa-afa5-f4c3164ede91",
+     "3efee76f-789a-56e6-8731-4acad9cb60d3",
+     "3731dd0b-3a1b-5dbc-bc32-e5760c896f96",
+     "57350ac4-075c-5890-b083-64a450b0d39f",
+     "f3b30b68-a66d-5882-b403-d60c39102aec",
+     "9e4692df-6e48-54e2-a32d-23e47bfd4ff5",
+     "1675d29e-7124-5e4d-8d20-da3e50c6f0b4",
+     "d995c4a8-e97e-527b-9e3d-39b1504b835c",
+     "642220d0-8546-5950-a25c-1630732f0d59",
+     "b3759724-84f7-5d31-bc07-4c530cb9601d",
+     "c9328e5b-e9f1-5a9a-a99f-8ac018572ecd",
+     "b920e038-6534-5a80-a064-8537d66eb8ad",
+     "090d2e89-0cd3-5963-8e54-f731cb2c449d",
+     "10d7051e-8c41-5e5a-885b-50fe88259271",
+     "214fa086-b3aa-5589-8a89-78993e07aa50",
+     "b1e917d2-df64-5e4b-856d-95a256fd851b",
+     "91bba581-8179-509f-927a-fb60a77dac67",
+     "bb33b709-caf0-5bea-a7b2-8dc8712d5ebc",
+     "0b5359be-8c14-5a43-9ded-dd3cd9cd6578",
+     "35355d93-b285-5acc-b582-a3cc2d18eb56",
+     "b4ffc439-225e-5aea-84d3-474cee7a4b47",
+     "153608be-c941-5a9f-a2ad-db9c3afe67b7",
+     "10817ffc-0049-5cb8-8499-f210a3d41a8b",
+     "e28b9b14-5719-5254-8462-d70447be2502",
+     "c3de50a6-7e1e-5334-aaf5-faabc519bde4",
+     "14f0485d-541a-58ca-9e99-6e226902ad71",
+     "7f3df795-02b6-57c3-a71c-65a2361eec31",
+     "fe40124d-4683-59ec-b185-9bfa9b9c4555",
+     "382b7734-654b-5a8a-b020-fcba73719b38",
+     "d29f70c5-3f01-56a0-8111-c78a8d701300",
+     "fd908460-9ca2-5a71-a180-f9aef2236b10",
+     "f378afd4-3170-53a4-a765-a9e94dbb29c6",
+     "600b345b-ac3c-5f4f-9a9c-c6f7b3e8c8a5",
+     "c75350b0-eb53-517d-a2dc-fcac9beac937",
+     "839d0a4e-3e3d-5c94-bda9-709998fae4a9",
+     "4850467b-fa5d-5d5a-8ead-0b86647f3d18",
+     "6f0a36b7-0c5f-5339-a45f-1cbeb4aeba34",
+     "afab1266-f513-562a-9685-576b175711bc",
+     "5c69a020-78c3-5bcc-8d32-13ed1507222e",
+     "24f2917c-fe9b-53a7-ad27-3717e7e31053",
+     "dca1a7b7-0db7-545e-87d3-c355a03aaa0f",
+     "e317fc5e-3b38-58f2-a603-2fd68142e1fc",
+     "547575d5-c5bf-5eab-aeb1-b0f65ab8297c",
+     "1a33eab1-32da-5f31-b58e-d32c106ff98b",
+     "effbcaf1-5da5-5711-a229-631417f8210e",
+     "582b04b6-661c-5326-8213-edd9c4a712c0",
+     "02f35255-457d-5b70-b42d-04541414595b",
+     "b3289dd9-95a7-5899-adea-3064a2fb247f",
+     "72f938c7-bdad-5813-9316-f2eb9e8cb515",
+     "e249350a-d66a-5b1a-93d2-fd6f96039051",
+     "80c14085-a1a1-5897-b9ef-ceeab10af447",
+     "9953d08a-89fb-59f3-8789-d7b147cbd518",
+     "6e44580c-6936-5907-9fea-88425bbd0bbb",
+     "26fc4c4f-447a-50db-9194-e0c507932345",
+     "3cb50025-28f8-5359-828b-d08d59d52d36",
+     "e818ff7e-2bfc-5947-b62f-3c642f7f2a2a",
+     "50b82020-3585-5a44-859b-e426be38a70b",
+     "2947927c-ea5d-58d5-8512-fc36e5f3c305",
+     "62a7f6fe-54d8-527b-b5db-25e103fd6b22",
+     "76777c53-5ad7-55c2-84cb-2d453e39b7b8",
+     "e5d4bd08-cb7f-5ad9-810d-0a78c1c57207",
+     "f598971c-7c82-55e8-99ed-8b28db974289",
+     "4a71eb9b-3834-5378-a9fe-a38476869e95",
+     "9f29943a-3214-5376-b5f8-b6955c3f2f90",
+     "739aa25f-22ce-5475-8225-ab5044d5dd74",
+     "963d9ec2-83ff-5de0-aa91-217889c73537",
+     "57da46c0-1429-5daf-9c48-fe8c2f4bc153",
+     "6bdb0f9d-781c-595e-9568-7e2ed2b86b25",
+     "d4c4c12f-fb2d-52dc-a2a1-310202a25e5f",
+     "6da9f0eb-ad92-5bc3-bc44-d107693179cc",
+     "a03f82c0-e138-5341-9950-4d52fdd1813d",
+     "4051286e-ba5f-5b32-8e7b-73be843704e0",
+     "99dda339-92e1-5a87-a804-5d8bc202d1e1",
+     "20d39c80-e644-53cc-9ec1-1b49ee6e27bd",
+     "0fab11e4-806a-5cbe-87bb-d683b4875e5d",
+     "3662512f-367d-5355-b21a-2261dc9c82c4",
+     "fbceebc6-16a9-59cc-9c1e-58aeb06b61bd",
+     "f2bd1fc7-1fad-5f31-b61d-f00cf914d4b6",
+     "c40b2625-9c30-5695-af78-71f9b1d6677c",
+     "b6e76ffb-5ab4-5135-ac72-f783df75fb2c",
+     "894e1435-4043-55b5-91cd-bf78a1ce9e1f",
+     "a37adaf4-e468-5f29-a14f-631b8d229122",
+     "2aafbd41-788c-5c95-88ac-df9bf208eeae",
+     "90c2fcf1-ebb5-5906-823d-a2d73b0f5335",
+     "78b5ff04-ea75-5c0e-af13-3f2682479a34",
+     "3def8bc5-0942-5de2-a33e-3fecc7e34564",
+     "46df186f-ffe0-54ef-9b4b-e2c56d46bbd2",
+     "119b6830-6b2a-5f5d-b04b-770b9662193d",
+     "cdccda4f-43c7-5570-9900-82a0bf98eb02",
+     "6d3da0a8-9dd8-50a3-b2bb-9dad26a7f647",
+     "c0ceef67-6a85-5b07-ad2a-bdb56b1805fb",
+     "51a4aa83-ecfd-5236-91e9-66647e89c145",
+     "0b384069-9a26-5df3-a662-7d3309d31ba6",
+     "75c4d4ef-0239-5f20-b2bb-81007225c51d",
+     "d6635fd6-a48b-566f-a404-40013af11684",
+     "fe245292-6e42-58d2-a7a0-6a30b2f75213",
+     "01f907ab-4dd9-501f-9c1f-d086c92bd006",
+     "65d42e5d-b389-5986-9eae-b6643712af23",
+     "dfb9fe5c-7bd8-5fef-9045-523b85515025"
+    ],
+    "connection_defaults": {
+     "post-beam": "PEGGED_MORTISE_TENON",
+     "post-sill": "PEGGED_MORTISE_TENON",
+     "brace": "PEGGED_MORTISE_TENON",
+     "joist-beam": "HOUSED_DOVETAIL",
+     "rafter-peak": "BRIDLE",
+     "rafter-foot": "PEGGED_MORTISE_TENON",
+     "purlin-rafter": "PEGGED_MORTISE_TENON"
+    }
+   },
+   {
+    "id": "f00b472c-eb52-58ee-9c17-950d18a80496",
+    "kind": "WallSystem",
+    "schema_version": 1,
+    "generation_rule_version": "vs02b-walls-1",
+    "default_assembly_definition_id": "dfe45e01-49a2-5164-bf1b-044706544b1f",
+    "wall_ids": [
+     "7b150811-59d7-58d0-984c-6190329e6f8d",
+     "dcba82a9-db77-51bf-8f75-9bbd8b8ae088",
+     "e9f4145f-ce5d-5da2-adf7-93670fc2258a",
+     "323f453f-0ef8-583a-a1cd-dc6a922b7ac5",
+     "ee0d9324-33ad-5a96-998e-2e648c08fe9a",
+     "72729735-2f4e-509c-a937-23b5cc1c00d8",
+     "cb26bf45-d789-5942-a9c3-c32431df0bf3",
+     "87e255fe-f806-565d-8522-5407ef22bdb1",
+     "28b910b2-3099-5d9d-b108-1bca36414d13",
+     "fdbdccee-e568-536e-958f-e0970e126733",
+     "3a689381-2092-50c4-873c-c69f633d8c8c",
+     "3e7e86d8-ebda-5b43-97e5-c55b46d01f9e",
+     "1470c128-ddb7-5df6-bce3-79d1d071a6b9",
+     "381d6fba-7d09-5ee7-9812-f33d746e510a",
+     "99631b5e-3a64-5f2d-802a-3f050c3f19d1",
+     "73c5c9f9-77ca-59b4-ad80-e8cc6fc1efbe",
+     "12584649-7de1-5523-b98c-b5e36a57f74d",
+     "4b24175b-f2fb-58ba-95e2-91e8368baefc",
+     "fb92f691-1601-53dd-8aba-aa377d63b4f6",
+     "b6b3502b-0c4d-5bb6-808c-f683055ad6ca"
+    ],
+    "opening_ids": [
+     "0b26db45-37b9-50e3-ad72-8c1d1a1a327a",
+     "17ab8aa9-3c3b-5bcd-9b12-9f37d28b1e63",
+     "1c6cbb5e-9666-5320-bd29-4b2a30ff92d8",
+     "270d8d75-f684-5b6b-b9c5-df9d53faa1b6",
+     "2e856030-6256-5465-8757-9172037a54ef",
+     "35295f77-8f50-5ee4-a4b1-76a93582b511",
+     "3bc7b096-5ac9-5102-9f4c-e8242041a552",
+     "4f69753b-f1c0-5cf5-9f70-505b6aab4330",
+     "6aa15088-64bc-5736-8ea6-8049098795d9",
+     "6e3cd116-61dd-5fff-a12b-291cb048b5a8",
+     "85076901-732f-560b-bb02-bc4b55b54dbf",
+     "86e1ff37-713b-5e3f-ab9d-9d23912c0957",
+     "880c4d3e-effc-5c46-826a-d389cceda644",
+     "9168cf3b-5f19-5941-9bd5-4c6e891ad391",
+     "e2f64f35-32f5-5884-a1e4-e4b352f0a26b",
+     "eb99e29a-f49f-5c1c-8bf6-a772d6dfeb58",
+     "f08ff272-f2ef-552f-9606-7e7ea38532b9",
+     "f53a444d-846e-51bb-b2bd-01cd32b2c7bd",
+     "f7bece37-5e61-5cc2-ab7d-dc86f88579de",
+     "fba22908-28c2-54a9-886c-afde0d70b615"
+    ]
+   },
+   {
+    "id": "dfe45e01-49a2-5164-bf1b-044706544b1f",
+    "kind": "AssemblyDefinition",
+    "schema_version": 1,
+    "family": "STRAW_BALE",
+    "label": "straw-bale",
+    "installation_note": "Straw bales laid flat in courses between the posts, from sill to beam, with a 1½\" × 18\" buck at every opening. Lime plaster outside and clay plaster inside, applied to the bales. Illustrative build-up for a test house, not a specification.",
+    "unverified_climate_details": [
+     "Bale moisture protection at the sill: a raised base and a capillary break below the first course.",
+     "Exterior lime plaster and its rain protection (overhangs, splash zone, or a rain screen) for the site's exposure.",
+     "Plaster junctions at posts, beams, and bucks (cracking and air leakage).",
+     "Flashing and sill pans at window and door bucks.",
+     "Bale moisture content at installation, and drying through both plasters."
+    ],
+    "layers": [
+     {
+      "name": "lime-plaster",
+      "function": "FINISH",
+      "material_id": "f5daa157-0675-5a4d-91dd-4dfb3906ef2a",
+      "thickness_m": 0.0381,
+      "thermal_conductivity_w_m_k": null,
+      "thermal_resistance_m2_k_w": null,
+      "vapor_permeance_kg_pa_s_m2": null,
+      "framing": null
+     },
+     {
+      "name": "bales",
+      "function": "FRAMING",
+      "material_id": "e8321bf3-a7fc-5723-87bb-676df1f9e425",
+      "thickness_m": 0.4572,
+      "thermal_conductivity_w_m_k": null,
+      "thermal_resistance_m2_k_w": null,
+      "vapor_permeance_kg_pa_s_m2": null,
+      "framing": {
+       "type": "BUCK",
+       "framing_material_id": "b0766c9e-7059-5d17-92f3-37d970455c35",
+       "framing_thermal_conductivity_w_m_k": null,
+       "buck_section_id": "81a08a0e-9f60-5ab7-bd46-15cb7edb7cdd",
+       "girt_count": 0
+      }
+     },
+     {
+      "name": "clay-plaster",
+      "function": "FINISH",
+      "material_id": "30181f66-78a4-55e3-bc14-716776b06fc3",
+      "thickness_m": 0.0254,
+      "thermal_conductivity_w_m_k": null,
+      "thermal_resistance_m2_k_w": null,
+      "vapor_permeance_kg_pa_s_m2": null,
+      "framing": null
+     }
+    ]
+   },
+   {
+    "id": "c9e3e90d-e557-58f5-8a27-98612ee3a1a8",
+    "kind": "AssemblyDefinition",
+    "schema_version": 1,
+    "family": "STUD_INFILL",
+    "label": "stud-infill",
+    "installation_note": "2×6 studs at 24\" on center between the posts, one mid-height girt let in across them, and kings and headers at every opening (jacks above 4'-0\"). Dense-pack cellulose between the studs, sheathing and wood siding outside, gypsum board inside. Illustrative build-up for a test house, not a specification.",
+    "unverified_climate_details": [
+     "Water-resistive barrier and rain-screen gap behind the siding.",
+     "Interior vapor control for the climate zone.",
+     "Air barrier continuity where posts and beams interrupt the sheathing.",
+     "Flashing and sill pans at rough openings.",
+     "Dense-pack cellulose density and settling."
+    ],
+    "layers": [
+     {
+      "name": "siding",
+      "function": "FINISH",
+      "material_id": "203fb7a9-026a-5523-8db8-1022df2070b0",
+      "thickness_m": 0.01905,
+      "thermal_conductivity_w_m_k": null,
+      "thermal_resistance_m2_k_w": null,
+      "vapor_permeance_kg_pa_s_m2": null,
+      "framing": null
+     },
+     {
+      "name": "sheathing",
+      "function": "SHEATHING",
+      "material_id": "e99a5c7c-8315-565b-afe9-5aee42e2965f",
+      "thickness_m": 0.0127,
+      "thermal_conductivity_w_m_k": null,
+      "thermal_resistance_m2_k_w": null,
+      "vapor_permeance_kg_pa_s_m2": null,
+      "framing": null
+     },
+     {
+      "name": "framing",
+      "function": "FRAMING",
+      "material_id": "40d81ba2-172f-5d81-99ff-ea8e0130c559",
+      "thickness_m": 0.1397,
+      "thermal_conductivity_w_m_k": null,
+      "thermal_resistance_m2_k_w": null,
+      "vapor_permeance_kg_pa_s_m2": null,
+      "framing": {
+       "type": "STUD",
+       "framing_material_id": "b0766c9e-7059-5d17-92f3-37d970455c35",
+       "framing_thermal_conductivity_w_m_k": null,
+       "stud_section_id": "73e37bf0-f730-5d99-8fb2-eaf9aaa4b728",
+       "stud_spacing_m": 0.6096,
+       "girt_count": 1,
+       "girt_section_id": "73e37bf0-f730-5d99-8fb2-eaf9aaa4b728",
+       "header_section_id": "989bfce9-cff2-5a23-aefd-0b6802e1dc6f",
+       "jack_threshold_width_m": 1.2192
+      }
+     },
+     {
+      "name": "gypsum-board",
+      "function": "FINISH",
+      "material_id": "6e142d40-ee1b-5d05-a503-e39e292bc394",
+      "thickness_m": 0.0127,
+      "thermal_conductivity_w_m_k": null,
+      "thermal_resistance_m2_k_w": null,
+      "vapor_permeance_kg_pa_s_m2": null,
+      "framing": null
+     }
+    ]
+   },
+   {
+    "id": "73e37bf0-f730-5d99-8fb2-eaf9aaa4b728",
+    "kind": "Section",
+    "schema_version": 1,
+    "shape": "rectangular",
+    "actual_width_m": 0.0381,
+    "actual_depth_m": 0.1397,
+    "nominal_label": "2x6"
+   },
+   {
+    "id": "989bfce9-cff2-5a23-aefd-0b6802e1dc6f",
+    "kind": "Section",
+    "schema_version": 1,
+    "shape": "rectangular",
+    "actual_width_m": 0.0381,
+    "actual_depth_m": 0.18415,
+    "nominal_label": "2x8"
+   },
+   {
+    "id": "81a08a0e-9f60-5ab7-bd46-15cb7edb7cdd",
+    "kind": "Section",
+    "schema_version": 1,
+    "shape": "rectangular",
+    "actual_width_m": 0.0381,
+    "actual_depth_m": 0.4572,
+    "nominal_label": "1.5x18"
+   },
+   {
+    "id": "f5daa157-0675-5a4d-91dd-4dfb3906ef2a",
+    "kind": "Material",
+    "schema_version": 1,
+    "name": "Lime plaster",
+    "species": null,
+    "grade": null,
+    "density_kg_m3": null,
+    "provenance": null
+   },
+   {
+    "id": "e8321bf3-a7fc-5723-87bb-676df1f9e425",
+    "kind": "Material",
+    "schema_version": 1,
+    "name": "Straw",
+    "species": null,
+    "grade": null,
+    "density_kg_m3": null,
+    "provenance": null
+   },
+   {
+    "id": "30181f66-78a4-55e3-bc14-716776b06fc3",
+    "kind": "Material",
+    "schema_version": 1,
+    "name": "Clay plaster",
+    "species": null,
+    "grade": null,
+    "density_kg_m3": null,
+    "provenance": null
+   },
+   {
+    "id": "203fb7a9-026a-5523-8db8-1022df2070b0",
+    "kind": "Material",
+    "schema_version": 1,
+    "name": "Wood siding",
+    "species": null,
+    "grade": null,
+    "density_kg_m3": null,
+    "provenance": null
+   },
+   {
+    "id": "e99a5c7c-8315-565b-afe9-5aee42e2965f",
+    "kind": "Material",
+    "schema_version": 1,
+    "name": "Sheathing",
+    "species": null,
+    "grade": null,
+    "density_kg_m3": null,
+    "provenance": null
+   },
+   {
+    "id": "b0766c9e-7059-5d17-92f3-37d970455c35",
+    "kind": "Material",
+    "schema_version": 1,
+    "name": "Spruce-pine-fir",
+    "species": "spruce-pine-fir",
+    "grade": null,
+    "density_kg_m3": null,
+    "provenance": null
+   },
+   {
+    "id": "40d81ba2-172f-5d81-99ff-ea8e0130c559",
+    "kind": "Material",
+    "schema_version": 1,
+    "name": "Dense-pack cellulose",
+    "species": null,
+    "grade": null,
+    "density_kg_m3": null,
+    "provenance": null
+   },
+   {
+    "id": "6e142d40-ee1b-5d05-a503-e39e292bc394",
+    "kind": "Material",
+    "schema_version": 1,
+    "name": "Gypsum board",
+    "species": null,
+    "grade": null,
+    "density_kg_m3": null,
+    "provenance": null
+   },
+   {
+    "id": "0b26db45-37b9-50e3-ad72-8c1d1a1a327a",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "ee0d9324-33ad-5a96-998e-2e648c08fe9a",
+    "width_m": 1.524,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.0668
+   },
+   {
+    "id": "17ab8aa9-3c3b-5bcd-9b12-9f37d28b1e63",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "7b150811-59d7-58d0-984c-6190329e6f8d",
+    "width_m": 1.524,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.0668
+   },
+   {
+    "id": "1c6cbb5e-9666-5320-bd29-4b2a30ff92d8",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "12584649-7de1-5523-b98c-b5e36a57f74d",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "270d8d75-f684-5b6b-b9c5-df9d53faa1b6",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "72729735-2f4e-509c-a937-23b5cc1c00d8",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "2e856030-6256-5465-8757-9172037a54ef",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "28b910b2-3099-5d9d-b108-1bca36414d13",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "35295f77-8f50-5ee4-a4b1-76a93582b511",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "4b24175b-f2fb-58ba-95e2-91e8368baefc",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "3bc7b096-5ac9-5102-9f4c-e8242041a552",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "381d6fba-7d09-5ee7-9812-f33d746e510a",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "4f69753b-f1c0-5cf5-9f70-505b6aab4330",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "99631b5e-3a64-5f2d-802a-3f050c3f19d1",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "6aa15088-64bc-5736-8ea6-8049098795d9",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "3e7e86d8-ebda-5b43-97e5-c55b46d01f9e",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "6e3cd116-61dd-5fff-a12b-291cb048b5a8",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "1470c128-ddb7-5df6-bce3-79d1d071a6b9",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "85076901-732f-560b-bb02-bc4b55b54dbf",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "73c5c9f9-77ca-59b4-ad80-e8cc6fc1efbe",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "86e1ff37-713b-5e3f-ab9d-9d23912c0957",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "3a689381-2092-50c4-873c-c69f633d8c8c",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "880c4d3e-effc-5c46-826a-d389cceda644",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "DOOR",
+    "wall_id": "e9f4145f-ce5d-5da2-adf7-93670fc2258a",
+    "width_m": 0.9144,
+    "height_m": 2.032,
+    "sill_height_m": 0.0,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "9168cf3b-5f19-5941-9bd5-4c6e891ad391",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "cb26bf45-d789-5942-a9c3-c32431df0bf3",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "e2f64f35-32f5-5884-a1e4-e4b352f0a26b",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "dcba82a9-db77-51bf-8f75-9bbd8b8ae088",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "eb99e29a-f49f-5c1c-8bf6-a772d6dfeb58",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "87e255fe-f806-565d-8522-5407ef22bdb1",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "f08ff272-f2ef-552f-9606-7e7ea38532b9",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "323f453f-0ef8-583a-a1cd-dc6a922b7ac5",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "f53a444d-846e-51bb-b2bd-01cd32b2c7bd",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "fdbdccee-e568-536e-958f-e0970e126733",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "f7bece37-5e61-5cc2-ab7d-dc86f88579de",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "fb92f691-1601-53dd-8aba-aa377d63b4f6",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "id": "fba22908-28c2-54a9-886c-afde0d70b615",
+    "kind": "Opening",
+    "schema_version": 1,
+    "opening_kind": "WINDOW",
+    "wall_id": "b6b3502b-0c4d-5bb6-808c-f683055ad6ca",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   }
+  ]
+ },
+ "summary": {
+  "counts": {
+   "AssemblyDefinition": 2,
+   "Connection": 312,
+   "Footprint": 1,
+   "FrameSystem": 1,
+   "GableRoof": 1,
+   "Level": 2,
+   "Material": 9,
+   "Opening": 20,
+   "Section": 9,
+   "TimberGrid": 1,
+   "TimberMember": 193,
+   "Wall": 20,
+   "WallFramingPiece": 79,
+   "WallSystem": 1
+  },
+  "walls": [
+   {
+    "wall_id": "7b150811-59d7-58d0-984c-6190329e6f8d",
+    "generation_key": "wall/axis-x/y0/x0-x1/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "south"
+   },
+   {
+    "wall_id": "dcba82a9-db77-51bf-8f75-9bbd8b8ae088",
+    "generation_key": "wall/axis-x/y0/x0-x1/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "south"
+   },
+   {
+    "wall_id": "e9f4145f-ce5d-5da2-adf7-93670fc2258a",
+    "generation_key": "wall/axis-x/y0/x1-x2/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "south"
+   },
+   {
+    "wall_id": "323f453f-0ef8-583a-a1cd-dc6a922b7ac5",
+    "generation_key": "wall/axis-x/y0/x1-x2/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "south"
+   },
+   {
+    "wall_id": "ee0d9324-33ad-5a96-998e-2e648c08fe9a",
+    "generation_key": "wall/axis-x/y0/x2-x3/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "south"
+   },
+   {
+    "wall_id": "72729735-2f4e-509c-a937-23b5cc1c00d8",
+    "generation_key": "wall/axis-x/y0/x2-x3/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "south"
+   },
+   {
+    "wall_id": "cb26bf45-d789-5942-a9c3-c32431df0bf3",
+    "generation_key": "wall/axis-x/y2/x0-x1/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "north"
+   },
+   {
+    "wall_id": "87e255fe-f806-565d-8522-5407ef22bdb1",
+    "generation_key": "wall/axis-x/y2/x0-x1/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "north"
+   },
+   {
+    "wall_id": "28b910b2-3099-5d9d-b108-1bca36414d13",
+    "generation_key": "wall/axis-x/y2/x1-x2/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "north"
+   },
+   {
+    "wall_id": "fdbdccee-e568-536e-958f-e0970e126733",
+    "generation_key": "wall/axis-x/y2/x1-x2/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "north"
+   },
+   {
+    "wall_id": "3a689381-2092-50c4-873c-c69f633d8c8c",
+    "generation_key": "wall/axis-x/y2/x2-x3/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "north"
+   },
+   {
+    "wall_id": "3e7e86d8-ebda-5b43-97e5-c55b46d01f9e",
+    "generation_key": "wall/axis-x/y2/x2-x3/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "north"
+   },
+   {
+    "wall_id": "1470c128-ddb7-5df6-bce3-79d1d071a6b9",
+    "generation_key": "wall/axis-y/x0/y0-y1/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "west"
+   },
+   {
+    "wall_id": "381d6fba-7d09-5ee7-9812-f33d746e510a",
+    "generation_key": "wall/axis-y/x0/y0-y1/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "west"
+   },
+   {
+    "wall_id": "99631b5e-3a64-5f2d-802a-3f050c3f19d1",
+    "generation_key": "wall/axis-y/x0/y1-y2/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "west"
+   },
+   {
+    "wall_id": "73c5c9f9-77ca-59b4-ad80-e8cc6fc1efbe",
+    "generation_key": "wall/axis-y/x0/y1-y2/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "west"
+   },
+   {
+    "wall_id": "12584649-7de1-5523-b98c-b5e36a57f74d",
+    "generation_key": "wall/axis-y/x3/y0-y1/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "east"
+   },
+   {
+    "wall_id": "4b24175b-f2fb-58ba-95e2-91e8368baefc",
+    "generation_key": "wall/axis-y/x3/y0-y1/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "east"
+   },
+   {
+    "wall_id": "fb92f691-1601-53dd-8aba-aa377d63b4f6",
+    "generation_key": "wall/axis-y/x3/y1-y2/level-0",
+    "level_id": "bb53ff6a-c109-5f1a-a6fb-e16fd8d7f4ed",
+    "level_index": 0,
+    "elevation_side": "east"
+   },
+   {
+    "wall_id": "b6b3502b-0c4d-5bb6-808c-f683055ad6ca",
+    "generation_key": "wall/axis-y/x3/y1-y2/level-1",
+    "level_id": "85281672-fc1f-5723-a2e1-f85e25b1d336",
+    "level_index": 1,
+    "elevation_side": "east"
+   }
+  ],
+  "openings": [
+   {
+    "opening_id": "0b26db45-37b9-50e3-ad72-8c1d1a1a327a",
+    "wall_key": "wall/axis-x/y0/x2-x3/level-0",
+    "opening_kind": "WINDOW",
+    "width_m": 1.524,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.0668
+   },
+   {
+    "opening_id": "17ab8aa9-3c3b-5bcd-9b12-9f37d28b1e63",
+    "wall_key": "wall/axis-x/y0/x0-x1/level-0",
+    "opening_kind": "WINDOW",
+    "width_m": 1.524,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.0668
+   },
+   {
+    "opening_id": "1c6cbb5e-9666-5320-bd29-4b2a30ff92d8",
+    "wall_key": "wall/axis-y/x3/y0-y1/level-0",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "270d8d75-f684-5b6b-b9c5-df9d53faa1b6",
+    "wall_key": "wall/axis-x/y0/x2-x3/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "2e856030-6256-5465-8757-9172037a54ef",
+    "wall_key": "wall/axis-x/y2/x1-x2/level-0",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "35295f77-8f50-5ee4-a4b1-76a93582b511",
+    "wall_key": "wall/axis-y/x3/y0-y1/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "3bc7b096-5ac9-5102-9f4c-e8242041a552",
+    "wall_key": "wall/axis-y/x0/y0-y1/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "4f69753b-f1c0-5cf5-9f70-505b6aab4330",
+    "wall_key": "wall/axis-y/x0/y1-y2/level-0",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "6aa15088-64bc-5736-8ea6-8049098795d9",
+    "wall_key": "wall/axis-x/y2/x2-x3/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "6e3cd116-61dd-5fff-a12b-291cb048b5a8",
+    "wall_key": "wall/axis-y/x0/y0-y1/level-0",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "85076901-732f-560b-bb02-bc4b55b54dbf",
+    "wall_key": "wall/axis-y/x0/y1-y2/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "86e1ff37-713b-5e3f-ab9d-9d23912c0957",
+    "wall_key": "wall/axis-x/y2/x2-x3/level-0",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "880c4d3e-effc-5c46-826a-d389cceda644",
+    "wall_key": "wall/axis-x/y0/x1-x2/level-0",
+    "opening_kind": "DOOR",
+    "width_m": 0.9144,
+    "height_m": 2.032,
+    "sill_height_m": 0.0,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "9168cf3b-5f19-5941-9bd5-4c6e891ad391",
+    "wall_key": "wall/axis-x/y2/x0-x1/level-0",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "e2f64f35-32f5-5884-a1e4-e4b352f0a26b",
+    "wall_key": "wall/axis-x/y0/x0-x1/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "eb99e29a-f49f-5c1c-8bf6-a772d6dfeb58",
+    "wall_key": "wall/axis-x/y2/x0-x1/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "f08ff272-f2ef-552f-9606-7e7ea38532b9",
+    "wall_key": "wall/axis-x/y0/x1-x2/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "f53a444d-846e-51bb-b2bd-01cd32b2c7bd",
+    "wall_key": "wall/axis-x/y2/x1-x2/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "f7bece37-5e61-5cc2-ab7d-dc86f88579de",
+    "wall_key": "wall/axis-y/x3/y1-y2/level-0",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   },
+   {
+    "opening_id": "fba22908-28c2-54a9-886c-afde0d70b615",
+    "wall_key": "wall/axis-y/x3/y1-y2/level-1",
+    "opening_kind": "WINDOW",
+    "width_m": 0.9144,
+    "height_m": 1.2192,
+    "sill_height_m": 0.9144,
+    "offset_m": 1.3716
+   }
+  ],
+  "ranges": [
+   {
+    "name": "footprint width_m and depth_m",
+    "min": 3.6576,
+    "max": 24.384,
+    "unit": "m",
+    "source": "D032"
+   },
+   {
+    "name": "grid bay length (between adjacent lines)",
+    "min": 1.2192,
+    "max": 7.3152,
+    "unit": "m",
+    "source": "D032"
+   },
+   {
+    "name": "grid lines per axis",
+    "min": 2,
+    "max": 7,
+    "unit": "count",
+    "source": "D032"
+   },
+   {
+    "name": "roof pitch_rad",
+    "min": 0.24497866312686414,
+    "max": 0.7853981633974483,
+    "unit": "rad",
+    "source": "D032"
+   },
+   {
+    "name": "roof eave_overhang_m",
+    "min": 0.0,
+    "max": 0.9144,
+    "unit": "m",
+    "source": "D032"
+   },
+   {
+    "name": "levels",
+    "min": 2,
+    "max": 2,
+    "unit": "count",
+    "source": "D034"
+   },
+   {
+    "name": "story height",
+    "min": 2.4384,
+    "max": 4.2672,
+    "unit": "m",
+    "source": "D034"
+   },
+   {
+    "name": "joist_spacing_m",
+    "min": 0.3048,
+    "max": 1.2192,
+    "unit": "m",
+    "source": "MODEL-005 §5"
+   },
+   {
+    "name": "purlins_per_slope",
+    "min": 0,
+    "max": 4,
+    "unit": "count",
+    "source": "MODEL-005 §5"
+   },
+   {
+    "name": "knee_brace_leg_m",
+    "min": 0.4572,
+    "max": 1.2192,
+    "unit": "m",
+    "source": "MODEL-005 §5"
+   },
+   {
+    "name": "assembly stud spacing",
+    "min": 0.3048,
+    "max": 1.2192,
+    "unit": "m",
+    "source": "D077"
+   },
+   {
+    "name": "assembly girt count",
+    "min": 0,
+    "max": 4,
+    "unit": "count",
+    "source": "D077"
+   },
+   {
+    "name": "steps in one proposal",
+    "min": 1,
+    "max": 20,
+    "unit": "count",
+    "source": "D092"
+   }
+  ]
+ }
+}

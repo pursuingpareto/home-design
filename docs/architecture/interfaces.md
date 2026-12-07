@@ -11,7 +11,7 @@
 - `geometry`: derive 2D/3D render data from semantic snapshots; never mutate authoritative model.
 - `dependencies`: preview impacted outputs, invalidate, schedule, and track artifact freshness.
 - `estimating`: preliminary quantities and cost using explicit dated price inputs.
-- `ai` (future): produces typed proposed operations; has no direct persistence access.
+- `ai`: produces typed proposed operations; has no direct persistence access. The engine interface, the outcome and repair loop over `run_steps`, the context, the scripted engine and the Anthropic adapter, configuration, and limits are specified in [ai-proposals.md](ai-proposals.md) (v1, [AI-001](../implementation/tasks/AI-001.md)). It imports nothing from `project`, `api`, or `dependencies`.
 
 No module may write another module's private tables. Cross-module communication uses typed calls or durable events; one application-level command handler owns transactions.
 

@@ -1,0 +1,135 @@
+{
+ "source": "Recorded from the Anthropic API on 2026-12-06 with homedesign.ai.try --record (D103); redacted.",
+ "request": {
+  "max_tokens": 16000,
+  "model": "claude-opus-5-5",
+  "output_config": {
+   "effort": "medium",
+   "format": {
+    "type": "json_schema",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "explanation": {
+       "type": "string",
+       "description": "What the steps change, in plain words.\n\n{maxLength: 2000}"
+      },
+      "steps": {
+       "type": "array",
+       "description": "The steps, in order; empty when nothing is proposed.\n\n{maxItems: 20}",
+       "items": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "enum": [
+           "SetFootprintDimensions",
+           "SetStoryHeights",
+           "SetGableRoofParameters",
+           "SetTimberGrid",
+           "SetMemberSection",
+           "SetFrameParameters",
+           "SetConnectionType",
+           "AddSection",
+           "SetWallAssembly",
+           "AddOpening",
+           "SetOpening",
+           "RemoveOpening"
+          ],
+          "description": "The step type."
+         },
+         "args": {
+          "type": "string",
+          "description": "The step's args object as JSON text, per the step catalog's schema for this type."
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "type",
+         "args"
+        ]
+       }
+      },
+      "unsupported": {
+       "anyOf": [
+        {
+         "type": "string",
+         "description": "{maxLength: 1000}"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The part of the request the steps do not do, or null."
+      },
+      "no_change_reason": {
+       "anyOf": [
+        {
+         "type": "string",
+         "description": "{maxLength: 1000}"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Why no steps are proposed, or null when there are steps."
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "explanation",
+      "steps",
+      "unsupported",
+      "no_change_reason"
+     ]
+    }
+   }
+  },
+  "system": {
+   "sha256": "6668f856e39ca465b7e60ce5c76cdb07df62f34d67506716f381c9739c774b36",
+   "chars": 18652
+  },
+  "messages": {
+   "sha256": "02c3bc7f8968be3cefb9872a367f8b219ec683ff17c489035055f8d5b82e614c",
+   "chars": 48878
+  }
+ },
+ "response": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "model": "claude-opus-5-5",
+   "id": "msg_redacted",
+   "type": "message",
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"explanation\":\"No steps are proposed. A bathroom is an interior room, and the available steps cannot define rooms, interior walls, partitions, or plumbing fixtures.\",\"steps\":[],\"unsupported\":\"Adding a bathroom (rooms, interior partitions, fixtures, plumbing).\",\"no_change_reason\":\"The step types only change the footprint, story heights, roof, timber grid, member sections, frame parameters, connection types, wall assembly, and openings in exterior walls; none of them can create a room such as a bathroom.\"}"
+    }
+   ],
+   "container": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 49,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 36303,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 179,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "diagnostics": null
+  }
+ }
+}

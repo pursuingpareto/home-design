@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D106. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D108. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -106,6 +106,8 @@
 - D104: [VS-03 the request limit counts requests](D104-vs03-request-limit-counts-requests.md) — one count per request that reaches the engine, whatever its outcome and repairs; requests refused before the engine do not count; an in-memory sliding window per process (approved from AI-001 proposal 3, 2026-12-06).
 - D105: [VS-03 size bounds](D105-vs03-ai-size-bounds.md) — request text 2,000 characters; explanation 2,000 and unsupported part and no-change reason 1,000 each (over-long replies are repaired, never truncated); a thread of at most 10 proposals, a further follow-up refused; refines D093 (approved from AI-001 proposal 4, 2026-12-06).
 - D106: [VS-03 AI-001 merges on its own](D106-vs03-ai-001-merges-alone.md) — AI-001 reaches `main` alone, as MODEL-007 did, with the `ai` module used only by its tests and the developer runner until `API-002`; amends vs-03.md §19's merge condition (approved from AI-001 proposal 5, 2026-12-06).
+- D107: [VS-03 the adapter's reply schema](D107-vs03-reply-schema-envelope-and-step-type.md) — the live API refuses the whole step schema as a grammar, so Claude's structured output fixes the reply's shape and each step's type, with each step's `args` as JSON text that the adapter decodes; the full step schema stays in the prompt, and `run_steps` checks every step as before; amends D102 and D095 (decided while implementing AI-001, 2026-12-06).
+- D108: [VS-03 the scripted "as wide as allowed" row](D108-vs03-scripted-widest-allowed-width.md) — repairs to 72'-0", the widest the three-bay grid allows (80'-0" makes 26'-8" bays, over D032's maximum); amends AI-001 §7.1 (decided while implementing AI-001, 2026-12-06).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 

@@ -1,6 +1,6 @@
 # D095 — VS-03 AI engine: provider-neutral interface, scripted engine, one LLM adapter
 
-**Status:** Confirmed. The provider and model were named in [D102](D102-vs03-llm-provider-and-model.md) and live-key use in development in [D103](D103-vs03-live-key-in-development.md) (2026-12-06)  
+**Status:** Confirmed. The provider and model were named in [D102](D102-vs03-llm-provider-and-model.md) and live-key use in development in [D103](D103-vs03-live-key-in-development.md) (2026-12-06). For the Anthropic adapter, the structured output's constraint is narrowed by [D107](D107-vs03-reply-schema-envelope-and-step-type.md)  
 **Date:** 2026-12-06  
 **Scope:** How the server gets proposals from natural language, and what happens when the AI is not available. Chosen as the recommendation of the [VS-03 scope proposal](../../implementation/acceptance-tests/vs-03.md) §11 (proposal 5), within [D091](D091-vs03-slice-boundary.md)–[D094](D094-vs03-inspecting-a-proposal.md).
 

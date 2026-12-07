@@ -1,6 +1,6 @@
 # D102 — VS-03 LLM adapter: Anthropic, Claude Opus 5.5
 
-**Status:** Confirmed  
+**Status:** Confirmed. Amended by [D107](D107-vs03-reply-schema-envelope-and-step-type.md) (2026-12-06): the structured output constrains the reply's shape and each step's type; each step's args are JSON text  
 **Date:** 2026-12-06  
 **Scope:** The provider and model that VS-03's one LLM adapter targets, which [D095](D095-vs03-ai-engine.md) left to the product owner. Chosen as the recommendation of [AI-001](../../implementation/tasks/AI-001.md) §13 (proposal 1).
 
