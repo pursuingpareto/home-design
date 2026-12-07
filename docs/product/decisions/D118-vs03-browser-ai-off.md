@@ -1,6 +1,6 @@
 # D118 — VS-03 browser: when the AI is off, stored proposals stay reviewable
 
-**Status:** Confirmed  
+**Status:** Confirmed; implemented in VS-03 by [UI-005](../../implementation/tasks/UI-005.md) (2026-12-07)  
 **Date:** 2026-12-07  
 **Scope:** What the browser's proposal panel shows when `GET /api/v1/ai` reports `available: false`. Chosen as the recommendation of [UI-005](../../implementation/tasks/UI-005.md) §15 (proposal 4).  
 **Refines:** [D111](D111-vs03-ai-unavailable-create-only.md) ("the browser hides the panel when `available` is false"), read as "hides what needs the AI".

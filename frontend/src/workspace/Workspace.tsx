@@ -1,6 +1,9 @@
-/** The project workspace (UI-001 §4): one revision's views, schedule, estimate, edits, and history. */
+/**
+ * The project workspace (UI-001 §4): one revision's views, schedule, estimate, edits, and history; on the
+ * head, the "Ask the AI" panel above the editors (UI-005; D115).
+ */
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ApiError } from "../api/client";
 import type { CommitResponse, EstimatePayload } from "../api/types";
@@ -8,19 +11,23 @@ import { useApp } from "../app/context";
 import { ErrorNotice } from "../app/ErrorNotice";
 import { readShowConnections, readShowWallFraming, readShowWallLayers, writeShowConnections, writeShowWallFraming, writeShowWallLayers } from "../app/preferences";
 import { href, navigate } from "../app/routing";
+import { ProposalPanel } from "../proposals/ProposalPanel";
+import { useProposalReview } from "../proposals/useProposalReview";
+import { useProposals } from "../proposals/useProposals";
 import { undoCommand } from "./commands";
 import { Editors, tabForCommand } from "./editors/Editors";
 import type { TabId } from "./editors/model";
 import { ImpactDialog } from "./ImpactDialog";
 import { AssemblySchedulePanel } from "./AssemblySchedulePanel";
-import { EstimatePanel, HistoryPanel, PreliminaryBanner, RevisionBar, SchedulePanel, ViewsPanel, type ViewSwitches } from "./panels";
+import { EstimatePanel, HistoryPanel, PreliminaryBanner, RevisionBar, SchedulePanel, ViewsPanel, type CandidateViews, type ViewSwitches } from "./panels";
 import { PriceBookForm } from "./PriceBookForm";
+import { isBusy } from "./editors/shared";
 import { useCommandFlow } from "./useCommandFlow";
 import { useRevisionData } from "./useRevisionData";
 import { highlightOf, sameSelection, type Selection } from "./selection";
 import { wallDetails } from "./wallLabels";
 
-export function Workspace({ projectId, revisionId }: { projectId: string; revisionId: string | null }) {
+export function Workspace({ projectId, revisionId, proposalId = null }: { projectId: string; revisionId: string | null; proposalId?: string | null }) {
   const { api, units, signOut } = useApp();
   // One member or a set of connections (UI-003 §6).
   const [selection, setSelection] = useState<Selection>(null);
@@ -57,7 +64,51 @@ export function Workspace({ projectId, revisionId }: { projectId: string; revisi
   const { data, reload, reloadEstimate } = useRevisionData(api, projectId, revisionId, onError);
   // Connection descriptions come from the same revision's schedule (ART-002 §6.3, §9).
   const catalog = data.schedule?.status === "CURRENT" ? (data.schedule.payload?.connection_catalog ?? null) : null;
-  const viewsRevision = data.plan?.source_revision_id ?? null;
+  const head = data.project?.head_revision_id ?? null;
+
+  // UI-005: the project's proposals (also for the history's marks on any revision), and the review.
+  const proposals = useProposals({ api, projectId, proposalId: revisionId === null ? proposalId : null, revisions: data.revisions, headSnapshot: data.isHead ? data.snapshot : null, onError });
+  const afterCommit = useCallback(() => {
+    void reload();
+    void proposals.refresh();
+  }, [reload, proposals.refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  const review = useProposalReview({
+    api,
+    projectId,
+    record: proposals.open,
+    headRevisionId: head,
+    onCommitted: () => {
+      setSelection(null);
+      setApplied(null);
+      afterCommit();
+    },
+    onConflict: afterCommit,
+    onUnauthorized: signOut,
+    refreshRecord: proposals.refreshRecord,
+    setRecord: proposals.setRecord,
+    refreshList: proposals.refreshList,
+  });
+  const candidate = review.candidate;
+  const candidateViews: CandidateViews | null = candidate
+    ? {
+        kind: candidate.kind,
+        showing: review.showing,
+        onShowing: review.setShowing,
+        after: candidate.views ? { plan: candidate.views.plan2d, mesh: candidate.views.mesh3d } : null,
+        before: candidate.before ?? { plan: data.plan, mesh: data.mesh },
+        error: candidate.error,
+        onRetry: review.retryViews,
+      }
+    : null;
+  // Entering a proposal's views clears the selection: picks are off there (§8.3).
+  const inCandidate = candidate !== null;
+  useEffect(() => {
+    if (inCandidate) setSelection(null);
+  }, [inCandidate]);
+
+  // The views' joins follow the revision they show (D086): none for a candidate, which has no assembly schedule.
+  const shownPlan = candidateViews ? (candidateViews.showing === "after" ? candidateViews.after?.plan : candidateViews.before.plan) : data.plan;
+  const viewsRevision = shownPlan?.source_revision_id ?? null;
   const highlight = useMemo(() => highlightOf(selection, data.schedule, viewsRevision, data.assemblies), [selection, data.schedule, viewsRevision, data.assemblies]);
   const details = useMemo(() => wallDetails(data.assemblies, viewsRevision, units), [data.assemblies, viewsRevision, units]);
 
@@ -70,11 +121,16 @@ export function Workspace({ projectId, revisionId }: { projectId: string; revisi
       const tab = tabForCommand(command);
       if (tab) setVersions((v) => ({ ...v, [tab]: (v[tab] ?? 0) + 1 }));
       if (revisionId) navigate({ name: "workspace", projectId, revisionId: null });
-      else void reload();
+      else afterCommit();
     },
-    onConflict: () => void reload(),
+    onConflict: afterCommit,
     onUnauthorized: signOut,
   });
+  // One command at a time (UI-002 §4): the editors wait while an approval is in flight.
+  const editorFlow = useMemo(
+    () => (review.approving && review.reviewState?.step === "committing" ? { ...flow, state: review.reviewState } : flow),
+    [flow, review.approving, review.reviewState],
+  );
 
   if (notFound) {
     return (
@@ -85,12 +141,13 @@ export function Workspace({ projectId, revisionId }: { projectId: string; revisi
     );
   }
 
-  const head = data.project?.head_revision_id ?? null;
   const undoTo = (target: string) => {
     setApplied(null);
     if (head) void flow.preview(undoCommand(projectId, head, target));
   };
-  const busy = flow.state.step === "previewing" || flow.state.step === "committing" || flow.state.step === "applying";
+  const editorBusy = isBusy(flow.state);
+  const busy = editorBusy || review.approving;
+  const sequenceOf = (id: string) => data.revisions.find((r) => r.revision_id === id)?.sequence;
 
   return (
     <main className="workspace">
@@ -106,8 +163,23 @@ export function Workspace({ projectId, revisionId }: { projectId: string; revisi
       )}
       <ErrorNotice error={data.error instanceof ApiError && data.error.status === 404 ? null : data.error} />
       <div className="workspace-grid">
-        <ViewsPanel data={data} units={units} highlight={highlight} show={show} onShow={setShow} details={details} onSelect={select} />
+        <ViewsPanel data={data} units={units} highlight={highlight} show={show} onShow={setShow} details={details} onSelect={select} candidate={candidateViews} />
         <aside className="side">
+          {revisionId === null && (
+            <ProposalPanel
+              api={api}
+              projectId={projectId}
+              proposalId={proposalId}
+              proposals={proposals}
+              review={review}
+              units={units}
+              sequenceOf={sequenceOf}
+              headRevisionId={head}
+              editorBusy={editorBusy}
+              onUndo={undoTo}
+              onError={onError}
+            />
+          )}
           {/* Shown for the head route even while reloading, so typed input survives a conflict reload. */}
           {applied && (
             <div className="notice" role="status" data-testid="applied-notice">
@@ -135,7 +207,7 @@ export function Workspace({ projectId, revisionId }: { projectId: string; revisi
               projectId={projectId}
               snapshot={data.snapshot}
               units={units}
-              flow={flow}
+              flow={editorFlow}
               versions={versions}
               selection={selection}
               onApplied={(result, summary, base) => setApplied({ result, summary, base })}
@@ -166,6 +238,8 @@ export function Workspace({ projectId, revisionId }: { projectId: string; revisi
             busy={busy}
             onOpen={(rev) => navigate({ name: "workspace", projectId, revisionId: rev })}
             onUndo={(rev) => undoTo(rev)}
+            projectId={projectId}
+            proposalText={(id) => proposals.byId[id]?.request_text}
           />
         </aside>
       </div>

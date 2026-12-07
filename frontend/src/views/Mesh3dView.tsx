@@ -65,6 +65,8 @@ export function Mesh3dView({
   showRef.current = { connections: showConnections, layers: showWallLayers, framing: showWallFraming };
   const detailsRef = useRef(details);
   detailsRef.current = details;
+  // The camera survives a change of model within one view (UI-005 §8.2: Before / After compare the same place).
+  const cameraRef = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
 
   useEffect(() => {
     const element = host.current;
@@ -94,6 +96,10 @@ export function Mesh3dView({
     camera.position.copy(center).add(new THREE.Vector3(-0.9, -1.3, 0.8).multiplyScalar(size));
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.copy(center);
+    if (cameraRef.current) {
+      camera.position.copy(cameraRef.current.position);
+      controls.target.copy(cameraRef.current.target);
+    }
     controls.update();
     element.appendChild(renderer.domElement);
 
@@ -160,6 +166,7 @@ export function Mesh3dView({
     renderer.domElement.addEventListener("pointermove", onMove);
 
     return () => {
+      cameraRef.current = { position: camera.position.clone(), target: controls.target.clone() };
       observer.disconnect();
       controls.dispose();
       renderer.domElement.removeEventListener("pointerdown", onDown);

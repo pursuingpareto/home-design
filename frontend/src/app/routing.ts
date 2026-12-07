@@ -1,15 +1,19 @@
-/** Hash routes: #/sign-in, #/projects, #/projects/<id>, #/projects/<id>/revisions/<rev>. */
+/**
+ * Hash routes: #/sign-in, #/projects, #/projects/<id>, #/projects/<id>/revisions/<rev>, and
+ * #/projects/<id>/proposals/<pid> (the head with that proposal's card open; UI-005 §10).
+ */
 
 import { useEffect, useState } from "react";
 
 export type Route =
   | { name: "sign-in" }
   | { name: "projects" }
-  | { name: "workspace"; projectId: string; revisionId: string | null };
+  | { name: "workspace"; projectId: string; revisionId: string | null; proposalId?: string | null };
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
   if (parts[0] === "projects" && parts[1]) {
+    if (parts[2] === "proposals" && parts[3]) return { name: "workspace", projectId: parts[1], revisionId: null, proposalId: parts[3] };
     return { name: "workspace", projectId: parts[1], revisionId: parts[2] === "revisions" && parts[3] ? parts[3] : null };
   }
   if (parts[0] === "sign-in") return { name: "sign-in" };
@@ -22,8 +26,12 @@ export function href(route: Route): string {
       return "#/sign-in";
     case "projects":
       return "#/projects";
-    case "workspace":
-      return `#/projects/${encodeURIComponent(route.projectId)}${route.revisionId ? `/revisions/${encodeURIComponent(route.revisionId)}` : ""}`;
+    case "workspace": {
+      const base = `#/projects/${encodeURIComponent(route.projectId)}`;
+      // A proposal's card opens on the head only (D115), so a revision and a proposal are never both in a route.
+      if (route.proposalId) return `${base}/proposals/${encodeURIComponent(route.proposalId)}`;
+      return `${base}${route.revisionId ? `/revisions/${encodeURIComponent(route.revisionId)}` : ""}`;
+    }
   }
 }
 

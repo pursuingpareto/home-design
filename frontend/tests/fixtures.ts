@@ -11,6 +11,10 @@ import type {
   PlanEnvelope,
   PreviewResponse,
   ProjectResponse,
+  AiStatus,
+  ProposalList,
+  ProposalRecord,
+  ProposalViews,
   RevisionSummary,
   ScheduleEnvelope,
   SetFootprintDimensions,
@@ -50,7 +54,34 @@ export const fixture = raw as unknown as {
   reidentify_preview: PreviewResponse;
   /** TEST ONLY: the created house's assembly schedule with test-only declared values (backend builder). */
   assembly_schedule_declared: { _note: string; payload: AssemblySchedulePayload };
+  /** UI-005 §14: the AI's status in its three shapes. */
+  ai_status_scripted: AiStatus;
+  ai_status_anthropic: AiStatus;
+  ai_status_off: AiStatus;
+  /** One record per scripted outcome of UI-005 §12, from the scripted engine on the fixture project (fixed keys). */
+  proposals: Record<ProposalName, ProposalRecord>;
+  proposal_list: ProposalList;
+  apply_preview_stud_40ft: PreviewResponse;
+  apply_preview_remove_windows: PreviewResponse;
+  apply_preview_posts: PreviewResponse;
+  apply_preview_move_window: PreviewResponse;
+  proposal_views_stud_40ft: ProposalViews;
+  /** The history of a project like the fixture's after approving the stud infill proposal. */
+  revisions_with_proposal: RevisionSummary[];
 };
+
+export type ProposalName =
+  | "open_move_window"
+  | "open_stud_40ft"
+  | "open_remove_windows"
+  | "open_posts"
+  | "invalid_90ft"
+  | "repaired_90ft"
+  | "partial_bathroom"
+  | "no_change_bathroom"
+  | "rejected_move_window"
+  | "out_of_date_remove_windows"
+  | "applied_stud_40ft";
 
 export const plan = fixture.envelopes.plan2d;
 export const mesh = fixture.envelopes.mesh3d;
@@ -60,3 +91,4 @@ export const estimateComplete = fixture.estimate_complete;
 export const catalog = schedule.payload!.connection_catalog;
 export const assemblies = fixture.envelopes.assembly_schedule;
 export const studInfill = fixture.stud_infill_envelopes;
+export const proposals = fixture.proposals;

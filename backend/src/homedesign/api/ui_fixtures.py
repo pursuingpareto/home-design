@@ -17,10 +17,14 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+from homedesign.ai.limits import SlidingWindowLimiter
+from homedesign.ai.scripted import ScriptedEngine
+from homedesign.ai.settings import AiSettings
+from homedesign.api.app import ai_status
 from homedesign.assemblies.schedule import build_assembly_schedule, select_assembly_schedule
 from homedesign.dependencies.registry import ARTIFACT_TYPES
 from homedesign.model.canonical import canonical_snapshot
-from homedesign.project import MemoryStore, ProjectService
+from homedesign.project import MemoryStore, ProjectService, ProposalService, StoreProposalSource
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 FIXTURE_PATH = REPO_ROOT / "frontend" / "tests" / "fixtures" / "reference-house-001.json"
@@ -77,10 +81,97 @@ def declared_schedule(snapshot: Any) -> dict[str, Any]:
     return build_assembly_schedule(selection)
 
 
-def _created(project_id: str = PROJECT_ID) -> tuple[ProjectService, str]:
-    svc = ProjectService(MemoryStore(), token_key=KEY, project_id_factory=lambda: project_id)
+def _created(project_id: str = PROJECT_ID, *, proposals: bool = False) -> tuple[ProjectService, str]:
+    extra = {"proposals": StoreProposalSource()} if proposals else {}
+    svc = ProjectService(MemoryStore(), token_key=KEY, project_id_factory=lambda: project_id, **extra)
     created = svc.create_project({"command_id": "00000000-0000-4000-8000-0000000000c1", "type": "CreateReferenceProject", "args": {}}, actor_id=ACTOR_ID, now=NOW)
     return svc, created.revision_id
+
+
+# UI-005 §14: fixed request keys, so proposal IDs are fixed (D109), and ApplyProposal command IDs.
+REQUEST_KEYS = {name: f"00000000-0000-4000-8000-0000000005{index:02d}" for index, name in enumerate((
+    "open_move_window", "open_stud_40ft", "open_remove_windows", "open_posts", "invalid_90ft", "repaired_90ft",
+    "partial_bathroom", "no_change_bathroom", "rejected_move_window", "out_of_date_remove_windows",
+), start=1)}
+APPLY_COMMAND_IDS = {name: f"00000000-0000-4000-8000-0000000006{index:02d}" for index, name in enumerate((
+    "stud_40ft", "remove_windows", "posts", "move_window", "applied_stud_40ft",
+), start=1)}
+
+
+def _proposal_services() -> tuple[ProjectService, ProposalService, str]:
+    """The fixture project, created alike (so its head and record IDs are the fixture's), with the scripted engine."""
+    svc, head = _created(proposals=True)
+    return svc, ProposalService(svc, engine=ScriptedEngine(), limiter=SlidingWindowLimiter(1000)), head
+
+
+def _ask(proposals: ProposalService, name: str, text: str, follows: str | None = None) -> dict[str, Any]:
+    body = {"request_key": REQUEST_KEYS[name], "request_text": text, "follows_proposal_id": follows}
+    status, record = proposals.create(PROJECT_ID, body, actor_id=ACTOR_ID, clock=lambda: NOW)
+    assert status == 201, (name, status)
+    return record
+
+
+def _apply(proposal_id: str, base: str, command_name: str) -> dict[str, Any]:
+    return {
+        "command_id": APPLY_COMMAND_IDS[command_name], "project_id": PROJECT_ID, "base_revision_id": base,
+        "type": "ApplyProposal", "args": {"proposal_id": proposal_id},
+    }
+
+
+def build_proposals() -> dict[str, Any]:
+    """UI-005 §14: proposal records for every scripted outcome of §12, ApplyProposal previews, candidate views, and the
+    history after applying one, from the scripted engine on projects created like the fixture project."""
+    svc, proposals, head = _proposal_services()
+    preview = lambda command: svc.preview(PROJECT_ID, command, actor_id=ACTOR_ID, now=NOW).body  # noqa: E731
+    records: dict[str, Any] = {}
+    records["open_move_window"] = _ask(proposals, "open_move_window", "Move the first window 10 cm")
+    records["open_stud_40ft"] = _ask(proposals, "open_stud_40ft", "Switch to stud infill and make it 40 feet wide")
+    records["open_remove_windows"] = _ask(proposals, "open_remove_windows", "Remove every window")
+    records["open_posts"] = _ask(proposals, "open_posts", "Use 10x10 posts")
+    records["invalid_90ft"] = _ask(proposals, "invalid_90ft", "Make it 90 feet wide")
+    # A two-entry thread: the invalid answer, then its follow-up, a proposal after one repair (D108).
+    records["repaired_90ft"] = _ask(proposals, "repaired_90ft", "Make it 90 feet wide, or as wide as allowed", records["invalid_90ft"]["proposal_id"])
+    records["partial_bathroom"] = _ask(proposals, "partial_bathroom", "Add a window and a bathroom")
+    records["no_change_bathroom"] = _ask(proposals, "no_change_bathroom", "Add a bathroom")
+    rejected = _ask(proposals, "rejected_move_window", "Move the first window 10 cm")
+    records["rejected_move_window"] = proposals.reject(PROJECT_ID, rejected["proposal_id"], {}, actor_id=ACTOR_ID, now=NOW)
+    assert records["invalid_90ft"]["outcome"] == "invalid" and records["repaired_90ft"]["thread_position"] == 2
+    previews = {
+        name: preview(_apply(records[record]["proposal_id"], head, name))
+        for name, record in (("stud_40ft", "open_stud_40ft"), ("remove_windows", "open_remove_windows"), ("posts", "open_posts"),
+                             ("move_window", "open_move_window"))
+    }
+    stud = records["open_stud_40ft"]["proposal_id"]
+    views = proposals.views(PROJECT_ID, stud, APPLY_COMMAND_IDS["stud_40ft"], actor_id=ACTOR_ID, now=NOW)
+    listing = proposals.list(PROJECT_ID)
+
+    # A second project created alike: the stud infill proposal (the same request key, so the same ID) approved, which
+    # leaves a "Remove every window" proposal made before it out of date (head_moved).
+    applied_svc, applied_proposals, applied_head = _proposal_services()
+    assert applied_head == head
+    assert _ask(applied_proposals, "open_stud_40ft", "Switch to stud infill and make it 40 feet wide")["proposal_id"] == stud
+    stale = _ask(applied_proposals, "out_of_date_remove_windows", "Remove every window")
+    command = _apply(stud, head, "applied_stud_40ft")
+    token = applied_svc.preview(PROJECT_ID, command, actor_id=ACTOR_ID, now=NOW).body["preview_token"]
+    applied_svc.commit(PROJECT_ID, command, token, actor_id=ACTOR_ID, now=NOW)
+    records["applied_stud_40ft"] = applied_proposals.get(PROJECT_ID, stud)
+    records["out_of_date_remove_windows"] = applied_proposals.get(PROJECT_ID, stale["proposal_id"])
+    assert records["out_of_date_remove_windows"]["superseded_reason"] == "head_moved"
+
+    adapter = type("Identity", (), {"identity": type("Engine", (), {"engine": "anthropic"})()})()  # the adapter's status shape, no key
+    return {
+        "ai_status_scripted": ai_status(AiSettings(engine="scripted"), ScriptedEngine()),
+        "ai_status_anthropic": ai_status(AiSettings(), adapter),
+        "ai_status_off": ai_status(AiSettings(), None),
+        "proposals": records,
+        "proposal_list": listing,
+        "apply_preview_stud_40ft": previews["stud_40ft"],
+        "apply_preview_remove_windows": previews["remove_windows"],
+        "apply_preview_posts": previews["posts"],
+        "apply_preview_move_window": previews["move_window"],
+        "proposal_views_stud_40ft": views,
+        "revisions_with_proposal": applied_svc.list_revisions(PROJECT_ID),
+    }
 
 
 def build() -> dict[str, Any]:
@@ -158,7 +249,7 @@ def build() -> dict[str, Any]:
                      "test-only declared values on every layer and framing material. No project or template carries these values.",
             "payload": declared,
         },
-    }
+    } | build_proposals()
 
 
 def render() -> str:

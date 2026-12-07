@@ -1,6 +1,6 @@
 # D119 — VS-03 browser: waiting for the AI without a cancel
 
-**Status:** Confirmed  
+**Status:** Confirmed; implemented in VS-03 by [UI-005](../../implementation/tasks/UI-005.md) (2026-12-07)  
 **Date:** 2026-12-07  
 **Scope:** What the browser does while a proposal request is in flight (up to 60 s, [D095](D095-vs03-ai-engine.md)). Chosen as the recommendation of [UI-005](../../implementation/tasks/UI-005.md) §15 (proposal 5).
 

@@ -7,6 +7,7 @@ import createClient from "openapi-fetch";
 
 import type { paths } from "./schema";
 import type {
+  AiStatus,
   ArtifactType,
   Command,
   CommitResponse,
@@ -19,6 +20,9 @@ import type {
   PriceBookSet,
   ProjectResponse,
   ProjectSummary,
+  ProposalList,
+  ProposalRecord,
+  ProposalViews,
   RevisionSummary,
   Snapshot,
   StoredPriceBook,
@@ -30,14 +34,17 @@ export class ApiError extends Error {
   readonly code: string;
   readonly details: ErrorDetail[];
   readonly requestId: string | null;
+  /** A 429's `Retry-After`, in whole seconds, or null (UI-005 §11). */
+  readonly retryAfterSeconds: number | null;
 
-  constructor(status: number, body: Partial<ErrorBody> | null, fallback: string) {
+  constructor(status: number, body: Partial<ErrorBody> | null, fallback: string, retryAfterSeconds: number | null = null) {
     super(body?.message ?? fallback);
     this.name = "ApiError";
     this.status = status;
     this.code = body?.code ?? (status === 0 ? "NETWORK" : "INTERNAL");
     this.details = body?.details ?? [];
     this.requestId = body?.request_id ?? null;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 
   get isNetwork(): boolean {
@@ -69,7 +76,9 @@ async function unwrap<T>(request: Promise<Result<T>>): Promise<{ data: T; status
   const { data, error, response } = result;
   if (!response.ok) {
     const body = (error as { error?: Partial<ErrorBody> } | undefined)?.error ?? null;
-    throw new ApiError(response.status, { request_id: response.headers.get("x-request-id") ?? undefined, ...body }, response.statusText);
+    const retryAfter = response.headers.get("retry-after");
+    const seconds = retryAfter !== null && /^\d+$/.test(retryAfter.trim()) ? Number(retryAfter.trim()) : null;
+    throw new ApiError(response.status, { request_id: response.headers.get("x-request-id") ?? undefined, ...body }, response.statusText, seconds);
   }
   return { data: data as T, status: response.status };
 }
@@ -84,6 +93,7 @@ export function createApi(options: ApiOptions) {
     },
   });
   const project = (project_id: string) => ({ params: { path: { project_id } } });
+  const proposal = (project_id: string, proposal_id: string) => ({ params: { path: { project_id, proposal_id } } });
 
   return {
     async listProjects(): Promise<ProjectSummary[]> {
@@ -136,6 +146,37 @@ export function createApi(options: ApiOptions) {
     },
     async setPriceBook(projectId: string, book: PriceBook): Promise<PriceBookSet> {
       return (await unwrap(client.PUT("/api/v1/projects/{project_id}/price-book", { ...project(projectId), body: book }))).data;
+    },
+    // --- VS-03 proposals (UI-005 §11; ai-proposals.md §9) ---
+    async aiStatus(): Promise<AiStatus> {
+      return (await unwrap(client.GET("/api/v1/ai"))).data;
+    },
+    /** 201 for a new record; 200 with `replayed: true` for a retry with the same `request_key` (D109). */
+    async createProposal(
+      projectId: string,
+      body: { request_key: string; request_text: string; follows_proposal_id: string | null },
+    ): Promise<{ body: ProposalRecord; status: number }> {
+      const { data, status } = await unwrap(client.POST("/api/v1/projects/{project_id}/proposals", { ...project(projectId), body }));
+      return { body: data, status };
+    },
+    async listProposals(projectId: string, page: { limit?: number; before?: string } = {}): Promise<ProposalList> {
+      const query: { limit?: string; before?: string } = {};
+      if (page.limit !== undefined) query.limit = String(page.limit);
+      if (page.before !== undefined) query.before = page.before;
+      return (await unwrap(client.GET("/api/v1/projects/{project_id}/proposals", { params: { path: { project_id: projectId }, query } }))).data;
+    },
+    async getProposal(projectId: string, proposalId: string): Promise<ProposalRecord> {
+      return (await unwrap(client.GET("/api/v1/projects/{project_id}/proposals/{proposal_id}", proposal(projectId, proposalId)))).data;
+    },
+    async rejectProposal(projectId: string, proposalId: string): Promise<ProposalRecord> {
+      return (await unwrap(client.POST("/api/v1/projects/{project_id}/proposals/{proposal_id}/reject", { ...proposal(projectId, proposalId), body: {} }))).data;
+    },
+    /** The candidate's views, with the `command_id` of the `ApplyProposal` preview (API-002 §8; D094). */
+    async proposalViews(projectId: string, proposalId: string, commandId: string): Promise<ProposalViews> {
+      const request = client.GET("/api/v1/projects/{project_id}/proposals/{proposal_id}/views", {
+        params: { path: { project_id: projectId, proposal_id: proposalId }, query: { command_id: commandId } },
+      });
+      return (await unwrap(request)).data as ProposalViews;
     },
   };
 }

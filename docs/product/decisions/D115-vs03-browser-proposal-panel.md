@@ -1,6 +1,6 @@
 # D115 — VS-03 browser: the "Ask the AI" panel in the side column
 
-**Status:** Confirmed  
+**Status:** Confirmed; implemented in VS-03 by [UI-005](../../implementation/tasks/UI-005.md) (2026-12-07)  
 **Date:** 2026-12-07  
 **Scope:** Where the browser's proposal panel lives. Chosen as the recommendation of [UI-005](../../implementation/tasks/UI-005.md) §15 (proposal 1), within vs-03.md routine item 14 ("layout, labels, and wording are set in the UI task file").
 

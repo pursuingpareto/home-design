@@ -21,15 +21,31 @@ export type FlowState =
   | { step: "applying"; command: Command }
   | { step: "error"; command: Command; error: ApiError | unknown; notice?: string };
 
+/** The notices the flow shows; the proposal review words them for a proposal (UI-005 §7.4). */
+export interface FlowMessages {
+  previewConflict: string;
+  commitConflict: string;
+  applyConflict: string;
+  expired: string;
+}
+
+const EDITOR_MESSAGES: FlowMessages = {
+  previewConflict: "The project changed since you started. It has been reloaded; preview your change again.",
+  commitConflict: "Someone else changed the project first. It has been reloaded; preview your change again.",
+  applyConflict: "Someone else changed the project first. It has been reloaded; apply your change again.",
+  expired: "The preview expired or no longer matched, so it was refreshed. Review the impact and confirm again.",
+};
+
 export interface CommandFlowOptions {
   api: Api;
   projectId: string;
   onCommitted: (result: CommitResponse, command: Command) => void;
   onConflict: () => void;
   onUnauthorized: () => void;
+  messages?: FlowMessages;
 }
 
-export function useCommandFlow({ api, projectId, onCommitted, onConflict, onUnauthorized }: CommandFlowOptions) {
+export function useCommandFlow({ api, projectId, onCommitted, onConflict, onUnauthorized, messages = EDITOR_MESSAGES }: CommandFlowOptions) {
   const [state, setState] = useState<FlowState>({ step: "idle" });
 
   const fail = useCallback(
@@ -49,13 +65,13 @@ export function useCommandFlow({ api, projectId, onCommitted, onConflict, onUnau
       } catch (error) {
         if (error instanceof ApiError && error.code === "REVISION_CONFLICT") {
           onConflict();
-          fail(command, error, "The project changed since you started. It has been reloaded; preview your change again.");
+          fail(command, error, messages.previewConflict);
         } else {
           fail(command, error);
         }
       }
     },
-    [api, projectId, fail, onConflict],
+    [api, projectId, fail, onConflict, messages],
   );
 
   const confirm = useCallback(async () => {
@@ -68,15 +84,15 @@ export function useCommandFlow({ api, projectId, onCommitted, onConflict, onUnau
       onCommitted(body, command);
     } catch (error) {
       if (error instanceof ApiError && (error.code === "PREVIEW_EXPIRED" || error.code === "PREVIEW_INVALID")) {
-        await preview(command, "The preview expired or no longer matched, so it was refreshed. Review the impact and confirm again.");
+        await preview(command, messages.expired);
       } else if (error instanceof ApiError && error.code === "REVISION_CONFLICT") {
         onConflict();
-        fail(command, error, "Someone else changed the project first. It has been reloaded; preview your change again.");
+        fail(command, error, messages.commitConflict);
       } else {
         fail(command, error);
       }
     }
-  }, [state, api, projectId, onCommitted, onConflict, preview, fail]);
+  }, [state, api, projectId, onCommitted, onConflict, preview, fail, messages]);
 
   /**
    * Commit a routine command without a preview (dependencies.md §4.1; UI-002 §5). The commit still
@@ -93,14 +109,14 @@ export function useCommandFlow({ api, projectId, onCommitted, onConflict, onUnau
       } catch (error) {
         if (error instanceof ApiError && error.code === "REVISION_CONFLICT") {
           onConflict();
-          fail(command, error, "Someone else changed the project first. It has been reloaded; apply your change again.");
+          fail(command, error, messages.applyConflict);
         } else {
           fail(command, error);
         }
         return null;
       }
     },
-    [api, projectId, onCommitted, onConflict, fail],
+    [api, projectId, onCommitted, onConflict, fail, messages],
   );
 
   const cancel = useCallback(() => setState((s) => (s.step === "error" ? { step: "idle", failed: { command: s.command, error: s.error } } : { step: "idle" })), []);

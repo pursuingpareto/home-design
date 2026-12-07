@@ -1,6 +1,6 @@
 # D116 — VS-03 browser: a proposal is reviewed inline, in its card
 
-**Status:** Confirmed  
+**Status:** Confirmed; implemented in VS-03 by [UI-005](../../implementation/tasks/UI-005.md) (2026-12-07)  
 **Date:** 2026-12-07  
 **Scope:** Where the browser reviews and approves a proposal. Chosen as the recommendation of [UI-005](../../implementation/tasks/UI-005.md) §15 (proposal 2), within [D094](D094-vs03-inspecting-a-proposal.md) ("the server's impact, in the existing confirmation dialog's form") and vs-03.md routine item 14 ("review in the confirmation dialog pattern").
 

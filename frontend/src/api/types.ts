@@ -30,6 +30,15 @@ export type SetFootprintDimensions = S["SetFootprintDimensions"];
 export type UndoToRevision = S["UndoToRevision"];
 export type ScheduleRow = S["ScheduleRow"];
 export type MeshMember = S["MeshMember"];
+// VS-03 proposals (UI-005 §11; ai-proposals.md §9).
+export type AiStatus = S["AiStatus"];
+export type ProposalRecord = S["ProposalRecord"];
+export type ProposalSummary = S["ProposalSummary"];
+export type ProposalList = S["ProposalList"];
+export type ProposalStep = ProposalRecord["steps"][number];
+export type PreviewStep = S["PreviewStep"];
+export type ApplyProposal = S["ApplyProposal"];
+export type CreateProposalRequest = S["CreateProposalRequest"];
 
 /** An envelope whose payload is typed by its artifact type (artifacts.md §5–8). */
 export type TypedEnvelope<P> = Omit<Envelope, "payload"> & { payload?: P | null };
@@ -38,6 +47,8 @@ export type MeshEnvelope = TypedEnvelope<Mesh3dPayload>;
 export type ScheduleEnvelope = TypedEnvelope<TimberSchedulePayload>;
 export type AssemblyScheduleEnvelope = TypedEnvelope<AssemblySchedulePayload>;
 export type EstimateEnvelope = TypedEnvelope<EstimatePayload>;
+/** The candidate's views (UI-005 §8), with their payloads typed as the stored views' are. */
+export type ProposalViews = Omit<S["ProposalViews"], "plan2d" | "mesh3d"> & { plan2d: PlanEnvelope; mesh3d: MeshEnvelope };
 
 export interface PayloadByType {
   plan2d: Plan2dPayload;

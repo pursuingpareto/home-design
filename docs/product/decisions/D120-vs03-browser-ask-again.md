@@ -1,6 +1,6 @@
 # D120 — VS-03 browser: "Ask again" prefills a follow-up
 
-**Status:** Confirmed  
+**Status:** Confirmed; implemented in VS-03 by [UI-005](../../implementation/tasks/UI-005.md) (2026-12-07)  
 **Date:** 2026-12-07  
 **Scope:** What the card of an out-of-date proposal (superseded by a head move) offers. Chosen as the recommendation of [UI-005](../../implementation/tasks/UI-005.md) §15 (proposal 6), within [D092](D092-vs03-applying-a-proposal.md) ("the user asks again"; never rebased) and [D110](D110-vs03-follow-ups-linear-threads.md).
 

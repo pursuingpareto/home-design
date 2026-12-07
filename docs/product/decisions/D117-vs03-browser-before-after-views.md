@@ -1,6 +1,6 @@
 # D117 — VS-03 browser: before and after in the existing views
 
-**Status:** Confirmed  
+**Status:** Confirmed; implemented in VS-03 by [UI-005](../../implementation/tasks/UI-005.md) (2026-12-07)  
 **Date:** 2026-12-07  
 **Scope:** How the browser shows a proposal's `plan2d` and `mesh3d` ([D094](D094-vs03-inspecting-a-proposal.md)). Chosen as the recommendation of [UI-005](../../implementation/tasks/UI-005.md) §15 (proposal 3).
 

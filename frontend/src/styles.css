@@ -147,3 +147,39 @@ figcaption { color: var(--muted); font-size: 0.85rem; display: flex; gap: 12px; 
 .assembly-schedule tr.related { background: #ffe3ee; }
 .assembly-schedule tr { cursor: pointer; }
 .removed-openings { border: 1px solid #e8590c; background: #fff4e6; padding: 6px 10px; }
+
+/* UI-005: the "Ask the AI" panel, its cards, and the proposal's views. */
+.proposal-panel { display: grid; gap: 8px; }
+.proposal-panel h3, .proposal-panel h4 { font-size: 0.95rem; margin: 8px 0 4px; }
+.request-box { display: grid; gap: 4px; }
+.request-box textarea { font: inherit; padding: 4px 6px; resize: vertical; }
+.request-box .waiting { margin: 4px 0; }
+.disclosure p { margin: 0 0 4px; font-size: 0.85rem; color: var(--muted); }
+.disclosure details { font-size: 0.85rem; color: var(--muted); }
+.disclosure ul { margin: 4px 0; padding-left: 18px; }
+.proposal-list { list-style: none; margin: 0; padding: 0; max-height: 11em; overflow: auto; border: 1px solid var(--line); }
+.proposal-list li { display: grid; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.proposal-list li[aria-current="true"] { background: #ddf4ff; }
+.proposal-list .request-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proposal-list .entry-status { color: var(--muted); font-size: 0.8rem; }
+.proposal-card { border: 1px solid var(--accent); padding: 8px 10px; display: grid; gap: 6px; }
+.proposal-card header p { margin: 0; }
+.proposal-card .request-text { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 600; }
+.proposal-card .proposal-status { margin: 0; font-weight: 600; }
+.proposal-card .ai-text { border: 1px dashed var(--muted); padding: 4px 8px; }
+.proposal-card .ai-text h4 { margin: 0; }
+.proposal-card .ai-text .label { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.proposal-card .ai-text .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 0; }
+.proposal-card .unsupported { background: var(--warn-bg); border: 1px solid var(--warn-line); padding: 4px 8px; margin: 0; }
+.proposal-card ol, .proposal-card ul { margin: 0; padding-left: 20px; font-size: 0.9rem; }
+.proposal-card .step-class { color: var(--muted); font-size: 0.8rem; }
+.proposal-panel, .proposal-card { min-width: 0; }
+.proposal-card .proposal-review table { font-size: 0.8rem; table-layout: fixed; }
+.proposal-card .proposal-review td { overflow-wrap: anywhere; vertical-align: top; }
+.proposal-card .proposal-review th:nth-child(1) { width: 26%; }
+.proposal-card .actions { flex-wrap: wrap; }
+.proposal-mark { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.candidate-banner { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  background: #fbefff; border: 1px solid #a371f7; padding: 6px 10px; }
+.candidate-banner p { margin: 0; flex: 1 1 300px; }
+.candidate-banner [role="group"] { display: flex; gap: 4px; }

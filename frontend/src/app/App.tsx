@@ -56,7 +56,8 @@ export function App() {
         </button>
       </header>
       {route.name === "workspace" ? (
-        <Workspace key={`${route.projectId}/${route.revisionId ?? "head"}`} projectId={route.projectId} revisionId={route.revisionId} />
+        // The proposal route is the head with a card open (UI-005 §10): opening or closing a card keeps the workspace.
+        <Workspace key={`${route.projectId}/${route.revisionId ?? "head"}`} projectId={route.projectId} revisionId={route.revisionId} proposalId={route.proposalId ?? null} />
       ) : (
         <ProjectsPage />
       )}

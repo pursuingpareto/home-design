@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 
-import type { EstimateEnvelope, Envelope, RevisionSummary, ScheduleEnvelope } from "../api/types";
+import type { EstimateEnvelope, Envelope, MeshEnvelope, PlanEnvelope, RevisionSummary, ScheduleEnvelope } from "../api/types";
 import { ARTIFACT_TYPES } from "../api/types";
 import { ARTIFACT_LABEL, junctionLabel, roleLabel, typeLabel } from "../display/labels";
 import { css, ROLE_COLOR } from "../display/palette";
 import { formatLength, type UnitSystem } from "../units/length";
 import { approxPerFoot, approxPerSquareFoot, formatCents } from "../units/money";
-import type { Highlight, Pick } from "../views/highlight";
+import { href } from "../app/routing";
+import { NO_HIGHLIGHT, type Highlight, type Pick } from "../views/highlight";
 import { Mesh3dView } from "../views/Mesh3dView";
 import { pairViews, type ViewState } from "../views/pairing";
 import { Plan2dView } from "../views/Plan2dView";
@@ -95,6 +96,42 @@ function Switches({ show, onChange }: { show: ViewSwitches; onChange: (patch: Pa
   );
 }
 
+/**
+ * A proposal's result in the views (UI-005 §8; D117): "After" is the candidate's views, "Before" the
+ * proposal's base revision's stored views. The rest of the page stays on the head.
+ */
+export interface CandidateViews {
+  /** "review": an open proposal under review; "result": a closed proposal's Show result. */
+  kind: "review" | "result";
+  showing: "after" | "before";
+  onShowing: (showing: "after" | "before") => void;
+  after: { plan: PlanEnvelope; mesh: MeshEnvelope } | null;
+  before: { plan: PlanEnvelope | null; mesh: MeshEnvelope | null };
+  error: unknown;
+  onRetry: () => void;
+}
+
+function CandidateBanner({ candidate }: { candidate: CandidateViews }) {
+  const text =
+    candidate.kind === "review"
+      ? "Showing the proposal's result. Nothing is saved until you approve."
+      : "Showing this proposal's result, made on its base revision. Nothing is saved.";
+  return (
+    <div className="candidate-banner" role="note" data-testid="candidate-banner">
+      <p>
+        {text} Only these views show it; the schedules, the estimate, the history, and the editors show the head.
+      </p>
+      <div role="group" aria-label="Before or after the proposal">
+        {(["before", "after"] as const).map((s) => (
+          <button key={s} type="button" aria-pressed={candidate.showing === s} onClick={() => candidate.onShowing(s)}>
+            {s === "before" ? "Before" : "After"}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ViewsPanel({
   data,
   units,
@@ -103,6 +140,7 @@ export function ViewsPanel({
   onShow,
   details,
   onSelect,
+  candidate,
 }: {
   data: RevisionData;
   units: UnitSystem;
@@ -112,12 +150,33 @@ export function ViewsPanel({
   /** Joins from the same revision's assembly schedule (D086). */
   details: WallDetails;
   onSelect: OnSelect;
+  /** A proposal's result instead of the head's views; picking is off while it is shown (§8.3). */
+  candidate?: CandidateViews | null;
 }) {
-  const pairing = pairViews(data.plan, data.mesh);
-  const toggle = (pick: Pick | null) => onSelect(pick);
+  const shown = !candidate ? { plan: data.plan, mesh: data.mesh } : candidate.showing === "after" ? candidate.after : candidate.before;
+  const pairing = pairViews(shown?.plan, shown?.mesh);
+  const toggle = (pick: Pick | null) => (candidate ? undefined : onSelect(pick));
+  const marks = candidate ? NO_HIGHLIGHT : highlight;
+  const banner = candidate ? <CandidateBanner candidate={candidate} /> : null;
+  if (candidate && candidate.error && (candidate.showing === "after" || !candidate.before.plan)) {
+    return (
+      <section className="views" aria-label="Plan and 3D views" data-testid="views-unpaired" data-candidate={candidate.showing}>
+        {banner}
+        <div className="view-placeholder" data-testid="candidate-error">
+          <p>
+            The proposal's views could not be loaded.{" "}
+            <button type="button" onClick={candidate.onRetry}>
+              Retry
+            </button>
+          </p>
+        </div>
+      </section>
+    );
+  }
   if (pairing.kind === "unpaired") {
     return (
-      <section className="views" aria-label="Plan and 3D views" data-testid="views-unpaired">
+      <section className="views" aria-label="Plan and 3D views" data-testid="views-unpaired" data-candidate={candidate?.showing}>
+        {banner}
         <Switches show={show} onChange={onShow} />
         <div className="view-placeholder" data-testid="plan-state">
           2D plan: {pairing.mismatch ? "Waiting for matching revisions…" : stateText(pairing.plan)}
@@ -129,12 +188,13 @@ export function ViewsPanel({
     );
   }
   return (
-    <section className="views" aria-label="Plan and 3D views" data-testid="views-paired" data-source-revision-id={pairing.revisionId}>
+    <section className="views" aria-label="Plan and 3D views" data-testid="views-paired" data-source-revision-id={pairing.revisionId} data-candidate={candidate?.showing}>
+      {banner}
       <Switches show={show} onChange={onShow} />
       <Plan2dView
         plan={pairing.plan}
         units={units}
-        highlight={highlight}
+        highlight={marks}
         showConnections={show.connections}
         showWallLayers={show.wallLayers}
         showWallFraming={show.wallFraming}
@@ -144,7 +204,7 @@ export function ViewsPanel({
       <Mesh3dView
         mesh={pairing.mesh}
         units={units}
-        highlight={highlight}
+        highlight={marks}
         showConnections={show.connections}
         showWallLayers={show.wallLayers}
         showWallFraming={show.wallFraming}
@@ -153,7 +213,7 @@ export function ViewsPanel({
       />
       <p className="source">
         Both views: revision <code>{shortId(pairing.revisionId)}</code>
-        {pairing.head ? " (head)" : " (historical)"}
+        {candidate?.showing === "after" ? " (the proposal's result; not saved)" : pairing.head ? " (head)" : " (historical)"}
       </p>
     </section>
   );
@@ -437,6 +497,15 @@ export function EstimatePanel({
   );
 }
 
+/** "2. AI proposal: “Make it 40 feet wide” · 1a2b3c4d" (vs-03.md item 11; UI-005 §10), on one line. */
+function ProposalMark({ revision, text, isHead }: { revision: RevisionSummary; text: string | undefined; isHead: boolean }) {
+  return (
+    <span className="proposal-mark" title={text}>
+      {revision.sequence}. AI proposal{text !== undefined && <>: “{text}”</>} · <code>{shortId(revision.revision_id)}</code> {isHead && <em>(head)</em>}
+    </span>
+  );
+}
+
 export function HistoryPanel({
   revisions,
   shownRevisionId,
@@ -444,6 +513,8 @@ export function HistoryPanel({
   onOpen,
   onUndo,
   busy,
+  projectId,
+  proposalText,
 }: {
   revisions: RevisionSummary[];
   shownRevisionId: string | null;
@@ -451,6 +522,9 @@ export function HistoryPanel({
   onOpen: (revisionId: string | null) => void;
   onUndo: (revisionId: string) => void;
   busy: boolean;
+  /** For the Proposal links of revisions made from proposals (UI-005 §10). */
+  projectId?: string;
+  proposalText?: (proposalId: string) => string | undefined;
 }) {
   return (
     <section className="history" aria-labelledby="history-heading">
@@ -459,10 +533,15 @@ export function HistoryPanel({
         {revisions.map((r) => {
           const isHead = r.revision_id === headRevisionId;
           return (
-            <li key={r.revision_id} aria-current={r.revision_id === shownRevisionId ? "true" : undefined}>
-              <span>
-                {r.sequence}. {r.command_type ?? "Created"} · <code>{shortId(r.revision_id)}</code> {isHead && <em>(head)</em>}
-              </span>
+            <li key={r.revision_id} aria-current={r.revision_id === shownRevisionId ? "true" : undefined} data-proposal-id={r.proposal_id ?? undefined}>
+              {r.proposal_id ? (
+                <ProposalMark revision={r} text={proposalText?.(r.proposal_id)} isHead={isHead} />
+              ) : (
+                <span>
+                  {r.sequence}. {r.command_type ?? "Created"} · <code>{shortId(r.revision_id)}</code> {isHead && <em>(head)</em>}
+                </span>
+              )}
+              {r.proposal_id && projectId && <a href={href({ name: "workspace", projectId, revisionId: null, proposalId: r.proposal_id })}>Proposal</a>}
               <button type="button" onClick={() => onOpen(isHead ? null : r.revision_id)} disabled={r.revision_id === shownRevisionId}>
                 View
               </button>

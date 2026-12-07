@@ -10,7 +10,9 @@ export default defineConfig({
   server: {
     port: Number(process.env.HOMEDESIGN_UI_PORT ?? 5173),
     strictPort: true,
-    proxy: { "/api": { target: apiTarget, changeOrigin: false } },
+    // A proposal request is synchronous and can take up to 60 s (D095; API-002 §16): the proxy's timeouts are set
+    // explicitly, above that, rather than left to a library default (UI-005 §11).
+    proxy: { "/api": { target: apiTarget, changeOrigin: false, timeout: 120_000, proxyTimeout: 120_000 } },
   },
   test: {
     environment: "jsdom",

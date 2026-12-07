@@ -91,6 +91,68 @@ function RemovedOpenings({ preview, labels, units }: { preview: PreviewResponse;
   );
 }
 
+/**
+ * The impact of a previewed command (interfaces.md §3): classification, field changes, counts, the
+ * impacted artifacts, the warnings, and D088's removed openings. Shared by the confirmation dialog and the
+ * proposal card's inline review (UI-005 §7.1, D116), so both show it identically.
+ */
+export function ImpactContent({ preview, units, labels }: { preview: PreviewResponse; units: UnitSystem; labels: SnapshotLabels }) {
+  return (
+    <>
+      {preview.is_noop ? (
+        <p>This change matches the current revision, so nothing will be saved.</p>
+      ) : (
+        <>
+          <p>
+            Classification: <strong>{preview.classification}</strong> ({preview.classification_version})
+          </p>
+          <table data-testid="impact-changes">
+            <caption>Field changes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Record</th>
+                <th scope="col">Field</th>
+                <th scope="col">Before</th>
+                <th scope="col">After</th>
+              </tr>
+            </thead>
+            <tbody>
+              {preview.changes.flatMap(changeRows).map((c) => (
+                <tr key={c.key}>
+                  <td>{c.kind}</td>
+                  <td>{c.field || "(record)"}</td>
+                  <td>{displayValue(c.field, c.before, units, labels)}</td>
+                  <td>{displayValue(c.field, c.after, units, labels)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p data-testid="impact-members">
+            Timber members: {preview.members.added.length} added, {preview.members.removed.length} removed, {preview.members.updated.length} updated.
+          </p>
+          <p data-testid="impact-connections">
+            Connections: {preview.connections.added.length} added, {preview.connections.removed.length} removed, {preview.connections.updated.length} updated.
+          </p>
+          <p data-testid="impact-walls">
+            Walls: {preview.walls.added.length} added, {preview.walls.removed.length} removed, {preview.walls.updated.length} updated.
+          </p>
+          <p data-testid="impact-wall-framing">
+            Wall framing: {preview.wall_framing.added.length} added, {preview.wall_framing.removed.length} removed, {preview.wall_framing.updated.length} updated.
+          </p>
+          {/* DEP-001 §9.2: exactly the artifacts whose payload changes; the others are reused unchanged. */}
+          <p data-testid="impact-artifacts">{artifactsText(preview.impacted_artifacts)}</p>
+        </>
+      )}
+      <ul className="warnings">
+        {preview.warnings.map((w) => (
+          <li key={w.code}>{w.message}</li>
+        ))}
+      </ul>
+      {!preview.is_noop && <RemovedOpenings preview={preview} labels={labels} units={units} />}
+    </>
+  );
+}
+
 export function ImpactDialog({
   state,
   units,
@@ -166,56 +228,7 @@ export function ImpactDialog({
         {preview.is_noop ? "No changes" : "Review the impact"}
       </h2>
       {state.step === "review" && state.notice && <p className="notice">{state.notice}</p>}
-      {preview.is_noop ? (
-        <p>This change matches the current revision, so nothing will be saved.</p>
-      ) : (
-        <>
-          <p>
-            Classification: <strong>{preview.classification}</strong> ({preview.classification_version})
-          </p>
-          <table data-testid="impact-changes">
-            <caption>Field changes</caption>
-            <thead>
-              <tr>
-                <th scope="col">Record</th>
-                <th scope="col">Field</th>
-                <th scope="col">Before</th>
-                <th scope="col">After</th>
-              </tr>
-            </thead>
-            <tbody>
-              {preview.changes.flatMap(changeRows).map((c) => (
-                <tr key={c.key}>
-                  <td>{c.kind}</td>
-                  <td>{c.field || "(record)"}</td>
-                  <td>{displayValue(c.field, c.before, units, labels)}</td>
-                  <td>{displayValue(c.field, c.after, units, labels)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p data-testid="impact-members">
-            Timber members: {preview.members.added.length} added, {preview.members.removed.length} removed, {preview.members.updated.length} updated.
-          </p>
-          <p data-testid="impact-connections">
-            Connections: {preview.connections.added.length} added, {preview.connections.removed.length} removed, {preview.connections.updated.length} updated.
-          </p>
-          <p data-testid="impact-walls">
-            Walls: {preview.walls.added.length} added, {preview.walls.removed.length} removed, {preview.walls.updated.length} updated.
-          </p>
-          <p data-testid="impact-wall-framing">
-            Wall framing: {preview.wall_framing.added.length} added, {preview.wall_framing.removed.length} removed, {preview.wall_framing.updated.length} updated.
-          </p>
-          {/* DEP-001 §9.2: exactly the artifacts whose payload changes; the others are reused unchanged. */}
-          <p data-testid="impact-artifacts">{artifactsText(preview.impacted_artifacts)}</p>
-        </>
-      )}
-      <ul className="warnings">
-        {preview.warnings.map((w) => (
-          <li key={w.code}>{w.message}</li>
-        ))}
-      </ul>
-      {!preview.is_noop && <RemovedOpenings preview={preview} labels={labels} units={units} />}
+      <ImpactContent preview={preview} units={units} labels={labels} />
       <div className="actions">
         {!preview.is_noop && (
           <button type="button" onClick={onConfirm} disabled={committing}>

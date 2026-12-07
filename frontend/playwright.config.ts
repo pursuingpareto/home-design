@@ -28,6 +28,9 @@ export default defineConfig({
         HOMEDESIGN_STORE: "memory",
         HOMEDESIGN_PREVIEW_KEY: "e2e0".repeat(16), // test-only key
         HOMEDESIGN_DEV_TOKENS: `${TOKENS.a}=${ACTORS.a},${TOKENS.b}=${ACTORS.b}`,
+        // UI-005 §14: the scripted engine, with a limit the whole run never meets (the 429 display is a Vitest case).
+        HOMEDESIGN_AI_ENGINE: "scripted",
+        HOMEDESIGN_AI_REQUESTS_PER_HOUR: "1000",
       },
     },
     {
