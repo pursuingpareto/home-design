@@ -8,6 +8,7 @@ from homedesign.model.validation import ValidationResult
 class ProjectError(Exception):
     code = "INTERNAL"
     http_status = 500
+    headers: dict[str, str] | None = None  # extra response headers (Retry-After)
 
     def __init__(self, message: str = "") -> None:
         super().__init__(message or self.code)
@@ -54,3 +55,26 @@ class CorruptRevision(ProjectError):
     """A stored snapshot no longer matches its fingerprint. Never served (MODEL-004 §4.6)."""
 
     code, http_status = "INTERNAL", 500
+
+
+class AiUnavailable(ProjectError):
+    """No AI engine is configured, the provider failed, or the deadline passed (D095; API-002 §11).
+
+    Only the create route returns it (D111). The message is fixed: never the exception's text.
+    """
+
+    code, http_status = "AI_UNAVAILABLE", 503
+
+    def __init__(self) -> None:
+        super().__init__("The AI is unavailable.")
+
+
+class AiRateLimited(ProjectError):
+    """The actor's request limit is reached (D095, D104): 429 with ``Retry-After`` in whole seconds."""
+
+    code, http_status = "AI_RATE_LIMITED", 429
+
+    def __init__(self, retry_after_s: int) -> None:
+        super().__init__("The request limit is reached.")
+        self.retry_after_s = retry_after_s
+        self.headers = {"Retry-After": str(retry_after_s)}

@@ -126,6 +126,32 @@ class ArtifactService:
             hit = tx.find_reusable_artifact(project_id, derivation.artifact_type, input_fingerprint, derivation.generator_version)
         return _outcome(hit) if hit is not None else self._run(derivation, project_id, selection, external, upstream)
 
+    # --- candidate views (API-002 §8; D094) --------------------------------------------------
+
+    def candidate_envelopes(self, project_id: str, candidate: Snapshot, kinds: tuple[str, ...], *, now: datetime) -> dict[str, dict[str, Any]]:
+        """Envelopes of ``kinds`` derived from a candidate that is not a stored revision. Writes nothing.
+
+        Each is the artifact route's envelope (artifacts.md §2) with ``source_revision_id`` the
+        candidate's revision, ``head: false``, ``generated_at`` = ``now``, its fingerprint, and the
+        standing warnings; a failed builder is ``FAILED``. Only derivations without dependencies.
+        """
+        with self.store.transaction() as tx:
+            externals = {k: self._external(tx, project_id, d) for k in kinds if (d := self.registry.derivations.get(k)) is not None}
+        out: dict[str, dict[str, Any]] = {}
+        for kind in kinds:
+            derivation = self.registry.derivations.get(kind)
+            if derivation is None:
+                out[kind] = self._envelope(project_id, candidate, False, kind, None, None, "MISSING")
+                continue
+            if derivation.depends_on:
+                raise ValueError(f"{kind} depends on other artifacts; candidate views derive only independent ones")
+            selection = self._select(derivation, candidate, {})
+            input_fingerprint = self._fingerprint(derivation, candidate, selection, externals[kind])
+            outcome = self._run(derivation, project_id, selection, externals[kind], {})
+            row = self._row(project_id, candidate.revision_id, derivation, input_fingerprint, outcome, now)
+            out[kind] = self._envelope(project_id, candidate, False, kind, derivation, row, outcome.status)
+        return out
+
     # --- derivation and reuse (DEP-001 §7) -------------------------------------------------
 
     def derive_revision(self, project_id: str, revision_id: str, *, now: datetime) -> dict[str, str]:

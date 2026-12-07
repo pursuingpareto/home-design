@@ -1,6 +1,23 @@
 // Generated from docs/architecture/schemas/openapi.v1.json by scripts/generate-api.mjs. Do not edit by hand.
 
 export interface paths {
+    "/api/v1/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the AI is available and which provider and model it uses (API-002 §9.1; D111) */
+        get: operations["getAiStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -122,6 +139,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Proposal summaries, newest first (API-002 §7.2) */
+        get: operations["listProposals"];
+        put?: never;
+        /** Ask the AI for a proposal; stores and returns its record whatever the outcome (API-002 §6) */
+        post: operations["createProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A proposal record with its derived status (API-002 §7.1) */
+        get: operations["getProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/proposals/{proposal_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject an open proposal (API-002 §7.3); a repeated reject returns the record unchanged */
+        post: operations["rejectProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/proposals/{proposal_id}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The candidate's plan2d and mesh3d, on the proposal's base, not stored (API-002 §8; D094) */
+        get: operations["getProposalViews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/revisions": {
         parameters: {
             query?: never;
@@ -196,6 +282,15 @@ export interface components {
             /** Width M */
             width_m: number;
         };
+        /** AddOpeningStep */
+        AddOpeningStep: {
+            args: components["schemas"]["_AddOpeningStepArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "AddOpening";
+        };
         /** AddSection */
         AddSection: {
             args: components["schemas"]["AddSectionArgs"];
@@ -219,6 +314,37 @@ export interface components {
             actual_width_m: number;
             /** Nominal Label */
             nominal_label: string;
+        };
+        /** AddSectionStep */
+        AddSectionStep: {
+            args: components["schemas"]["AddSectionArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "AddSection";
+        };
+        /**
+         * AiStatus
+         * @description Whether the AI is available, and what the disclosure names (D096, D111).
+         */
+        AiStatus: {
+            /** Available */
+            available: boolean;
+            /**
+             * Engine
+             * @description `scripted` or `anthropic`; null when the AI is off.
+             */
+            engine: string | null;
+            /** Model */
+            model: string | null;
+            /**
+             * Provider
+             * @description The provider the browser names (`Anthropic`); null for the scripted engine and when off.
+             */
+            provider: string | null;
+            /** Requests Per Hour */
+            requests_per_hour: number | null;
         };
         /** ApplyProposal */
         ApplyProposal: {
@@ -820,6 +946,28 @@ export interface components {
          */
         CreateProjectRequest: components["schemas"]["CreateReferenceProject"];
         /**
+         * CreateProposalRequest
+         * @description A request in words (API-002 §6.1; ai-proposals.md §8).
+         */
+        CreateProposalRequest: {
+            /**
+             * Follows Proposal Id
+             * @description The latest proposal of the thread this request follows (D110), or null.
+             * @default null
+             */
+            follows_proposal_id: string | null;
+            /**
+             * Request Key
+             * @description A canonical UUID chosen by the client: the idempotency key, per project and actor (D109).
+             */
+            request_key: string;
+            /**
+             * Request Text
+             * @description At least one character that is not white space; at most 2,000 (D105).
+             */
+            request_text: string;
+        };
+        /**
          * CreateReferenceProject
          * @description Creation envelope: no project or base revision exists yet (interfaces.md §2).
          */
@@ -919,6 +1067,16 @@ export interface components {
             start_m: number[];
             /** Value M */
             value_m: number;
+        };
+        /** EngineIdentity */
+        EngineIdentity: {
+            /**
+             * Engine
+             * @description `scripted` or the provider's name, `anthropic`.
+             */
+            engine: string;
+            /** Version */
+            version: string;
         };
         /** Envelope3d */
         Envelope3d: {
@@ -1840,6 +1998,161 @@ export interface components {
             /** Project Id */
             project_id: string;
         };
+        /**
+         * ProposalAttempt
+         * @description A failed attempt's errors, as sent back to the engine for repair (ai-proposals.md §2.2).
+         */
+        ProposalAttempt: {
+            /** Code */
+            code: string;
+            /** Details */
+            details: components["schemas"]["ErrorDetail"][];
+        };
+        /** ProposalList */
+        ProposalList: {
+            /**
+             * Next Before
+             * @description Pass as `before` for the next page; null on the last page.
+             */
+            next_before: string | null;
+            /**
+             * Proposals
+             * @description Newest first.
+             */
+            proposals: components["schemas"]["ProposalSummary"][];
+        };
+        /** ProposalRecord */
+        ProposalRecord: {
+            /** Actor Id */
+            actor_id: string;
+            /** Attempts */
+            attempts: components["schemas"]["ProposalAttempt"][];
+            /**
+             * Base Revision Id
+             * @description The head the engine saw.
+             */
+            base_revision_id: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Context Format */
+            context_format: string;
+            /** Created At */
+            created_at: string;
+            engine: components["schemas"]["EngineIdentity"];
+            /** Explanation */
+            explanation: string;
+            /** Follows Proposal Id */
+            follows_proposal_id: string | null;
+            /** No Change Reason */
+            no_change_reason: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "proposal" | "no_change" | "invalid";
+            /** Project Id */
+            project_id: string;
+            /** Proposal Id */
+            proposal_id: string;
+            /**
+             * Replayed
+             * @description Present (true) only for an idempotent retry (D109).
+             */
+            replayed?: true | null;
+            /** Request Key */
+            request_key: string;
+            /** Request Text */
+            request_text: string;
+            /** Requested At */
+            requested_at: string;
+            /**
+             * Revision Id
+             * @description `applied` only: the revision the commit created.
+             */
+            revision_id: string | null;
+            /**
+             * Status
+             * @description Derived on read (API-002 §5.1); null unless the outcome is `proposal`.
+             */
+            status: ("open" | "applied" | "rejected" | "superseded") | null;
+            /**
+             * Steps
+             * @description As the engine wrote them, step references unresolved (D101); empty unless `proposal`.
+             */
+            steps: (components["schemas"]["SetFootprintDimensionsStep"] | components["schemas"]["SetStoryHeightsStep"] | components["schemas"]["SetGableRoofParametersStep"] | components["schemas"]["SetTimberGridStep"] | components["schemas"]["SetMemberSectionStep"] | components["schemas"]["SetFrameParametersStep"] | components["schemas"]["SetConnectionTypeStep"] | components["schemas"]["AddSectionStep"] | components["schemas"]["SetWallAssemblyStep"] | components["schemas"]["AddOpeningStep"] | components["schemas"]["SetOpeningStep"] | components["schemas"]["RemoveOpeningStep"])[];
+            /** Superseded By */
+            superseded_by: string | null;
+            /** Superseded Reason */
+            superseded_reason: ("follow_up" | "head_moved") | null;
+            /** Thread Id */
+            thread_id: string;
+            /** Thread Position */
+            thread_position: number;
+            /** Unsupported */
+            unsupported: string | null;
+            /**
+             * Warnings
+             * @description `PRELIMINARY_UNVERIFIED` and `AI_GENERATED_UNVERIFIED`, on every record.
+             */
+            warnings: components["schemas"]["PreviewWarning"][];
+        };
+        /** ProposalSummary */
+        ProposalSummary: {
+            /** Base Revision Id */
+            base_revision_id: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Created At */
+            created_at: string;
+            engine: components["schemas"]["EngineIdentity"];
+            /** Follows Proposal Id */
+            follows_proposal_id: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "proposal" | "no_change" | "invalid";
+            /** Proposal Id */
+            proposal_id: string;
+            /** Request Text */
+            request_text: string;
+            /** Revision Id */
+            revision_id: string | null;
+            /** Status */
+            status: ("open" | "applied" | "rejected" | "superseded") | null;
+            /** Step Count */
+            step_count: number;
+            /** Superseded By */
+            superseded_by: string | null;
+            /** Superseded Reason */
+            superseded_reason: ("follow_up" | "head_moved") | null;
+            /** Thread Id */
+            thread_id: string;
+            /** Thread Position */
+            thread_position: number;
+        };
+        /**
+         * ProposalViews
+         * @description The candidate's views (D094): the same IDs as the `ApplyProposal` preview and commit with this `command_id`.
+         */
+        ProposalViews: {
+            /** Base Revision Id */
+            base_revision_id: string;
+            mesh3d: components["schemas"]["ArtifactEnvelope"];
+            plan2d: components["schemas"]["ArtifactEnvelope"];
+            /** Proposal Id */
+            proposal_id: string;
+            /**
+             * Revision Id
+             * @description The revision the commit with this `command_id` would create.
+             */
+            revision_id: string;
+        };
+        /**
+         * RejectProposalRequest
+         * @description An empty object (API-002 §7.3).
+         */
+        RejectProposalRequest: Record<string, never>;
         /** RemoveOpening */
         RemoveOpening: {
             args: components["schemas"]["RemoveOpeningArgs"];
@@ -1860,6 +2173,15 @@ export interface components {
             /** Opening Id */
             opening_id: string;
         };
+        /** RemoveOpeningStep */
+        RemoveOpeningStep: {
+            args: components["schemas"]["_RemoveOpeningStepArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RemoveOpening";
+        };
         /** RevisionList */
         RevisionList: {
             /** Revisions */
@@ -1875,6 +2197,11 @@ export interface components {
             operation_id: string | null;
             /** Parent Revision Id */
             parent_revision_id: string | null;
+            /**
+             * Proposal Id
+             * @description The proposal the committing `ApplyProposal` applied, or null (API-002 §10.1).
+             */
+            proposal_id: string | null;
             /** Revision Id */
             revision_id: string;
             /** Sequence */
@@ -2031,6 +2358,15 @@ export interface components {
              */
             type: "SetConnectionType";
         };
+        /** SetConnectionTypeStep */
+        SetConnectionTypeStep: {
+            args: components["schemas"]["ConnectionTypeArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SetConnectionType";
+        };
         /** SetFootprintDimensions */
         SetFootprintDimensions: {
             args: components["schemas"]["FootprintArgs"];
@@ -2040,6 +2376,15 @@ export interface components {
             command_id: string;
             /** Project Id */
             project_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SetFootprintDimensions";
+        };
+        /** SetFootprintDimensionsStep */
+        SetFootprintDimensionsStep: {
+            args: components["schemas"]["FootprintArgs"];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2061,6 +2406,15 @@ export interface components {
              */
             type: "SetFrameParameters";
         };
+        /** SetFrameParametersStep */
+        SetFrameParametersStep: {
+            args: components["schemas"]["FrameParametersArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SetFrameParameters";
+        };
         /** SetGableRoofParameters */
         SetGableRoofParameters: {
             args: components["schemas"]["GableRoofArgs"];
@@ -2076,6 +2430,15 @@ export interface components {
              */
             type: "SetGableRoofParameters";
         };
+        /** SetGableRoofParametersStep */
+        SetGableRoofParametersStep: {
+            args: components["schemas"]["GableRoofArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SetGableRoofParameters";
+        };
         /** SetMemberSection */
         SetMemberSection: {
             args: components["schemas"]["MemberSectionArgs"];
@@ -2085,6 +2448,15 @@ export interface components {
             command_id: string;
             /** Project Id */
             project_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SetMemberSection";
+        };
+        /** SetMemberSectionStep */
+        SetMemberSectionStep: {
+            args: components["schemas"]["_MemberSectionStepArgs"];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2122,6 +2494,15 @@ export interface components {
             /** Width M */
             width_m: number;
         };
+        /** SetOpeningStep */
+        SetOpeningStep: {
+            args: components["schemas"]["_SetOpeningStepArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SetOpening";
+        };
         /** SetStoryHeights */
         SetStoryHeights: {
             args: components["schemas"]["StoryHeightsArgs"];
@@ -2131,6 +2512,15 @@ export interface components {
             command_id: string;
             /** Project Id */
             project_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SetStoryHeights";
+        };
+        /** SetStoryHeightsStep */
+        SetStoryHeightsStep: {
+            args: components["schemas"]["StoryHeightsArgs"];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2152,6 +2542,15 @@ export interface components {
              */
             type: "SetTimberGrid";
         };
+        /** SetTimberGridStep */
+        SetTimberGridStep: {
+            args: components["schemas"]["TimberGridArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SetTimberGrid";
+        };
         /** SetWallAssembly */
         SetWallAssembly: {
             args: components["schemas"]["WallAssemblyArgs"];
@@ -2161,6 +2560,15 @@ export interface components {
             command_id: string;
             /** Project Id */
             project_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SetWallAssembly";
+        };
+        /** SetWallAssemblyStep */
+        SetWallAssemblyStep: {
+            args: components["schemas"]["_WallAssemblyStepArgs"];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2188,6 +2596,14 @@ export interface components {
             project_id: string;
             /** Revision Id */
             revision_id: string;
+        };
+        /**
+         * StepReference
+         * @description D101: "the record that step ``created_by_step`` created", in place of a UUID argument.
+         */
+        StepReference: {
+            /** Created By Step */
+            created_by_step: number;
         };
         /** StoredPriceBook */
         StoredPriceBook: {
@@ -2688,6 +3104,57 @@ export interface components {
             /** Id */
             id: string;
         };
+        /** _AddOpeningStepArgs */
+        _AddOpeningStepArgs: {
+            /** Height M */
+            height_m: number;
+            /** Offset M */
+            offset_m: number;
+            /**
+             * Opening Kind
+             * @enum {string}
+             */
+            opening_kind: "WINDOW" | "DOOR";
+            /** Sill Height M */
+            sill_height_m: number;
+            /** Wall Id */
+            wall_id: string | components["schemas"]["StepReference"];
+            /** Width M */
+            width_m: number;
+        };
+        /** _MemberSectionStepArgs */
+        _MemberSectionStepArgs: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "POST" | "BEAM" | "SILL" | "FLOOR_JOIST" | "PRINCIPAL_RAFTER" | "PURLIN" | "KNEE_BRACE";
+            /** Section Id */
+            section_id: string | components["schemas"]["StepReference"];
+        };
+        /** _RemoveOpeningStepArgs */
+        _RemoveOpeningStepArgs: {
+            /** Opening Id */
+            opening_id: string | components["schemas"]["StepReference"];
+        };
+        /** _SetOpeningStepArgs */
+        _SetOpeningStepArgs: {
+            /** Height M */
+            height_m: number;
+            /** Offset M */
+            offset_m: number;
+            /** Opening Id */
+            opening_id: string | components["schemas"]["StepReference"];
+            /** Sill Height M */
+            sill_height_m: number;
+            /** Width M */
+            width_m: number;
+        };
+        /** _WallAssemblyStepArgs */
+        _WallAssemblyStepArgs: {
+            /** Assembly Definition Id */
+            assembly_definition_id: string | components["schemas"]["StepReference"];
+        };
     };
     responses: never;
     parameters: never;
@@ -2697,6 +3164,44 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getAiStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     listProjects: {
         parameters: {
             query?: never;
@@ -3249,6 +3754,359 @@ export interface operations {
             };
             /** @description The body is not application/json. */
             415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listProposals: {
+        parameters: {
+            query?: {
+                limit?: string | null;
+                before?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalList"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    createProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The request in words. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProposalRequest"];
+            };
+        };
+        responses: {
+            /** @description An idempotent retry with the same `request_key` (`replayed: true`, D109). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalRecord"];
+                };
+            };
+            /** @description The new record (`proposal`, `no_change`, or `invalid`). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalRecord"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description AI_RATE_LIMITED: the caller's request limit is reached; `Retry-After` gives the seconds to wait (D095, D104). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description AI_UNAVAILABLE: no AI engine is configured, the provider failed, or the 60 s deadline passed (D095, D111). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalRecord"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    rejectProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description An empty object. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectProposalRequest"];
+            };
+        };
+        responses: {
+            /** @description The record, now `rejected`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalRecord"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getProposalViews: {
+        parameters: {
+            query?: {
+                command_id?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Both views. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalViews"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

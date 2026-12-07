@@ -21,8 +21,10 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from homedesign.ai.limits import RequestLimiter, SlidingWindowLimiter
+from homedesign.ai.settings import AiSettings, build_engine
 from homedesign.model.validation import Issue
-from homedesign.project import MemoryStore, ProjectService
+from homedesign.project import MemoryStore, ProjectService, ProposalService, StoreProposalSource
 from homedesign.project.errors import ProjectError
 
 from .auth import Authenticator, DevTokenAuthenticator
@@ -90,7 +92,7 @@ class RequestContextMiddleware:
 async def _project_error(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, ProjectError)
     request_id = _request_id(request)
-    if exc.http_status >= 500:
+    if exc.http_status == 500:  # 503 AI_UNAVAILABLE keeps its code and fixed message (API-002 §11)
         _log_internal(request_id, exc)
         return error_response(request_id, 500, "INTERNAL", "Internal server error.")
     result = getattr(exc, "result", None)
@@ -99,7 +101,7 @@ async def _project_error(request: Request, exc: Exception) -> JSONResponse:
         message = result.issues[0].message if result.issues else str(exc)
     else:
         details, message = [], str(exc)
-    headers = {"WWW-Authenticate": "Bearer"} if exc.http_status == 401 else None
+    headers = {"WWW-Authenticate": "Bearer"} if exc.http_status == 401 else exc.headers
     return error_response(request_id, exc.http_status, exc.code, message, details, headers)
 
 
@@ -118,6 +120,24 @@ async def _request_validation_error(request: Request, exc: Exception) -> JSONRes
     return error_response(_request_id(request), 422, "VALIDATION_FAILED", "Invalid request parameters.")
 
 
+_FROM_SETTINGS: Any = object()
+PROVIDERS = {"anthropic": "Anthropic"}  # the name the disclosure shows (D096)
+
+
+def ai_status(settings: AiSettings, engine: Any) -> dict[str, Any]:
+    """`GET /api/v1/ai` (API-002 §9.1; D111): nothing about the key, ever."""
+    if engine is None:
+        return {"available": False, "engine": None, "provider": None, "model": None, "requests_per_hour": None}
+    name = engine.identity.engine
+    return {
+        "available": True,
+        "engine": name,
+        "provider": PROVIDERS.get(name),
+        "model": settings.model if name in PROVIDERS else None,
+        "requests_per_hour": settings.requests_per_hour,
+    }
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -126,12 +146,22 @@ def create_app(
     authenticator: Authenticator | None = None,
     clock: Callable[[], datetime] | None = None,
     project_id_factory: Callable[[], str] | None = None,  # tests: deterministic project IDs (TEST-001)
+    ai_settings: AiSettings | None = None,
+    ai_engine: Any = _FROM_SETTINGS,  # tests: a scripted or fake engine, or None for the AI off
+    ai_limiter: RequestLimiter | None = None,  # tests: a limiter with its own clock
 ) -> FastAPI:
-    """Build the API. Settings come from the environment unless given; startup fails on invalid ones."""
+    """Build the API. Settings come from the environment unless given; startup fails on invalid ones.
+
+    The AI's settings are read once (``AiSettings.from_env()``), and an ``AiConfigError`` propagates, so
+    the server refuses to start (API-002 §9.2). One engine and one request limiter serve the process (D104).
+    """
     from .openapi import install_openapi
     from .routes import router
 
     settings = settings or Settings.from_env()
+    ai_settings = ai_settings or AiSettings.from_env()
+    engine = build_engine(ai_settings) if ai_engine is _FROM_SETTINGS else ai_engine
+    limiter = ai_limiter or SlidingWindowLimiter(ai_settings.requests_per_hour)
     if store is None:
         if settings.store == "memory":
             store = MemoryStore()
@@ -142,14 +172,16 @@ def create_app(
     app = FastAPI(
         title="Home Design Platform API",
         version="1.0.0",
-        summary="VS-01 HTTP API (API-001). Generated from the Pydantic models; do not edit the exported document by hand.",
+        summary="HTTP API (API-001, API-002). Generated from the Pydantic models; do not edit the exported document by hand.",
         separate_input_output_schemas=False,
         docs_url="/docs",  # outside /api/v1, whose routes all require authentication (interfaces.md §5)
         redoc_url=None,
         openapi_url="/openapi.json",
     )
     extra = {"project_id_factory": project_id_factory} if project_id_factory else {}
-    app.state.service = ProjectService(store, token_key=settings.preview_key, registry=registry, **extra)
+    app.state.service = ProjectService(store, token_key=settings.preview_key, registry=registry, proposals=StoreProposalSource(), **extra)
+    app.state.proposals = ProposalService(app.state.service, engine=engine, limiter=limiter)
+    app.state.ai_status = ai_status(ai_settings, engine)
     app.state.authenticator = authenticator or DevTokenAuthenticator(settings.dev_tokens)
     app.state.clock = clock or (lambda: datetime.now(UTC))
     app.include_router(router)

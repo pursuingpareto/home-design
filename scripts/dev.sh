@@ -13,6 +13,8 @@
 #   HOMEDESIGN_DATABASE_URL  (default postgresql:///homedesign)
 #   HOMEDESIGN_DEV_TOKENS    (default dev-token=00000000-0000-4000-8000-000000000001)
 #   HOMEDESIGN_API_PORT      (default 8000)     HOMEDESIGN_UI_PORT (default 5173)
+#   HOMEDESIGN_AI_ENGINE     (default scripted: the offline engine, no key; set anthropic and
+#                             HOMEDESIGN_AI_API_KEY for Claude, or none to turn the AI off)
 #
 # The preview-signing key is generated once and kept in .dev/preview-key (git-ignored), so open
 # previews survive restarts. Development only: never use these tokens or this key in production.
@@ -31,7 +33,7 @@ for arg in "$@"; do
     --memory) STORE=memory ;;
     --open) OPEN=true ;;
     --reset) RESET=true ;;
-    -h | --help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -110,6 +112,8 @@ if [ ! -s "$KEY_FILE" ]; then
 fi
 export HOMEDESIGN_PREVIEW_KEY="$(cat "$KEY_FILE")"
 export HOMEDESIGN_DEV_TOKENS="$TOKENS"
+# API-002 §9.3 (D095): local development has a working AI without a key unless told otherwise.
+export HOMEDESIGN_AI_ENGINE="${HOMEDESIGN_AI_ENGINE:-scripted}"
 
 # --- store ------------------------------------------------------------------------------------------
 if [ "$STORE" = memory ]; then

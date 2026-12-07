@@ -1,7 +1,7 @@
-# AI proposals (ai-proposals v1)
+# AI proposals (ai-proposals v2)
 
-**Status:** v1, 2026-12-06. Covers the engine sections, implemented by [AI-001](../implementation/tasks/AI-001.md). `API-002` adds the proposal records, events, and routes.  
-**Code:** `backend/src/homedesign/ai/`. **Decisions:** [D095](../product/decisions/D095-vs03-ai-engine.md)–[D097](../product/decisions/D097-vs03-invalid-partial-unsupported.md), [D102](../product/decisions/D102-vs03-llm-provider-and-model.md)–[D108](../product/decisions/D108-vs03-scripted-widest-allowed-width.md).
+**Status:** v2, 2026-12-07. §1–§6 (the engine) were implemented by [AI-001](../implementation/tasks/AI-001.md) (v1, 2026-12-06); §7–§12 (the proposal records, events, routes, errors, provenance, and retention) by [API-002](../implementation/tasks/API-002.md).  
+**Code:** `backend/src/homedesign/ai/`; records and routes in `backend/src/homedesign/project/proposals.py`, `api/routes.py`, and migration `0006_proposals.sql`. **Decisions:** [D093](../product/decisions/D093-vs03-proposal-records.md)–[D097](../product/decisions/D097-vs03-invalid-partial-unsupported.md), [D099](../product/decisions/D099-vs03-proposal-step-source.md)–[D112](../product/decisions/D112-vs03-audit-of-requests-and-decisions.md).
 
 A person's request in words becomes one of three outcomes ([D093](../product/decisions/D093-vs03-proposal-records.md), D097): a **proposal** (an explanation and 1 to 20 steps that `ApplyProposal` accepts on the base), **`no_change`** (with a reason), or **`invalid`** (with the last errors). MODEL-007's `run_steps` on the head decides, the same function `ApplyProposal` runs, so a `proposal` always applies on its base.
 
@@ -14,7 +14,7 @@ The `ai` module imports nothing from `project`, `api`, or `dependencies` (vs-03.
 | `ProposalEngine` | `identity: EngineIdentity`; `propose(request, *, deadline) -> EngineReply \| RawReply` |
 | `EngineIdentity` | `engine` (`"scripted"`, `"anthropic"`), `version` (`"scripted-1"`; `"<model in the response>/prompt-<n>"`) |
 | `EngineRequest` | `request_text`, `context: EngineContext` (§3), `thread: tuple[ThreadEntry]` (oldest first), `attempts: tuple[FailedAttempt]` |
-| `ThreadEntry` | `request_text`, `outcome`, `explanation`, `steps`, `unsupported`, `no_change_reason` of an earlier proposal of the thread; built by `API-002` |
+| `ThreadEntry` | `request_text`, `outcome`, `explanation`, `steps`, `unsupported`, `no_change_reason` of an earlier proposal of the thread, built from its record (§9) |
 | `FailedAttempt` | `reply` (the reply's JSON value, or its text when it was not JSON), `errors` (§2.2) |
 | `EngineReply` | `explanation`, `steps` (raw JSON values), `unsupported`, `no_change_reason`, optional `identity` (the engine that wrote it) |
 | `RawReply` | `text` (JSON not yet decoded), optional `identity`, `cut_off` (stopped at the token limit) |
@@ -25,11 +25,11 @@ The `ai` module imports nothing from `project`, `api`, or `dependencies` (vs-03.
 
 **Errors** (none produces a record, D095):
 
-| Exception | When | `API-002` maps it to |
+| Exception | When | Maps to (§10) |
 |---|---|---|
 | `EngineUnavailable` | no engine configured; provider failure; the deadline | `AI_UNAVAILABLE`, 503 |
-| `RequestLimited(retry_after_s)` | the actor's limit is reached (§5.2) | working code `AI_RATE_LIMITED`, 429 with `Retry-After` |
-| `RequestTooLarge(field, value)` | `field` is `request_text` or `thread` (§5.3) | `VALIDATION_FAILED` at the request field |
+| `RequestLimited(retry_after_s)` | the actor's limit is reached (§5.2) | `AI_RATE_LIMITED`, 429 with `Retry-After` |
+| `RequestTooLarge(field, value)` | `field` is `request_text` or `thread` (§5.3) | `VALIDATION_FAILED`, `PAYLOAD_LIMIT_EXCEEDED` at `request_text` or `follows_proposal_id` |
 
 ## 2. Deciding the outcome (`ai/decide.py`)
 
@@ -51,7 +51,7 @@ The `ai` module imports nothing from `project`, `api`, or `dependencies` (vs-03.
 
 Nothing is adjusted (D097): the stored steps are exactly the reply's steps that `run_steps` accepted, step references included (D101).
 
-**`check_id`** is the check's `apply_command_id`. The outcome does not depend on it, but the errors name IDs it mints, so `API-002` passes one minted from the proposal's ID (D041), which makes stored attempts deterministic.
+**`check_id`** is the check's `apply_command_id`. The outcome does not depend on it, but the errors name IDs it mints, so the create route passes one minted from the proposal's ID (D041, §9), which makes stored attempts deterministic.
 
 ### 2.2 The errors sent back for repair
 
@@ -166,3 +166,99 @@ One 60 s deadline from the start of `decide` covers every engine call and every 
 ## 6. The developer runner
 
 `uv run python -m homedesign.ai.try "make it 40 feet wide"` builds Reference House 001 v3 in memory (fixed IDs), runs `decide` with the configured engine, and prints the outcome, the steps, the attempts' errors, the engine identity, and the time. With the adapter it also prints each call's latency and token counts. It stores nothing. `--record DIR` saves redacted recordings (§4.2), and `--max-tokens N` overrides the token limit (to record a cut-off reply).
+
+## 7. Proposal records and events (migration `0006`)
+
+A request that `decide` answers is stored as a **proposal record**, whatever its outcome; a decision on it is a **proposal event** ([D093](../product/decisions/D093-vs03-proposal-records.md)). Both are project data outside the snapshot, append-only like revisions and operations ([D026](../product/decisions/D026-canonical-units-identity-persistence.md)): triggers reject `UPDATE`, `DELETE`, and `TRUNCATE`.
+
+**`proposals`**: `log_position` (identity, append order), `proposal_id` (PK, `mint("proposal", project_id, actor_id, request_key, None)`, [D109](../product/decisions/D109-vs03-proposal-request-key.md)), `project_id`, `actor_id`, `request_key` (unique per project and actor), `request_hash` (`sha256:` over the canonical `{request_key, request_text, follows_proposal_id}`, an absent `follows_proposal_id` as null), `base_revision_id` (the head the engine saw), `request_text` (exactly as sent), `thread_id` (the thread's first proposal), `follows_proposal_id`, `thread_position` (1–10, unique per thread), `engine`, `engine_version`, `context_format` (`ai-context-1`), `outcome`, `explanation`, `steps` (as the engine wrote them, step references included, [D101](../product/decisions/D101-vs03-step-references.md)), `unsupported`, `no_change_reason`, `attempts` (each failed attempt's errors, §2.2), `requested_at` (the `at` passed to `decide`), `created_at`. Checks: the three outcomes; `steps = []` unless `proposal`; `thread_position` 1–10; position 1 exactly when `follows_proposal_id` is null and `thread_id` is the record's own ID.
+
+**`proposal_events`**: `log_position`, `event_id` (random, never returned), `proposal_id` (**unique**: one event closes a proposal), `project_id`, `kind` (`applied`, `rejected`, `superseded`), `actor_id`, `revision_id` and `operation_id` (`applied` only), `superseded_by` (`superseded` only), `created_at`. `open` is not an event: a record is open from its creation.
+
+**`operations.proposal_id`** (nullable, → `proposals`): the stored proposal of an `ApplyProposal` attempt, set on every attempt that passes the idempotency check and whose proposal the step source finds in the project (committed, no-op, or rejected); null otherwise. An unknown proposal's ID stays only in the stored `command`.
+
+**Store methods** (`StoreTx`, both stores): `insert_proposal` (a taken key or thread position raises `DuplicateProposal`), `get_proposal(project_id, proposal_id)` (another project's is `None`), `find_proposal_by_key`, `get_thread(thread_id)` (oldest first), `list_proposals(project_id, limit, before_position)` (newest first, each with its event), `insert_proposal_event` (a second event raises `DuplicateEvent`; in PostgreSQL the transaction aborts), and `get_proposal_event`. `OperationRow.proposal_id`; `list_revisions` returns it with the committing operation.
+
+**The step source** ([D099](../product/decisions/D099-vs03-proposal-step-source.md)): the application always configures `StoreProposalSource`, for the memory store as for PostgreSQL. It reads the record and its event through the preview's or commit's transaction and returns `ProposalInput(..., is_open = outcome is proposal and no event, steps)`. A source whose records are the store's own (`records_in_store`) makes the commit name the proposal in `operations.proposal_id` and append the **`applied` event** (`revision_id`, `operation_id`, `actor_id`) in the commit transaction, after the revision. A second event fails, and the whole commit rolls back.
+
+## 8. Status (derived on read)
+
+A record's `status` is never stored: a head move would otherwise need an event on every open proposal.
+
+| Condition, in order | `status` | Also |
+|---|---|---|
+| `outcome` is not `proposal` | `null` | |
+| an `applied` event | `applied` | `revision_id` |
+| a `rejected` event | `rejected` | |
+| a `superseded` event | `superseded` | `superseded_reason: "follow_up"`, `superseded_by` |
+| `base_revision_id` is not the head | `superseded` | `superseded_reason: "head_moved"` |
+| otherwise | `open` | |
+
+The head only moves forward (an undo makes a new revision), so a proposal superseded by a head move stays superseded. `closed_at` is the event's time, or null.
+
+## 9. Routes
+
+All need authentication and, except `GET /api/v1/ai`, the project's owner ([D050](../product/decisions/D050-vs01-authentication-authorization.md)): another actor gets 404 on every route of a project it does not own, and its requests never reach the engine or the limit.
+
+| Method and path | Body or query | Success |
+|---|---|---|
+| `POST /api/v1/projects/{id}/proposals` | `{request_key, request_text, follows_proposal_id?}` | 201 the record; 200 the stored record with `replayed: true` for a retry |
+| `GET /api/v1/projects/{id}/proposals` | `limit` (1–100, default 50), `before` (a proposal ID) | 200 `{proposals: [summary], next_before}` |
+| `GET /api/v1/projects/{id}/proposals/{pid}` | | 200 the record |
+| `POST /api/v1/projects/{id}/proposals/{pid}/reject` | `{}` | 200 the record |
+| `GET /api/v1/projects/{id}/proposals/{pid}/views` | `command_id` (required) | 200 `{proposal_id, base_revision_id, revision_id, plan2d, mesh3d}` |
+| `GET /api/v1/ai` | | 200 `{available, engine, provider, model, requests_per_hour}` |
+
+**Create.** The body is parsed strictly: `request_key` a canonical UUID, `request_text` a string with a character that is not white space (`EMPTY_TEXT`), `follows_proposal_id` a canonical UUID or null; unknown keys are `UNKNOWN_FIELD`. Then:
+
+1. **Read** (one transaction, no lock): a stored record with this `request_key` is returned (200, `replayed: true`) if its `request_hash` matches, else 409 `IDEMPOTENCY_CONFLICT`; neither calls the engine or counts against the limit. Otherwise the head is read and, for a follow-up, the followed proposal and its thread (below).
+2. **Decide**, outside any transaction: `decide(head, request_text, thread, engine, actor_id, at=<request time>, check_id=mint("proposal-check", project_id, actor_id, proposal_id, None), limiter=<the application's limiter>)`. Its errors map as in §10, and none stores anything.
+3. **Store** (one transaction, the project row locked, as commits and rejects take it): a record stored meanwhile with this key is returned as a replay; the follow-up check is repeated (a concurrent follow-up may have taken the position: `PROPOSAL_NOT_LATEST`, nothing stored); the record is inserted, and the followed proposal's `superseded` event with it when that proposal's outcome is `proposal` and it has no event yet.
+
+Every outcome is 201 with the record; making a proposal changes no revision, head, or artifact. Only a stored record reserves its key: a request refused with 422, 429, or 503 can be retried with the same key. Two concurrent requests with one key both reach the engine (and both count, [D104](../product/decisions/D104-vs03-request-limit-counts-requests.md)); the second to store returns the first's record. If the head moves while the engine works, the record is born `superseded` (`head_moved`).
+
+**Follow-ups** ([D110](../product/decisions/D110-vs03-follow-ups-linear-threads.md)): threads are linear. `follows_proposal_id` names the latest proposal of its thread, whatever its outcome or status (else `PROPOSAL_NOT_LATEST`); an unknown proposal or another project's is `DANGLING_REFERENCE`. The engine sees the thread's records as `ThreadEntry`s, oldest first, and works on the current head. A follow-up of the 10th proposal of a thread is refused by `decide` (`PAYLOAD_LIMIT_EXCEEDED`, [D105](../product/decisions/D105-vs03-ai-size-bounds.md)).
+
+**The record** (`ProposalRecord`): `proposal_id`, `project_id`, `actor_id`, `request_key`, `base_revision_id`, `request_text`, `thread_id`, `follows_proposal_id`, `thread_position`, `outcome`, `explanation`, `steps` (`ProposalStep`s as stored, references unresolved), `unsupported`, `no_change_reason`, `attempts`, `engine: {engine, version}`, `context_format`, `status`, `superseded_reason`, `superseded_by`, `revision_id`, `closed_at`, `warnings` (`PRELIMINARY_UNVERIFIED` and `AI_GENERATED_UNVERIFIED` on every record, AC3-07), `requested_at`, `created_at`, and `replayed` on a replay only. **A summary** (the list) has `proposal_id`, `thread_id`, `follows_proposal_id`, `thread_position`, `request_text`, `outcome`, `status`, `superseded_reason`, `superseded_by`, `revision_id`, `step_count`, `engine`, `base_revision_id`, `created_at`, and `closed_at`: no steps, explanation, or attempts. `next_before` is the last summary's ID when more follow, else null; `limit` outside 1–100 is `OUT_OF_RANGE`, an unknown `before` `DANGLING_REFERENCE`.
+
+**Preview and apply.** The combined preview is the existing preview route with `ApplyProposal {proposal_id}` (interfaces.md §3), which issues the token the commit needs ([D047](../product/decisions/D047-stateless-preview-tokens.md)). Applying is the existing commit route.
+
+**Reject.** In one transaction with the project row locked: an `open` proposal gets a `rejected` event; a `rejected` one is returned unchanged; any other status, or an outcome other than `proposal`, is `PROPOSAL_NOT_OPEN` at `""` with the status (or outcome) as `value`. A reject and an apply of one proposal serialize on the row lock; whichever comes second finds it closed. Rejecting changes no revision, head, or artifact.
+
+**Candidate views** ([D094](../product/decisions/D094-vs03-inspecting-a-proposal.md)). The server runs `propose` on the proposal's base with `ApplyProposal {proposal_id}` and the given `command_id` (the browser passes its preview's), so every ID in the views is the ID the preview reports and the commit with that `command_id` creates. Both views come from one run of the steps, are derived without being stored (`ArtifactService.candidate_envelopes`), and carry `source_revision_id` = the candidate's revision, `head: false`, `generated_at` = now, the fingerprint, and the standing warnings; a failed builder is `FAILED`. Any status can be inspected; an outcome other than `proposal` is 404.
+
+**Availability** ([D111](../product/decisions/D111-vs03-ai-unavailable-create-only.md)). Only create needs the engine. Reading, listing, rejecting, views, preview, and commit work from records whatever the configuration. `GET /api/v1/ai` is `{false, null, null, null, null}` with the AI off, `{true, "scripted", null, null, <limit>}` for the scripted engine, and `{true, "anthropic", "Anthropic", <model>, <limit>}` for the adapter: the browser hides the panel when `available` is false and names `provider` in the disclosure ([D096](../product/decisions/D096-vs03-what-the-ai-sees.md)).
+
+**Wiring.** `create_app` reads `AiSettings.from_env()` once (an `AiConfigError` refuses start-up, its message never quoting the key), builds the engine once (`None` when off), and keeps one `SlidingWindowLimiter` for the process; tests override the engine and the limiter. `scripts/dev.sh` sets `HOMEDESIGN_AI_ENGINE=scripted` when it is unset; CI and every automated test stay keyless.
+
+## 10. Errors
+
+| Situation | HTTP | Top-level code | Detail |
+|---|---|---|---|
+| No engine, provider failure, or the 60 s deadline | 503 | `AI_UNAVAILABLE` | none; message "The AI is unavailable." |
+| The actor's limit is reached | 429, `Retry-After: <whole seconds>` | `AI_RATE_LIMITED` | none; message "The request limit is reached." |
+| Request text over 2,000 characters | 422 | `VALIDATION_FAILED` | `PAYLOAD_LIMIT_EXCEEDED` at `request_text`, `value` the length |
+| Follow-up to a thread of 10 | 422 | `VALIDATION_FAILED` | `PAYLOAD_LIMIT_EXCEEDED` at `follows_proposal_id`, `value` 10 |
+| Empty or white-space request text | 422 | `VALIDATION_FAILED` | `EMPTY_TEXT` (stage 1) at `request_text` |
+| Malformed body | 415 or 422 | `VALIDATION_FAILED` | stage-1 codes at the body field (`MISSING_FIELD`, `UNKNOWN_FIELD`, `WRONG_TYPE`, `INVALID_UUID`) |
+| `follows_proposal_id` unknown or another project's | 422 | `VALIDATION_FAILED` | `DANGLING_REFERENCE` at `follows_proposal_id` |
+| `follows_proposal_id` not the latest of its thread | 422 | `VALIDATION_FAILED` | `PROPOSAL_NOT_LATEST` (stage 2) at `follows_proposal_id` |
+| Same `request_key`, another body | 409 | `IDEMPOTENCY_CONFLICT` | none |
+| Reject a proposal that is not open (nor already rejected) | 422 | `VALIDATION_FAILED` | `PROPOSAL_NOT_OPEN` at `""`, `value` the status or outcome |
+| Views without, or with a malformed, `command_id` | 422 | `VALIDATION_FAILED` | `MISSING_FIELD` or `INVALID_UUID` at `command_id` |
+| Unknown proposal or project, another owner's project, views of a non-`proposal` outcome | 404 | `NOT_FOUND` | none |
+
+The order on create is authentication, authorization, the body (stage 1), idempotency, the follow-up's references, then `decide`'s own order (no engine → 503, the size bounds → 422, the limit → 429). Idempotency comes before the references so that a retried follow-up replays rather than finding its proposal no longer the latest. The 503 and 429 bodies never carry the exception's text, and `MALFORMED_REPLY` is never a route's code.
+
+## 11. Provenance and audit ([D112](../product/decisions/D112-vs03-audit-of-requests-and-decisions.md))
+
+- **Operations:** `operations.proposal_id` (§7) names the proposal of each `ApplyProposal` attempt that found one; the stored `command` holds the envelope.
+- **History:** `GET …/revisions` gives each revision's `proposal_id` (null unless the committing operation applied a proposal).
+- **The record** names its revision through its `applied` event.
+- **The audit of requests and decisions** is the proposal records and events: every request `decide` answers is a record (actor, text, base, engine, outcome, attempts, times), and every decision an event (`rejected`; `superseded` by a follow-up; `applied`, with the committed operation). The project's audit trail is `operations` plus `proposals` plus `proposal_events`. A request refused before or by the engine (401, 404, 415, 422, 429, 503) leaves no record, only a log line.
+- **Logging** (`homedesign.project.proposals`): one `INFO` line per create (project, proposal, outcome, engine and version, step and attempt counts, duration) and per replay; one `WARNING` line per 503 with the exception's class and its cause's class; `INFO` lines for 429 and the size bounds with the field and number. Never the request text, explanation, steps, errors, or key (dependencies.md §9).
+
+## 12. Retention
+
+Request text is project content: it is kept with the project's records and sent to the configured provider only as D096 describes. While records are append-only it cannot be deleted; deleting it, and the provider's own retention, wait for open question 8 (D093).
+

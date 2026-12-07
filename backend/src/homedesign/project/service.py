@@ -30,7 +30,7 @@ from .errors import (
     ProjectError,
     RevisionConflict,
 )
-from .store import DuplicateCommand, OperationRow, ProjectRow, RevisionRow, RevisionStore
+from .store import DuplicateCommand, OperationRow, ProjectRow, ProposalEventRow, RevisionRow, RevisionStore
 from .loading import load_snapshot
 from .proposals import ProposalSource
 from .timefmt import format_timestamp
@@ -101,8 +101,8 @@ class ProjectService:
         self._key = token_key
         self._new_project_id = project_id_factory
         self._ttl = preview_ttl
-        # D099: where ApplyProposal reads a proposal's steps. None until API-002 stores proposals,
-        # so every ApplyProposal names an unknown proposal.
+        # D099: where ApplyProposal reads a proposal's steps. The application configures the
+        # store-backed source (API-002 §5.2); without one, every ApplyProposal names an unknown proposal.
         self.proposals = proposals
 
     # --- create --------------------------------------------------------------
@@ -201,9 +201,11 @@ class ProjectService:
 
     def _commit_in(self, tx, project_id, command, preview_token, actor_id, now) -> CommitResult | _Failure:
         project = _project(tx, project_id, lock=True)
+        proposal: ProposalInput | None = None
 
         def fail(error: ProjectError, parsed: Any = None) -> _Failure:
-            tx.insert_operation(_rejected_row(project_id, actor_id, parsed, project.head_revision_id, error.code, now))
+            tx.insert_operation(_rejected_row(project_id, actor_id, parsed, project.head_revision_id, error.code, now,
+                                              self._audited(proposal)))
             return _Failure(error)
 
         parsed, error = parse_command(command)
@@ -217,14 +219,16 @@ class ProjectService:
             if existing.command_hash != digest:
                 return fail(IdempotencyConflict("command_id was already used for a different command."), parsed)
             return _replayed(tx, existing)
+        # A proposal is read under the row lock and after the idempotency check (MODEL-007 §9.2), so a
+        # retry never rereads it, and every later attempt names it in its audit row (API-002 §4.3).
+        proposal = self._proposal(tx, project_id, command)
 
         # 2. Base revision.
         base = getattr(parsed, "base_revision_id", None)
         if base is not None and base != project.head_revision_id:
             return fail(RevisionConflict("base_revision_id is not the project head."), parsed)
 
-        # 3. Command validation (deterministic: same IDs and diff as the preview, D041). A proposal is
-        # read here, under the row lock and after the idempotency check (MODEL-007 §9.2).
+        # 3. Command validation (deterministic: same IDs and diff as the preview, D041).
         head = _load(tx, project_id, project.head_revision_id)
         proposed = propose(
             head,
@@ -232,7 +236,7 @@ class ProjectService:
             actor_id=actor_id,
             at=format_timestamp(now),
             target=_undo_target(tx, project_id, command),
-            proposal=self._proposal(tx, project_id, command),
+            proposal=proposal,
         )
         if not proposed.accepted:
             return fail(_rejection_error(proposed.rejection), parsed)
@@ -255,16 +259,17 @@ class ProjectService:
         except ProjectError as exc:
             return fail(exc, parsed)
 
+        audited = self._audited(proposal)
         if change.is_noop:  # D045: no revision
-            tx.insert_operation(_operation_row(change, project_id, actor_id, parsed, head.revision_id, "noop", now))
+            tx.insert_operation(_operation_row(change, project_id, actor_id, parsed, head.revision_id, "noop", now, audited))
             return CommitResult(200, project_id, head.revision_id, head.parent_revision_id, change.operation_id, project.head_sequence, True)
 
         sequence = project.head_sequence + 1
         tx.insert_revision(_revision_row(change, project_id, sequence, now))
-        tx.insert_operation(_operation_row(change, project_id, actor_id, parsed, head.revision_id, "committed", now))
+        tx.insert_operation(_operation_row(change, project_id, actor_id, parsed, head.revision_id, "committed", now, audited))
         tx.set_head(project_id, change.revision_id, sequence)
-        if parsed.type == "ApplyProposal":
-            self._proposal_applied(tx, project_id, parsed.args.proposal_id, change.revision_id)
+        if audited is not None:
+            self._proposal_applied(tx, project_id, audited, change.revision_id, change.operation_id, actor_id, now)
         return CommitResult(201, project_id, change.revision_id, head.revision_id, change.operation_id, sequence, False)
 
     def _proposal(self, tx, project_id: str, command: Any) -> ProposalInput | None:
@@ -276,12 +281,23 @@ class ProjectService:
             return None  # propose reports the argument
         return self.proposals.get(tx, project_id, proposal_id)
 
-    def _proposal_applied(self, tx, project_id: str, proposal_id: str, revision_id: str) -> None:
-        """Hook in the commit transaction, after the revision is written (MODEL-007 §9.3).
+    def _audited(self, proposal: ProposalInput | None) -> str | None:
+        """The ID an audit row names (API-002 §4.3): a proposal found in the store's own records.
 
-        ``API-002`` appends the proposal's ``applied`` event with ``revision_id`` here; a failure
-        here must roll back the whole commit. Empty until then.
+        A source whose records are not the store's (``MemoryProposalSource`` in tests) has nothing the
+        ``operations.proposal_id`` and ``proposal_events`` foreign keys could reference.
         """
+        if proposal is None or not getattr(self.proposals, "records_in_store", False):
+            return None
+        return proposal.proposal_id
+
+    def _proposal_applied(self, tx, project_id: str, proposal_id: str, revision_id: str, operation_id: str, actor_id: str, now: datetime) -> None:
+        """Hook in the commit transaction, after the revision is written (MODEL-007 §9.3; API-002 §5.3).
+
+        Appends the proposal's ``applied`` event. A second event for the proposal raises (the unique
+        ``proposal_id`` of ``proposal_events``), which rolls back the whole commit.
+        """
+        tx.insert_proposal_event(ProposalEventRow(str(uuid.uuid4()), proposal_id, project_id, "applied", actor_id, revision_id, operation_id, None, now))
 
     # --- price books (EST-001 §5; artifacts.md §8.2) ----------------------------
 
@@ -359,6 +375,7 @@ class ProjectService:
                 "created_at": format_timestamp(r.created_at),
                 "operation_id": op.operation_id if op else None,
                 "command_type": op.command_type if op else None,
+                "proposal_id": op.proposal_id if op else None,  # API-002 §10.1
             }
             for r, op in rows
         ]
@@ -435,7 +452,7 @@ def _command_fields(parsed: Any) -> dict[str, Any]:
     }
 
 
-def _operation_row(change, project_id, actor_id, parsed, base_revision_id, result, now) -> OperationRow:
+def _operation_row(change, project_id, actor_id, parsed, base_revision_id, result, now, proposal_id=None) -> OperationRow:
     return OperationRow(
         operation_id=change.operation_id,
         project_id=project_id,
@@ -447,11 +464,12 @@ def _operation_row(change, project_id, actor_id, parsed, base_revision_id, resul
         classification=change.classification,
         classification_version=change.classification_version,
         created_at=now,
+        proposal_id=proposal_id,
         **_command_fields(parsed),
     )
 
 
-def _rejected_row(project_id, actor_id, parsed, base_revision_id, code, now) -> OperationRow:
+def _rejected_row(project_id, actor_id, parsed, base_revision_id, code, now, proposal_id=None) -> OperationRow:
     # Rejected attempts get a random ID: a later successful retry under the same command_id
     # mints its own deterministic operation ID (D041) and must not collide.
     return OperationRow(
@@ -465,6 +483,7 @@ def _rejected_row(project_id, actor_id, parsed, base_revision_id, code, now) -> 
         classification=None,
         classification_version=None,
         created_at=now,
+        proposal_id=proposal_id,
         **_command_fields(parsed),
     )
 

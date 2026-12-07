@@ -34022,6 +34022,7 @@
       "created_at": "2026-11-19T12:00:00.000000Z",
       "operation_id": "0f91cca2-f1a9-5b98-9f99-c6cb895c388e",
       "parent_revision_id": null,
+      "proposal_id": null,
       "revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "sequence": 1
     }

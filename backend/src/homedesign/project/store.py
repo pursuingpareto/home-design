@@ -52,6 +52,51 @@ class OperationRow:
     classification: str | None
     classification_version: str | None
     created_at: datetime
+    # API-002 §4.3: the stored proposal of an ApplyProposal attempt, when the step source found it.
+    proposal_id: str | None = None
+
+
+@dataclass(frozen=True)
+class ProposalRow:
+    """A proposal record (API-002 §4.1; D093). Append-only; its status is derived on read (§5.1)."""
+
+    proposal_id: str
+    project_id: str
+    actor_id: str
+    request_key: str
+    request_hash: str
+    base_revision_id: str
+    request_text: str
+    thread_id: str
+    follows_proposal_id: str | None
+    thread_position: int
+    engine: str
+    engine_version: str
+    context_format: str
+    outcome: str  # proposal | no_change | invalid
+    explanation: str
+    steps: list
+    unsupported: str | None
+    no_change_reason: str | None
+    attempts: list
+    requested_at: datetime
+    created_at: datetime
+    log_position: int = 0  # assigned by the store on insert; append order
+
+
+@dataclass(frozen=True)
+class ProposalEventRow:
+    """The one event that closes a proposal (API-002 §4.2): applied, rejected, or superseded."""
+
+    event_id: str
+    proposal_id: str
+    project_id: str
+    kind: str  # applied | rejected | superseded
+    actor_id: str
+    revision_id: str | None  # applied only
+    operation_id: str | None  # applied only
+    superseded_by: str | None  # superseded only
+    created_at: datetime
 
 
 @dataclass(frozen=True)
@@ -91,6 +136,15 @@ class StoreTx(Protocol):
     def delete_artifacts(self, revision_id: str) -> None: ...  # derived data may be discarded
     def get_price_book(self, project_id: str) -> dict | None: ...  # latest version, or None
     def insert_price_book(self, row: dict) -> None: ...  # append-only versions
+    # API-002 §4.4: proposal records and events, append-only.
+    def insert_proposal(self, row: ProposalRow) -> None: ...  # a taken key or thread position raises DuplicateProposal
+    def get_proposal(self, project_id: str, proposal_id: str) -> ProposalRow | None: ...  # another project's is None
+    def find_proposal_by_key(self, project_id: str, actor_id: str, request_key: str) -> ProposalRow | None: ...
+    def get_thread(self, thread_id: str) -> list[ProposalRow]: ...  # oldest first
+    # Newest first; only rows before ``before_position`` when given; each with its event or None.
+    def list_proposals(self, project_id: str, limit: int, before_position: int | None) -> list[tuple[ProposalRow, ProposalEventRow | None]]: ...
+    def insert_proposal_event(self, row: ProposalEventRow) -> None: ...  # a second event for a proposal raises DuplicateEvent
+    def get_proposal_event(self, proposal_id: str) -> ProposalEventRow | None: ...
 
 
 class RevisionStore(Protocol):
@@ -100,6 +154,14 @@ class RevisionStore(Protocol):
 
 class DuplicateCommand(Exception):
     """A concurrent transaction committed the same idempotency key first."""
+
+
+class DuplicateProposal(Exception):
+    """A proposal with this request key, or at this thread position, is already stored."""
+
+
+class DuplicateEvent(Exception):
+    """The proposal already has its event (API-002 §4.2). In PostgreSQL the transaction is aborted."""
 
 
 # --- in-memory -------------------------------------------------------------------
@@ -113,6 +175,8 @@ class _MemoryTx:
         self.operations = list(store.operations)
         self.artifacts = dict(store.artifacts)
         self.price_books = dict(store.price_books)
+        self.proposals = dict(store.proposals)  # proposal_id -> row, in append order
+        self.proposal_events = dict(store.proposal_events)  # proposal_id -> row
 
     def get_project(self, project_id, *, lock=False):
         return self.projects.get(project_id)
@@ -200,6 +264,42 @@ class _MemoryTx:
             raise ValueError("price books are append-only")
         self.price_books[key] = copy.deepcopy(row)
 
+    # --- proposals (API-002 §4) ---
+
+    def insert_proposal(self, row):
+        if row.proposal_id in self.proposals:
+            raise DuplicateProposal()
+        if self.find_proposal_by_key(row.project_id, row.actor_id, row.request_key) is not None:
+            raise DuplicateProposal()
+        if any((p.thread_id, p.thread_position) == (row.thread_id, row.thread_position) for p in self.proposals.values()):
+            raise DuplicateProposal()
+        position = max((p.log_position for p in self.proposals.values()), default=0) + 1
+        self.proposals[row.proposal_id] = copy.deepcopy(replace(row, log_position=position))
+
+    def get_proposal(self, project_id, proposal_id):
+        row = self.proposals.get(proposal_id)
+        return copy.deepcopy(row) if row is not None and row.project_id == project_id else None
+
+    def find_proposal_by_key(self, project_id, actor_id, request_key):
+        row = next((p for p in self.proposals.values() if (p.project_id, p.actor_id, p.request_key) == (project_id, actor_id, request_key)), None)
+        return copy.deepcopy(row)
+
+    def get_thread(self, thread_id):
+        return [copy.deepcopy(p) for p in sorted(self.proposals.values(), key=lambda p: p.thread_position) if p.thread_id == thread_id]
+
+    def list_proposals(self, project_id, limit, before_position):
+        rows = [p for p in self.proposals.values() if p.project_id == project_id and (before_position is None or p.log_position < before_position)]
+        rows.sort(key=lambda p: p.log_position, reverse=True)
+        return [(copy.deepcopy(p), copy.deepcopy(self.proposal_events.get(p.proposal_id))) for p in rows[:limit]]
+
+    def insert_proposal_event(self, row):
+        if row.proposal_id in self.proposal_events:
+            raise DuplicateEvent()
+        self.proposal_events[row.proposal_id] = copy.deepcopy(row)
+
+    def get_proposal_event(self, proposal_id):
+        return copy.deepcopy(self.proposal_events.get(proposal_id))
+
 
 class MemoryStore:
     """Serializable in-memory store: one transaction at a time, applied atomically on success."""
@@ -211,6 +311,8 @@ class MemoryStore:
         self.operations: list[OperationRow] = []
         self.artifacts: dict[tuple[str, str, str], ArtifactRow] = {}
         self.price_books: dict[tuple[str, int], dict] = {}
+        self.proposals: dict[str, ProposalRow] = {}
+        self.proposal_events: dict[str, ProposalEventRow] = {}
 
     @contextmanager
     def transaction(self) -> Iterator[_MemoryTx]:
@@ -220,6 +322,7 @@ class MemoryStore:
             self.projects, self.revisions, self.operations = tx.projects, tx.revisions, tx.operations
             self.artifacts = tx.artifacts
             self.price_books = tx.price_books
+            self.proposals, self.proposal_events = tx.proposals, tx.proposal_events
 
     def corrupt_for_test(self, revision_id: str, snapshot: dict[str, Any]) -> None:
         """Test hook: replace a stored snapshot without updating its fingerprint (§8 test 14)."""

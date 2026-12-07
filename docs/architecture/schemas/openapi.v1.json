@@ -83,6 +83,25 @@
         "title": "AddOpeningArgs",
         "type": "object"
       },
+      "AddOpeningStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/_AddOpeningStepArgs"
+          },
+          "type": {
+            "const": "AddOpening",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "AddOpeningStep",
+        "type": "object"
+      },
       "AddSection": {
         "additionalProperties": false,
         "properties": {
@@ -142,6 +161,90 @@
           "actual_depth_m"
         ],
         "title": "AddSectionArgs",
+        "type": "object"
+      },
+      "AddSectionStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/AddSectionArgs"
+          },
+          "type": {
+            "const": "AddSection",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "AddSectionStep",
+        "type": "object"
+      },
+      "AiStatus": {
+        "additionalProperties": false,
+        "description": "Whether the AI is available, and what the disclosure names (D096, D111).",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "engine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`scripted` or `anthropic`; null when the AI is off.",
+            "title": "Engine"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The provider the browser names (`Anthropic`); null for the scripted engine and when off.",
+            "title": "Provider"
+          },
+          "requests_per_hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requests Per Hour"
+          }
+        },
+        "required": [
+          "available",
+          "engine",
+          "provider",
+          "model",
+          "requests_per_hour"
+        ],
+        "title": "AiStatus",
         "type": "object"
       },
       "ApplyProposal": {
@@ -1738,6 +1841,43 @@
         "description": "The creation envelope (interfaces.md §2): `CreateReferenceProject` without project or base revision.",
         "title": "CreateProjectRequest"
       },
+      "CreateProposalRequest": {
+        "additionalProperties": false,
+        "description": "A request in words (API-002 §6.1; ai-proposals.md §8).",
+        "properties": {
+          "follows_proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The latest proposal of the thread this request follows (D110), or null.",
+            "title": "Follows Proposal Id"
+          },
+          "request_key": {
+            "description": "A canonical UUID chosen by the client: the idempotency key, per project and actor (D109).",
+            "title": "Request Key",
+            "type": "string"
+          },
+          "request_text": {
+            "description": "At least one character that is not white space; at most 2,000 (D105).",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Request Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_key",
+          "request_text"
+        ],
+        "title": "CreateProposalRequest",
+        "type": "object"
+      },
       "CreateReferenceProject": {
         "additionalProperties": false,
         "description": "Creation envelope: no project or base revision exists yet (interfaces.md §2).",
@@ -2043,6 +2183,26 @@
           "value_m"
         ],
         "title": "Dimension",
+        "type": "object"
+      },
+      "EngineIdentity": {
+        "additionalProperties": false,
+        "properties": {
+          "engine": {
+            "description": "`scripted` or the provider's name, `anthropic`.",
+            "title": "Engine",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "engine",
+          "version"
+        ],
+        "title": "EngineIdentity",
         "type": "object"
       },
       "Envelope3d": {
@@ -4695,6 +4855,528 @@
         "title": "ProjectSummary",
         "type": "object"
       },
+      "ProposalAttempt": {
+        "additionalProperties": false,
+        "description": "A failed attempt's errors, as sent back to the engine for repair (ai-proposals.md §2.2).",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "title": "Details",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "details"
+        ],
+        "title": "ProposalAttempt",
+        "type": "object"
+      },
+      "ProposalList": {
+        "additionalProperties": false,
+        "properties": {
+          "next_before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as `before` for the next page; null on the last page.",
+            "title": "Next Before"
+          },
+          "proposals": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/ProposalSummary"
+            },
+            "title": "Proposals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "proposals",
+          "next_before"
+        ],
+        "title": "ProposalList",
+        "type": "object"
+      },
+      "ProposalRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalAttempt"
+            },
+            "title": "Attempts",
+            "type": "array"
+          },
+          "base_revision_id": {
+            "description": "The head the engine saw.",
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "context_format": {
+            "title": "Context Format",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "engine": {
+            "$ref": "#/components/schemas/EngineIdentity"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "follows_proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows Proposal Id"
+          },
+          "no_change_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Change Reason"
+          },
+          "outcome": {
+            "enum": [
+              "proposal",
+              "no_change",
+              "invalid"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "proposal_id": {
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "replayed": {
+            "anyOf": [
+              {
+                "const": true,
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present (true) only for an idempotent retry (D109).",
+            "title": "Replayed"
+          },
+          "request_key": {
+            "title": "Request Key",
+            "type": "string"
+          },
+          "request_text": {
+            "title": "Request Text",
+            "type": "string"
+          },
+          "requested_at": {
+            "title": "Requested At",
+            "type": "string"
+          },
+          "revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`applied` only: the revision the commit created.",
+            "title": "Revision Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "applied",
+                  "rejected",
+                  "superseded"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Derived on read (API-002 §5.1); null unless the outcome is `proposal`.",
+            "title": "Status"
+          },
+          "steps": {
+            "description": "As the engine wrote them, step references unresolved (D101); empty unless `proposal`.",
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "AddOpening": "#/components/schemas/AddOpeningStep",
+                  "AddSection": "#/components/schemas/AddSectionStep",
+                  "RemoveOpening": "#/components/schemas/RemoveOpeningStep",
+                  "SetConnectionType": "#/components/schemas/SetConnectionTypeStep",
+                  "SetFootprintDimensions": "#/components/schemas/SetFootprintDimensionsStep",
+                  "SetFrameParameters": "#/components/schemas/SetFrameParametersStep",
+                  "SetGableRoofParameters": "#/components/schemas/SetGableRoofParametersStep",
+                  "SetMemberSection": "#/components/schemas/SetMemberSectionStep",
+                  "SetOpening": "#/components/schemas/SetOpeningStep",
+                  "SetStoryHeights": "#/components/schemas/SetStoryHeightsStep",
+                  "SetTimberGrid": "#/components/schemas/SetTimberGridStep",
+                  "SetWallAssembly": "#/components/schemas/SetWallAssemblyStep"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SetFootprintDimensionsStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetStoryHeightsStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetGableRoofParametersStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetTimberGridStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetMemberSectionStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetFrameParametersStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetConnectionTypeStep"
+                },
+                {
+                  "$ref": "#/components/schemas/AddSectionStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetWallAssemblyStep"
+                },
+                {
+                  "$ref": "#/components/schemas/AddOpeningStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetOpeningStep"
+                },
+                {
+                  "$ref": "#/components/schemas/RemoveOpeningStep"
+                }
+              ]
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "superseded_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By"
+          },
+          "superseded_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "follow_up",
+                  "head_moved"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded Reason"
+          },
+          "thread_id": {
+            "title": "Thread Id",
+            "type": "string"
+          },
+          "thread_position": {
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Thread Position",
+            "type": "integer"
+          },
+          "unsupported": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unsupported"
+          },
+          "warnings": {
+            "description": "`PRELIMINARY_UNVERIFIED` and `AI_GENERATED_UNVERIFIED`, on every record.",
+            "items": {
+              "$ref": "#/components/schemas/PreviewWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "project_id",
+          "actor_id",
+          "request_key",
+          "base_revision_id",
+          "request_text",
+          "thread_id",
+          "follows_proposal_id",
+          "thread_position",
+          "outcome",
+          "explanation",
+          "steps",
+          "unsupported",
+          "no_change_reason",
+          "attempts",
+          "engine",
+          "context_format",
+          "status",
+          "superseded_reason",
+          "superseded_by",
+          "revision_id",
+          "closed_at",
+          "warnings",
+          "requested_at",
+          "created_at"
+        ],
+        "title": "ProposalRecord",
+        "type": "object"
+      },
+      "ProposalSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "base_revision_id": {
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "engine": {
+            "$ref": "#/components/schemas/EngineIdentity"
+          },
+          "follows_proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows Proposal Id"
+          },
+          "outcome": {
+            "enum": [
+              "proposal",
+              "no_change",
+              "invalid"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "proposal_id": {
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "request_text": {
+            "title": "Request Text",
+            "type": "string"
+          },
+          "revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "applied",
+                  "rejected",
+                  "superseded"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "step_count": {
+            "title": "Step Count",
+            "type": "integer"
+          },
+          "superseded_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By"
+          },
+          "superseded_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "follow_up",
+                  "head_moved"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded Reason"
+          },
+          "thread_id": {
+            "title": "Thread Id",
+            "type": "string"
+          },
+          "thread_position": {
+            "title": "Thread Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "thread_id",
+          "follows_proposal_id",
+          "thread_position",
+          "request_text",
+          "outcome",
+          "status",
+          "superseded_reason",
+          "superseded_by",
+          "revision_id",
+          "step_count",
+          "engine",
+          "base_revision_id",
+          "created_at",
+          "closed_at"
+        ],
+        "title": "ProposalSummary",
+        "type": "object"
+      },
+      "ProposalViews": {
+        "additionalProperties": false,
+        "description": "The candidate's views (D094): the same IDs as the `ApplyProposal` preview and commit with this `command_id`.",
+        "properties": {
+          "base_revision_id": {
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "mesh3d": {
+            "$ref": "#/components/schemas/ArtifactEnvelope"
+          },
+          "plan2d": {
+            "$ref": "#/components/schemas/ArtifactEnvelope"
+          },
+          "proposal_id": {
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "revision_id": {
+            "description": "The revision the commit with this `command_id` would create.",
+            "title": "Revision Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "base_revision_id",
+          "revision_id",
+          "plan2d",
+          "mesh3d"
+        ],
+        "title": "ProposalViews",
+        "type": "object"
+      },
+      "RejectProposalRequest": {
+        "additionalProperties": false,
+        "description": "An empty object (API-002 §7.3).",
+        "properties": {},
+        "title": "RejectProposalRequest",
+        "type": "object"
+      },
       "RemoveOpening": {
         "additionalProperties": false,
         "properties": {
@@ -4745,6 +5427,25 @@
           "opening_id"
         ],
         "title": "RemoveOpeningArgs",
+        "type": "object"
+      },
+      "RemoveOpeningStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/_RemoveOpeningStepArgs"
+          },
+          "type": {
+            "const": "RemoveOpening",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "RemoveOpeningStep",
         "type": "object"
       },
       "RevisionList": {
@@ -4804,6 +5505,18 @@
             ],
             "title": "Parent Revision Id"
           },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The proposal the committing `ApplyProposal` applied, or null (API-002 §10.1).",
+            "title": "Proposal Id"
+          },
           "revision_id": {
             "title": "Revision Id",
             "type": "string"
@@ -4819,7 +5532,8 @@
           "sequence",
           "created_at",
           "operation_id",
-          "command_type"
+          "command_type",
+          "proposal_id"
         ],
         "title": "RevisionSummary",
         "type": "object"
@@ -5198,6 +5912,25 @@
         "title": "SetConnectionType",
         "type": "object"
       },
+      "SetConnectionTypeStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/ConnectionTypeArgs"
+          },
+          "type": {
+            "const": "SetConnectionType",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "SetConnectionTypeStep",
+        "type": "object"
+      },
       "SetFootprintDimensions": {
         "additionalProperties": false,
         "properties": {
@@ -5233,6 +5966,25 @@
           "args"
         ],
         "title": "SetFootprintDimensions",
+        "type": "object"
+      },
+      "SetFootprintDimensionsStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/FootprintArgs"
+          },
+          "type": {
+            "const": "SetFootprintDimensions",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "SetFootprintDimensionsStep",
         "type": "object"
       },
       "SetFrameParameters": {
@@ -5272,6 +6024,25 @@
         "title": "SetFrameParameters",
         "type": "object"
       },
+      "SetFrameParametersStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/FrameParametersArgs"
+          },
+          "type": {
+            "const": "SetFrameParameters",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "SetFrameParametersStep",
+        "type": "object"
+      },
       "SetGableRoofParameters": {
         "additionalProperties": false,
         "properties": {
@@ -5309,6 +6080,25 @@
         "title": "SetGableRoofParameters",
         "type": "object"
       },
+      "SetGableRoofParametersStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/GableRoofArgs"
+          },
+          "type": {
+            "const": "SetGableRoofParameters",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "SetGableRoofParametersStep",
+        "type": "object"
+      },
       "SetMemberSection": {
         "additionalProperties": false,
         "properties": {
@@ -5344,6 +6134,25 @@
           "args"
         ],
         "title": "SetMemberSection",
+        "type": "object"
+      },
+      "SetMemberSectionStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/_MemberSectionStepArgs"
+          },
+          "type": {
+            "const": "SetMemberSection",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "SetMemberSectionStep",
         "type": "object"
       },
       "SetOpening": {
@@ -5419,6 +6228,25 @@
         "title": "SetOpeningArgs",
         "type": "object"
       },
+      "SetOpeningStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/_SetOpeningStepArgs"
+          },
+          "type": {
+            "const": "SetOpening",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "SetOpeningStep",
+        "type": "object"
+      },
       "SetStoryHeights": {
         "additionalProperties": false,
         "properties": {
@@ -5454,6 +6282,25 @@
           "args"
         ],
         "title": "SetStoryHeights",
+        "type": "object"
+      },
+      "SetStoryHeightsStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/StoryHeightsArgs"
+          },
+          "type": {
+            "const": "SetStoryHeights",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "SetStoryHeightsStep",
         "type": "object"
       },
       "SetTimberGrid": {
@@ -5493,6 +6340,25 @@
         "title": "SetTimberGrid",
         "type": "object"
       },
+      "SetTimberGridStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/TimberGridArgs"
+          },
+          "type": {
+            "const": "SetTimberGrid",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "SetTimberGridStep",
+        "type": "object"
+      },
       "SetWallAssembly": {
         "additionalProperties": false,
         "properties": {
@@ -5528,6 +6394,25 @@
           "args"
         ],
         "title": "SetWallAssembly",
+        "type": "object"
+      },
+      "SetWallAssemblyStep": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/_WallAssemblyStepArgs"
+          },
+          "type": {
+            "const": "SetWallAssembly",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "args"
+        ],
+        "title": "SetWallAssemblyStep",
         "type": "object"
       },
       "Snapshot": {
@@ -5653,6 +6538,23 @@
           "entities"
         ],
         "title": "Semantic building snapshot (model schema version 3)",
+        "type": "object"
+      },
+      "StepReference": {
+        "additionalProperties": false,
+        "description": "D101: \"the record that step ``created_by_step`` created\", in place of a UUID argument.",
+        "properties": {
+          "created_by_step": {
+            "ge": 0,
+            "le": 9007199254740991,
+            "title": "Created By Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created_by_step"
+        ],
+        "title": "StepReference",
         "type": "object"
       },
       "StoredPriceBook": {
@@ -7003,6 +7905,179 @@
         ],
         "title": "YGridLine",
         "type": "object"
+      },
+      "_AddOpeningStepArgs": {
+        "additionalProperties": false,
+        "properties": {
+          "height_m": {
+            "title": "Height M",
+            "type": "number"
+          },
+          "offset_m": {
+            "title": "Offset M",
+            "type": "number"
+          },
+          "opening_kind": {
+            "enum": [
+              "WINDOW",
+              "DOOR"
+            ],
+            "title": "Opening Kind",
+            "type": "string"
+          },
+          "sill_height_m": {
+            "title": "Sill Height M",
+            "type": "number"
+          },
+          "wall_id": {
+            "oneOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/StepReference"
+              }
+            ],
+            "title": "Wall Id"
+          },
+          "width_m": {
+            "title": "Width M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "wall_id",
+          "opening_kind",
+          "width_m",
+          "height_m",
+          "sill_height_m",
+          "offset_m"
+        ],
+        "title": "_AddOpeningStepArgs",
+        "type": "object"
+      },
+      "_MemberSectionStepArgs": {
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "POST",
+              "BEAM",
+              "SILL",
+              "FLOOR_JOIST",
+              "PRINCIPAL_RAFTER",
+              "PURLIN",
+              "KNEE_BRACE"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "section_id": {
+            "oneOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/StepReference"
+              }
+            ],
+            "title": "Section Id"
+          }
+        },
+        "required": [
+          "role",
+          "section_id"
+        ],
+        "title": "_MemberSectionStepArgs",
+        "type": "object"
+      },
+      "_RemoveOpeningStepArgs": {
+        "additionalProperties": false,
+        "properties": {
+          "opening_id": {
+            "oneOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/StepReference"
+              }
+            ],
+            "title": "Opening Id"
+          }
+        },
+        "required": [
+          "opening_id"
+        ],
+        "title": "_RemoveOpeningStepArgs",
+        "type": "object"
+      },
+      "_SetOpeningStepArgs": {
+        "additionalProperties": false,
+        "properties": {
+          "height_m": {
+            "title": "Height M",
+            "type": "number"
+          },
+          "offset_m": {
+            "title": "Offset M",
+            "type": "number"
+          },
+          "opening_id": {
+            "oneOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/StepReference"
+              }
+            ],
+            "title": "Opening Id"
+          },
+          "sill_height_m": {
+            "title": "Sill Height M",
+            "type": "number"
+          },
+          "width_m": {
+            "title": "Width M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "opening_id",
+          "width_m",
+          "height_m",
+          "sill_height_m",
+          "offset_m"
+        ],
+        "title": "_SetOpeningStepArgs",
+        "type": "object"
+      },
+      "_WallAssemblyStepArgs": {
+        "additionalProperties": false,
+        "properties": {
+          "assembly_definition_id": {
+            "oneOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/StepReference"
+              }
+            ],
+            "title": "Assembly Definition Id"
+          }
+        },
+        "required": [
+          "assembly_definition_id"
+        ],
+        "title": "_WallAssemblyStepArgs",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -7014,12 +8089,50 @@
     }
   },
   "info": {
-    "summary": "VS-01 HTTP API (API-001). Generated from the Pydantic models; do not edit the exported document by hand.",
+    "summary": "HTTP API (API-001, API-002). Generated from the Pydantic models; do not edit the exported document by hand.",
     "title": "Home Design Platform API",
     "version": "1.0.0"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/ai": {
+      "get": {
+        "operationId": "getAiStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description": "The status."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Whether the AI is available and which provider and model it uses (API-002 §9.1; D111)"
+      }
+    },
     "/api/v1/projects": {
       "get": {
         "operationId": "listProjects",
@@ -7738,6 +8851,496 @@
           }
         },
         "summary": "Set a new price-book version (artifacts.md §8.2)"
+      }
+    },
+    "/api/v1/projects/{project_id}/proposals": {
+      "get": {
+        "operationId": "listProposals",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalList"
+                }
+              }
+            },
+            "description": "One page."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Proposal summaries, newest first (API-002 §7.2)"
+      },
+      "post": {
+        "operationId": "createProposal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProposalRequest"
+              }
+            }
+          },
+          "description": "The request in words.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalRecord"
+                }
+              }
+            },
+            "description": "An idempotent retry with the same `request_key` (`replayed: true`, D109)."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalRecord"
+                }
+              }
+            },
+            "description": "The new record (`proposal`, `no_change`, or `invalid`)."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "AI_RATE_LIMITED: the caller's request limit is reached; `Retry-After` gives the seconds to wait (D095, D104)."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "AI_UNAVAILABLE: no AI engine is configured, the provider failed, or the 60 s deadline passed (D095, D111)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Ask the AI for a proposal; stores and returns its record whatever the outcome (API-002 §6)"
+      }
+    },
+    "/api/v1/projects/{project_id}/proposals/{proposal_id}": {
+      "get": {
+        "operationId": "getProposal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalRecord"
+                }
+              }
+            },
+            "description": "The record."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "A proposal record with its derived status (API-002 §7.1)"
+      }
+    },
+    "/api/v1/projects/{project_id}/proposals/{proposal_id}/reject": {
+      "post": {
+        "operationId": "rejectProposal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectProposalRequest"
+              }
+            }
+          },
+          "description": "An empty object.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalRecord"
+                }
+              }
+            },
+            "description": "The record, now `rejected`."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Reject an open proposal (API-002 §7.3); a repeated reject returns the record unchanged"
+      }
+    },
+    "/api/v1/projects/{project_id}/proposals/{proposal_id}/views": {
+      "get": {
+        "operationId": "getProposalViews",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "command_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Command Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalViews"
+                }
+              }
+            },
+            "description": "Both views."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "The candidate's plan2d and mesh3d, on the proposal's base, not stored (API-002 §8; D094)"
       }
     },
     "/api/v1/projects/{project_id}/revisions": {
