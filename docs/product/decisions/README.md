@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D108. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D112. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -108,6 +108,10 @@
 - D106: [VS-03 AI-001 merges on its own](D106-vs03-ai-001-merges-alone.md) — AI-001 reaches `main` alone, as MODEL-007 did, with the `ai` module used only by its tests and the developer runner until `API-002`; amends vs-03.md §19's merge condition (approved from AI-001 proposal 5, 2026-12-06).
 - D107: [VS-03 the adapter's reply schema](D107-vs03-reply-schema-envelope-and-step-type.md) — the live API refuses the whole step schema as a grammar, so Claude's structured output fixes the reply's shape and each step's type, with each step's `args` as JSON text that the adapter decodes; the full step schema stays in the prompt, and `run_steps` checks every step as before; amends D102 and D095 (decided while implementing AI-001, 2026-12-06).
 - D108: [VS-03 the scripted "as wide as allowed" row](D108-vs03-scripted-widest-allowed-width.md) — repairs to 72'-0", the widest the three-bay grid allows (80'-0" makes 26'-8" bays, over D032's maximum); amends AI-001 §7.1 (decided while implementing AI-001, 2026-12-06).
+- D109: [VS-03 retries and the proposal ID](D109-vs03-proposal-request-key.md) — the create body carries a client-chosen `request_key`, idempotent like `command_id`; the proposal ID is minted from it; a retry returns the stored record without calling the engine or counting against the limit; only a stored record reserves the key (approved from API-002 proposal 1, 2026-12-07).
+- D110: [VS-03 follow-ups in linear threads](D110-vs03-follow-ups-linear-threads.md) — a follow-up names the latest proposal of its thread, whatever its outcome or status; the engine works on the current head; only a followed proposal with no event becomes superseded; refines D093 (approved from API-002 proposal 2, 2026-12-07).
+- D111: [VS-03 without an engine, only create is unavailable](D111-vs03-ai-unavailable-create-only.md) — only the create route returns `AI_UNAVAILABLE`; stored proposals stay readable, rejectable, viewable, and applicable; `GET /api/v1/ai` reports availability, engine, provider, and model for the panel and the disclosure; refines D095 and AC3-08 (approved from API-002 proposal 3, 2026-12-07).
+- D112: [VS-03 the audit of proposal requests and decisions](D112-vs03-audit-of-requests-and-decisions.md) — the append-only proposal records and events are that audit; `operations` stays one row per commit attempt, now with `proposal_id`; refused requests leave only a content-free log line (approved from API-002 proposal 4, 2026-12-07).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 

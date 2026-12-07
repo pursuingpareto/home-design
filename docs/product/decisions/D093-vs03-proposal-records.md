@@ -3,7 +3,7 @@
 **Status:** Confirmed  
 **Date:** 2026-12-06  
 **Scope:** What is stored about a request and its proposal, its lifecycle, and how follow-up requests work. Chosen as the recommendation of the [VS-03 scope proposal](../../implementation/acceptance-tests/vs-03.md) §9 (proposal 3), within [D091](D091-vs03-slice-boundary.md) and [D092](D092-vs03-applying-a-proposal.md).  
-**Refined by:** [D105](D105-vs03-ai-size-bounds.md) (2026-12-06): a thread holds at most 10 proposals.
+**Refined by:** [D105](D105-vs03-ai-size-bounds.md) (2026-12-06): a thread holds at most 10 proposals; [D110](D110-vs03-follow-ups-linear-threads.md) (2026-12-07): threads are linear, a follow-up names the latest proposal of its thread whatever its status, and only a followed proposal with no event becomes superseded. The audit of requests and decisions is these records and events ([D112](D112-vs03-audit-of-requests-and-decisions.md)).
 
 ## Decision
 
