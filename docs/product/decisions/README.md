@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D112. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D114. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -112,6 +112,8 @@
 - D110: [VS-03 follow-ups in linear threads](D110-vs03-follow-ups-linear-threads.md) — a follow-up names the latest proposal of its thread, whatever its outcome or status; the engine works on the current head; only a followed proposal with no event becomes superseded; refines D093 (approved from API-002 proposal 2, 2026-12-07).
 - D111: [VS-03 without an engine, only create is unavailable](D111-vs03-ai-unavailable-create-only.md) — only the create route returns `AI_UNAVAILABLE`; stored proposals stay readable, rejectable, viewable, and applicable; `GET /api/v1/ai` reports availability, engine, provider, and model for the panel and the disclosure; refines D095 and AC3-08 (approved from API-002 proposal 3, 2026-12-07).
 - D112: [VS-03 the audit of proposal requests and decisions](D112-vs03-audit-of-requests-and-decisions.md) — the append-only proposal records and events are that audit; `operations` stays one row per commit attempt, now with `proposal_id`; refused requests leave only a content-free log line (approved from API-002 proposal 4, 2026-12-07).
+- D113: [Refuse U+0000 in JSON text](D113-refuse-u0000-in-json-text.md) — the parser-level scan refuses U+0000 in any string or key, so every JSON body with it gets a 422 before any work and snapshots with it are invalid at stage 1; engine replies follow the same rule; PostgreSQL cannot store it (approved from API-003 proposal 1, 2026-12-07).
+- D114: [The `INVALID_CHARACTER` detail code](D114-invalid-character-detail-code.md) — a new stage-1 code for D113, at the string's path (the object's for a key), with no `value` (approved from API-003 proposal 2, 2026-12-07).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
