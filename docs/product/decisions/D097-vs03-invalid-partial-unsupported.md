@@ -26,4 +26,4 @@
 
 ## What this does not decide
 
-The wording of the messages (set in the UI task file), the format of the errors sent back to the engine (the design document, routine item 13), and whether repair attempts count against the per-actor limit ([D095](D095-vs03-ai-engine.md); set in `AI-001`).
+The wording of the messages (set in the UI task file), the format of the errors sent back to the engine (the design document, routine item 13), and whether repair attempts count against the per-actor limit ([D095](D095-vs03-ai-engine.md); settled by [D104](D104-vs03-request-limit-counts-requests.md): they do not, the limit counts requests).

@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D101. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D106. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -101,6 +101,11 @@
 - D099: [VS-03 how `ApplyProposal` reads a proposal's steps](D099-vs03-proposal-step-source.md) — a `proposal` input to the pure `propose()`, as for the undo target; a `ProposalSource` interface in `project`, read inside the preview and commit transactions; an in-memory source for tests and no source on `main` until `API-002` adds the store-backed one; MODEL-007 merges on its own (approved from MODEL-007 proposal 1, 2026-12-06).
 - D100: [VS-03 how errors name a proposal's failing step](D100-vs03-proposal-step-error-paths.md) — a failing step's envelope paths are prefixed `steps[k].`; snapshot paths keep their D036 form; every detail names the step in its path or `related_paths`; the top-level code is the step's own; the error envelope is unchanged (approved from MODEL-007 proposal 2, 2026-12-06).
 - D101: [VS-03 step references](D101-vs03-step-references.md) — a step may name the record an earlier `AddSection` or `AddOpening` step of the same proposal created, writing `{"created_by_step": j}` in place of an ID; the server resolves it to the minted ID before the step is validated as sent alone; amends D092's base-records-only rule, so "use 10×10 posts" is one proposal (approved from MODEL-007 proposal 3, the alternative, 2026-12-06).
+- D102: [VS-03 LLM provider and model](D102-vs03-llm-provider-and-model.md) — the one LLM adapter targets Anthropic's Claude Opus 5.5 (`claude-opus-5-5`) through the official `anthropic` SDK, with structured output derived from `PROPOSAL_STEP_ADAPTER` and re-checked by `run_steps`; the model is configurable; a refusal is `no_change`, with no fallback model (approved from AI-001 proposal 1, 2026-12-06).
+- D103: [VS-03 a live key in development](D103-vs03-live-key-in-development.md) — opt-in: a developer may use the product owner's capped key in their own environment to record the adapter's test responses, measure latency and tokens, and try requests; never committed or logged; CI stays keyless (approved from AI-001 proposal 2, 2026-12-06).
+- D104: [VS-03 the request limit counts requests](D104-vs03-request-limit-counts-requests.md) — one count per request that reaches the engine, whatever its outcome and repairs; requests refused before the engine do not count; an in-memory sliding window per process (approved from AI-001 proposal 3, 2026-12-06).
+- D105: [VS-03 size bounds](D105-vs03-ai-size-bounds.md) — request text 2,000 characters; explanation 2,000 and unsupported part and no-change reason 1,000 each (over-long replies are repaired, never truncated); a thread of at most 10 proposals, a further follow-up refused; refines D093 (approved from AI-001 proposal 4, 2026-12-06).
+- D106: [VS-03 AI-001 merges on its own](D106-vs03-ai-001-merges-alone.md) — AI-001 reaches `main` alone, as MODEL-007 did, with the `ai` module used only by its tests and the developer runner until `API-002`; amends vs-03.md §19's merge condition (approved from AI-001 proposal 5, 2026-12-06).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 

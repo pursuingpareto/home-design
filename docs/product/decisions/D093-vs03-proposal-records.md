@@ -2,7 +2,8 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-06  
-**Scope:** What is stored about a request and its proposal, its lifecycle, and how follow-up requests work. Chosen as the recommendation of the [VS-03 scope proposal](../../implementation/acceptance-tests/vs-03.md) §9 (proposal 3), within [D091](D091-vs03-slice-boundary.md) and [D092](D092-vs03-applying-a-proposal.md).
+**Scope:** What is stored about a request and its proposal, its lifecycle, and how follow-up requests work. Chosen as the recommendation of the [VS-03 scope proposal](../../implementation/acceptance-tests/vs-03.md) §9 (proposal 3), within [D091](D091-vs03-slice-boundary.md) and [D092](D092-vs03-applying-a-proposal.md).  
+**Refined by:** [D105](D105-vs03-ai-size-bounds.md) (2026-12-06): a thread holds at most 10 proposals.
 
 ## Decision
 

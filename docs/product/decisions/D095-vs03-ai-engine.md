@@ -1,6 +1,6 @@
 # D095 — VS-03 AI engine: provider-neutral interface, scripted engine, one LLM adapter
 
-**Status:** Confirmed (the provider and model, and live-key use in development, are still to be named by the product owner; see "Still open")  
+**Status:** Confirmed. The provider and model were named in [D102](D102-vs03-llm-provider-and-model.md) and live-key use in development in [D103](D103-vs03-live-key-in-development.md) (2026-12-06)  
 **Date:** 2026-12-06  
 **Scope:** How the server gets proposals from natural language, and what happens when the AI is not available. Chosen as the recommendation of the [VS-03 scope proposal](../../implementation/acceptance-tests/vs-03.md) §11 (proposal 5), within [D091](D091-vs03-slice-boundary.md)–[D094](D094-vs03-inspecting-a-proposal.md).
 
@@ -28,10 +28,10 @@
 - **A provider built in directly, without the interface:** less code now, but it breaks "replaceable behind clear interfaces".
 - **A self-hosted open-weights model:** no project data leaves the operator's infrastructure, a pinned model, and decoding that can be held to the command schema. But it requires a hosting decision that open question 8 has not made (GPU hardware and its operation), and its quality on long inputs and multi-step plans is unmeasured. It remains a possible second adapter, compared through the evaluation set (proposal 8).
 
-## Still open
+## Formerly open (settled 2026-12-06)
 
-- **The provider and model** the LLM adapter targets: to be named by the product owner before `AI-001` is drafted.
-- **Whether local development may use a live key**, or only the scripted engine, with live runs reserved for the evaluation.
+- **The provider and model** the LLM adapter targets: Anthropic, Claude Opus 5.5 ([D102](D102-vs03-llm-provider-and-model.md)).
+- **Whether local development may use a live key:** yes, opt-in and outside CI ([D103](D103-vs03-live-key-in-development.md)).
 
 ## What this does not decide
 
