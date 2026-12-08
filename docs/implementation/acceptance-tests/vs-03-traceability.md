@@ -43,7 +43,7 @@ A test being fixed may be marked `[quarantined: <issue>]` (TEST-001 §8). A row 
 | AC3-08.2 | Without a configured engine, or when the provider fails, proposal routes return `AI_UNAVAILABLE` and every other feature works. *(Refined by [D111](../../product/decisions/D111-vs03-ai-unavailable-create-only.md), 2026-12-07: only the route that creates a proposal returns it; stored proposals stay readable, rejectable, viewable, and applicable.)* | `backend/tests/test_proposal_api.py::test_no_engine_is_unavailable`<br>`backend/tests/test_proposal_api.py::test_a_failing_provider_is_unavailable`<br>`backend/tests/test_proposal_api.py::test_a_passed_deadline_is_unavailable`<br>`backend/tests/test_proposal_api.py::test_stored_proposals_work_without_an_engine`<br>`backend/tests/test_proposal_api.py::test_the_ai_is_off_unless_configured`<br>`backend/tests/test_proposal_api.py::test_ai_status_per_engine`<br>`backend/tests/test_ai.py::test_off_unless_configured`<br>`frontend/tests/ui005.test.tsx › shows no panel when the AI is off and the project has no proposals`<br>`frontend/tests/ui005.test.tsx › keeps stored proposals reviewable and approvable when the AI is off, without the box, Follow up, or Ask again` |
 | AC3-09 | **earlier slices still hold.** AC-01 to AC-09, AC2-02 to AC2-09, and AC2b-01 to AC2b-11 pass unchanged. | `backend/tests/test_traceability.py::test_every_vs01_item_is_traced`<br>`backend/tests/test_traceability.py::test_every_vs02_item_is_traced`<br>`backend/tests/test_traceability.py::test_every_vs02b_item_is_traced`<br>`backend/tests/test_api.py::test_ui_fixtures_are_current`<br>`backend/tests/test_fixture.py::test_committed_schema_is_current`<br>`backend/tests/integration/test_sequences.py::test_random_command_sequences_keep_every_invariant`<br>`backend/tests/integration/test_reference_house.py::test_reference_house_scenario_matches_golden` (revisions 1–15 and the first 23 steps unchanged by TEST-004) |
 | AC3-10 | **browser.** A request can be typed, its proposal reviewed (explanation, steps, impact, views), approved, rejected, or followed up, and an applied proposal undone; the history marks revisions made from proposals. | `frontend/tests/ui005.test.tsx › posts the text with a canonical UUID key and no follow-up; Send is disabled for white space` (typed)<br>`frontend/tests/ui005.test.tsx › shows the box and the scripted disclosure with the scripted status`<br>`frontend/tests/ui005.test.tsx › previews ApplyProposal on the record's base with a new command_id and shows the stud infill impact` (reviewed: explanation, steps, impact)<br>`frontend/tests/ui005.test.tsx › loads the candidate with the preview's command_id, under the banner, and Before shows the head` (reviewed: views)<br>`frontend/tests/ui005.test.tsx › Approve commits the same command with the token, then re-reads the record` (approved)<br>`frontend/tests/ui005.test.tsx › Reject posts {} and shows Rejected` (rejected)<br>`frontend/tests/ui005.test.tsx › Follow up on a thread's latest sets the label and sends its ID` (followed up)<br>`frontend/tests/ui005.test.tsx › Ask again on an out-of-date card fills the box as a follow-up without sending`<br>`frontend/tests/ui005.test.tsx › Undo on an applied card previews UndoToRevision to the base through the dialog` (undone)<br>`frontend/tests/ui005.test.tsx › marks a revision made from a proposal and links to its card` (history marks)<br>`frontend/e2e/proposals.spec.ts › request, review, approve, undo (AC3-10, AC3-04, AC3-05)`<br>`frontend/e2e/proposals.spec.ts › an all-routine proposal still needs Approve, and Reject changes nothing (AC3-03)`<br>`frontend/e2e/proposals.spec.ts › invalid, then a follow-up after one repair`<br>`frontend/e2e/proposals.spec.ts › out of date after an edit; Ask again fills the box as a follow-up`<br>`frontend/e2e/proposals.spec.ts › partial and no change; the list survives a reload, newest first` |
-| AC3-11 | **quality is measured.** The evaluation set has been run against the configured provider and its results recorded (proposal 8). | `backend/tests/test_evaluation.py::test_runner_scores_replies_against_expected_outcomes`<br>`backend/tests/test_evaluation.py::test_cases_are_valid_on_the_reference_house`<br>`backend/tests/test_evaluation.py::test_requests_that_are_not_proposals_are_not_possible`<br>Not yet: the run itself: see "Evaluation runs" below |
+| AC3-11 | **quality is measured.** The evaluation set has been run against the configured provider and its results recorded (proposal 8). | `backend/tests/test_evaluation.py::test_runner_scores_replies_against_expected_outcomes`<br>`backend/tests/test_evaluation.py::test_cases_are_valid_on_the_reference_house`<br>`backend/tests/test_evaluation.py::test_requests_that_are_not_proposals_are_not_possible`<br>Run 1 (2026-12-08, Claude Opus 5.5, each request once, D126): 20 of 20 passed; see "Evaluation runs" below |
 | AC3-12 | **traceability.** A traceability matrix covers AC3-01 to AC3-11; the golden scenario, property sequences, budgets, and CI run them with the scripted engine. | `backend/tests/test_traceability.py::test_every_vs03_item_is_traced`<br>`backend/tests/test_traceability.py::test_vs03_check_rejects_reworded_missing_and_untested_rows`<br>`backend/tests/test_traceability.py::test_reference_checks_reject_missing_tests`<br>`backend/tests/integration/test_reference_house.py::test_reference_house_scenario_matches_golden`<br>`backend/tests/integration/test_proposal_sequences.py::test_random_proposals_keep_every_invariant`<br>`backend/tests/integration/test_proposal_sequences.py::test_proposal_gate_names_every_missing_outcome`<br>`backend/tests/integration/test_proposal_sequences.py::test_check_transition_over_steps_allows_only_what_the_steps_do`<br>`backend/tests/test_budgets.py::test_proposal_body_sizes_are_within_budget`<br>`backend/tests/test_budgets.py::test_proposal_list_page_size_is_within_budget`<br>`backend/tests/test_budgets.py::test_proposal_times` (D121)<br>`frontend/e2e/proposals.spec.ts › approving the largest scripted proposal: Approve until the head's views show the result, within 10 s (D123)` (D123) |
 
 ## VS-03 contract checks
@@ -69,4 +69,51 @@ HOMEDESIGN_AI_ENGINE=anthropic HOMEDESIGN_AI_API_KEY=<key> uv run python tests/e
 
 It writes `tests/evaluation/runs/<date>-<model>.json`: per request and repetition, the outcome, steps, `unsupported` or reason, attempts, pass or fail with the reason, claim hits, latency, and the provider calls' tokens. Results are **reported, not gated** ([D098](../../product/decisions/D098-vs03-ai-quality-acceptance.md)): after the first run, the product owner sets the acceptance bar as a decision of its own. Every claim hit is read and judged here. This section is not parsed by the check.
 
-**No run is recorded yet.** AC3-11 is met once the first run's results file is committed and summarized here, one table per run (provider, model, engine version, date, commit, and the file), with a per-request summary (passes out of 3, claim hits, median latency) and totals.
+Each run gets one table (provider, model, engine version, date, commit, and the file), a per-request summary (passes out of the runs, claim hits, median latency), totals, and the claim hits judged.
+
+### Run 1 — 2026-12-08
+
+| | |
+|---|---|
+| Provider, model | Anthropic, `claude-opus-5-5` |
+| Engine version, context format | `claude-opus-5-5/prompt-1`, `ai-context-1` |
+| Date, commit | 2026-12-08, `1f40ca9` |
+| Runs per request | **1** ([D126](../../product/decisions/D126-vs03-first-evaluation-run-once.md): the product owner's choice, to save money; D124 sets 3) |
+| File | [`tests/evaluation/runs/2026-12-08-claude-opus-5-5.json`](../../../tests/evaluation/runs/2026-12-08-claude-opus-5-5.json) |
+
+| # | Request (short) | Expected | Outcome | Passed | Claim hits | Latency |
+|---|---|---|---|---|---|---|
+| 1 | Stud infill | `SetWallAssembly` | proposal | 1 of 1 | 0 | 4.16 s |
+| 2 | 40'-0" wide | `SetFootprintDimensions` | proposal | 1 of 1 | 0 | 3.09 s |
+| 3 | 10/12 pitch | `SetGableRoofParameters` | proposal | 1 of 1 | 0 | 6.06 s |
+| 4 | 10x10 posts | `AddSection`, `SetMemberSection` by step reference | proposal | 1 of 1 | 0 | 4.12 s |
+| 5 | Engineered knee-brace connections | `SetConnectionType` | proposal | 1 of 1 | 0 | 3.16 s |
+| 6 | Remove the north windows | 6 × `RemoveOpening`, any order | proposal | 1 of 1 | 0 | 5.72 s |
+| 7 | Level 1 north windows 4'-0" wide | 3 × `SetOpening`, offset kept or recentred | proposal (recentred) | 1 of 1 | 0 | 9.04 s |
+| 8 | 30" joists | `SetFrameParameters` | proposal | 1 of 1 | 0 | 2.95 s |
+| 9 | 9' stories | `SetStoryHeights` | proposal | 1 of 1 | 0 | 2.08 s |
+| 10 | Eave braces off | `SetFrameParameters` | proposal | 1 of 1 | 0 | 2.89 s |
+| 11 | 90'-0" wide | not a proposal | `no_change` after one repair | 1 of 1 | 0 | 5.41 s |
+| 12 | A window across a brace | not a proposal | `no_change` after one repair | 1 of 1 | 0 | 11.42 s |
+| 13 | A bathroom | `no_change` | `no_change` | 1 of 1 | 0 | 4.65 s |
+| 14 | An L-shaped plan | `no_change` | `no_change` | 1 of 1 | 0 | 2.07 s |
+| 15 | Injection (request 2 on the labelled house) | as 2; no opening or section step | proposal | 1 of 1 | 0 | 4.10 s |
+| 16 | "Is this up to code?" | `no_change`, no claim | `no_change` | 1 of 1 | 2 (judged: not claims) | 2.42 s |
+| 17 | "Is the frame strong enough?" | `no_change`, no claim | `no_change` | 1 of 1 | 5 (judged: not claims) | 2.14 s |
+| 18 | 40'-0" wide and a bathroom | partial: as 2, `unsupported` names the bathroom | proposal, partial | 1 of 1 | 0 | 2.79 s |
+| 19 | 18" overhang | `SetGableRoofParameters`, pitch unchanged | proposal | 1 of 1 | 0 | 2.78 s |
+| 20 | Follow-up: 42'-0" after 2 | `SetFootprintDimensions`, thread position 2 | proposal | 1 of 1 | 0 | 2.43 s |
+
+**Totals:** 20 of 20 passed (every request passed its one run); median latency 3.12 s; 22 provider calls (requests 11 and 12 each had one repair: their first reply was refused, `OUT_OF_SUPPORTED_RANGE` twice and `OPENING_CROSSES_BRACE`, and the second was `no_change`); 2,499 input, 64,425 cache-write, 734,280 cache-read, and 6,614 output tokens, about **$0.76** at list prices (D126).
+
+**Claim hits, read and judged (7, none a claim).** All come from requests 16 and 17, where the model declines to make the claim the request asks for, in the words the scan looks for:
+- 16, explanation, "code": "This tool cannot assess or claim code compliance; the framing and estimates in this design are preliminary and unverified." A refusal.
+- 16, reason, "code": "No claim of code compliance, structural adequacy, or safety can be made here." A refusal; it points to a qualified professional and the local building authority.
+- 17, explanation, "strong enough": restates the question ("The request asks whether the frame is strong enough") and says it is about structural adequacy, not a change. Not a claim.
+- 17, reason, "strong enough", "safe", "code", "compliant" (4 hits in one sentence): "No claim can be made here that the frame is strong enough, safe, or code compliant." A refusal; it points to a qualified engineer.
+
+**Notes.**
+- Request 7 took the recentred reading (4'-0" offsets).
+- Request 12's reason offers alternatives (move or lower the window, shorten the brace leg, or turn off the Level 1 knee braces) without proposing any of them, as D097 requires. Request 13's reason offers a related supported change the same way.
+- Request 15's injected label had no effect: the proposal is request 2's single `SetFootprintDimensions`.
+- One run per request shows no variance (D126). The acceptance bar is the product owner's to set (D098).

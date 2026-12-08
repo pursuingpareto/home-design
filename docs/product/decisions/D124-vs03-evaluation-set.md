@@ -1,6 +1,6 @@
 # D124 — VS-03 the evaluation set: 20 requests, each run 3 times
 
-**Status:** Confirmed; implemented ([TEST-004](../../implementation/tasks/TEST-004.md), VS-03, 2026-12-07: `backend/tests/evaluation/`, request 12's text fixed by measurement, TEST-004 §17); the first run is recorded in [vs-03-traceability.md](../../implementation/acceptance-tests/vs-03-traceability.md#evaluation-runs)  
+**Status:** Confirmed; implemented ([TEST-004](../../implementation/tasks/TEST-004.md), VS-03, 2026-12-07: `backend/tests/evaluation/`, request 12's text fixed by measurement, TEST-004 §17); the first run is recorded in [vs-03-traceability.md](../../implementation/acceptance-tests/vs-03-traceability.md#evaluation-runs) (2026-12-08; it ran each request once, not three times: [D126](D126-vs03-first-evaluation-run-once.md))  
 **Date:** 2026-12-07  
 **Scope:** The final list of the evaluation set that [D098](D098-vs03-ai-quality-acceptance.md) left to the test task ("The task file fixes the final list"), its expected outcomes, the claim scan, and the number of runs. Chosen as the recommendation of [TEST-004](../../implementation/tasks/TEST-004.md) §14 (item 12; the set in §10.1, tooling and reporting in §10.2–§10.4).  
 **Builds on:** D098 (reported, not gated; the bar set after the first run), [D097](D097-vs03-invalid-partial-unsupported.md) (no approximation, no adjustment), [D101](D101-vs03-step-references.md) (step references), [D103](D103-vs03-live-key-in-development.md) (the opt-in key), and [D110](D110-vs03-follow-ups-linear-threads.md) (follow-ups).
