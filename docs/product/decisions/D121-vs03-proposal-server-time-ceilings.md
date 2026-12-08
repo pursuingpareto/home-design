@@ -1,6 +1,6 @@
 # D121 — VS-03 server-time ceilings for a proposal
 
-**Status:** Confirmed; to be implemented by [TEST-004](../../implementation/tasks/TEST-004.md)  
+**Status:** Confirmed; implemented ([TEST-004](../../implementation/tasks/TEST-004.md), VS-03, 2026-12-07)  
 **Date:** 2026-12-07  
 **Scope:** The time ceilings for the server's part of a proposal, which vs-03.md routine item 15 asks for ("set from measurements in D063's form, with its stop-and-report rule"). Chosen as the recommendation of [TEST-004](../../implementation/tasks/TEST-004.md) §14 (item 9; measurements in §8.1–§8.2).  
 **Builds on:** [D063](D063-vs02-traceability-and-budgets.md) (the form and the stop-and-report rule), [D090](D090-vs02b-budgets-and-named-wall-case.md) (reported, not gated, checks), [D092](D092-vs03-applying-a-proposal.md) (at most 20 steps), [D095](D095-vs03-ai-engine.md) (the 60 s deadline), and [D097](D097-vs03-invalid-partial-unsupported.md) (up to 2 repairs).

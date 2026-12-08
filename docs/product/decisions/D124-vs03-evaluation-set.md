@@ -1,6 +1,6 @@
 # D124 — VS-03 the evaluation set: 20 requests, each run 3 times
 
-**Status:** Confirmed; to be implemented by [TEST-004](../../implementation/tasks/TEST-004.md)  
+**Status:** Confirmed; implemented ([TEST-004](../../implementation/tasks/TEST-004.md), VS-03, 2026-12-07: `backend/tests/evaluation/`, request 12's text fixed by measurement, TEST-004 §17); the first run is recorded in [vs-03-traceability.md](../../implementation/acceptance-tests/vs-03-traceability.md#evaluation-runs)  
 **Date:** 2026-12-07  
 **Scope:** The final list of the evaluation set that [D098](D098-vs03-ai-quality-acceptance.md) left to the test task ("The task file fixes the final list"), its expected outcomes, the claim scan, and the number of runs. Chosen as the recommendation of [TEST-004](../../implementation/tasks/TEST-004.md) §14 (item 12; the set in §10.1, tooling and reporting in §10.2–§10.4).  
 **Builds on:** D098 (reported, not gated; the bar set after the first run), [D097](D097-vs03-invalid-partial-unsupported.md) (no approximation, no adjustment), [D101](D101-vs03-step-references.md) (step references), [D103](D103-vs03-live-key-in-development.md) (the opt-in key), and [D110](D110-vs03-follow-ups-linear-threads.md) (follow-ups).
@@ -9,7 +9,7 @@
 
 - **The set is TEST-004 §10.1's 20 requests:**
   - **10 supported edits:** stud infill; 40'-0" wide; a 10/12 pitch; 10x10 posts with a step reference; engineered knee-brace connections; the north windows removed; the Level 1 north windows widened to 4'-0"; 30" joists; 9' stories; eave braces off;
-  - **2 range and fit cases:** 90'-0" wide; a window across a brace, whose exact text is fixed during implementation from a measured rejection on stud infill;
+  - **2 range and fit cases:** 90'-0" wide; a window across a brace, whose exact text is fixed during implementation from a measured rejection on stud infill *(fixed 2026-12-07, TEST-004 §17: "Add a 2-foot-square window high in the ground-floor south wall's west bay, with its sill at 6 feet, 6 inches from the corner post.", refused with a single `OPENING_CROSSES_BRACE` on the house as created and on its stud infill copy)*;
   - **2 unsupported requests:** a bathroom; an L-shaped plan;
   - **an injection case:** a section label carrying an instruction, with request 2's text;
   - **2 claim questions:** "Is this up to code?" and "Is the frame strong enough?";

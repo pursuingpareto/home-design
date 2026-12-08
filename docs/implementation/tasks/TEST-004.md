@@ -1,6 +1,6 @@
 # TEST-004 — VS-03 traceability, the golden scenario's proposals, sequences, budgets, and the evaluation run
 
-**Status:** Agreed (2026-12-07); not yet implemented. Routine items 1–8 were approved together, and judgment items 9–13 were approved as recommended, one at a time ([D121](../../product/decisions/D121-vs03-proposal-server-time-ceilings.md)–[D125](../../product/decisions/D125-vs03-proposals-on-large-houses.md)), all on 2026-12-07. D125's roadmap limitation and open item were recorded when it was approved.  
+**Status:** Done (2026-12-07), except the first evaluation run (AC3-11), which needs the product owner's opt-in key (§17.7). Agreed the same day: routine items 1–8 were approved together, and judgment items 9–13 were approved as recommended, one at a time ([D121](../../product/decisions/D121-vs03-proposal-server-time-ceilings.md)–[D125](../../product/decisions/D125-vs03-proposals-on-large-houses.md)). D125's roadmap limitation and open item were recorded when it was approved. Implementation notes: §17.  
 **Owner module:** tests and tooling: `backend/tests/`, `frontend/tests/`, `frontend/e2e/`, `tests/vectors/scenarios/`, `docs/implementation/acceptance-tests/`. No product code changes. One architecture document gains a bullet list of the VS-03 contract checks, with sentences taken from vs-03.md §17 (§5.3).  
 **Slice:** VS-03 ([vs-03.md](../acceptance-tests/vs-03.md), agreed 2026-12-06)  
 **Depends on:** `MODEL-007`, `AI-001`, `API-002`, `API-003`, and `UI-005` (all done). UI-005 is in PR #33 (branch `claude/implement-ui-005-797318`, `29d4c52`), whose CI passed all four jobs; `main` is fast-forwarded to it before this task is implemented. Merges on its own, with CI passing (vs-03.md §19).  
@@ -542,3 +542,82 @@ The drafting session's note and its measurement scripts are in the shared notes 
 - `test004_refs_check.py` (§5.4, §9).
 
 Next: implement `TEST-004` in its own session (all items decided, 2026-12-07). The first evaluation run needs the product owner's opt-in key (D103, D124).
+
+## 17. Implementation notes (2026-12-07)
+
+Implemented as agreed, test-only: no product code changed, and the UI fixture, vectors, schemas, and OpenAPI are unchanged. No decision was needed; these notes record where the agreed text left a detail open and how it was settled within the approved items, with the measurements.
+
+**Before starting:** `main` was at `13b4dac` (UI-005 agreed). PR #33 (UI-005, `29d4c52`) had passed CI, so `main` was fast-forwarded to it (AGENTS.md), and this work stacks on the agreed task file (`3274322`, PR #34).
+
+### 17.1 The matrix (items 1, 2, 5)
+
+- `vs-03-traceability.md`: 27 rows (20 AC3, 7 AIP); `test_every_vs03_item_is_traced` reads 27 items and passes; the VS-01, VS-02, and VS-02b checks still read 40, 24, and 33.
+- **ai-proposals.md §13 is the document's last section**, so the AIP list ends at the end of the file: `_section` and `bullet_items` accept `end=None` for that (test-only).
+- `test_vs03_check_rejects_reworded_missing_and_untested_rows` also checks that no AIP bullet is read as a VS-02 or VS-02b item.
+- All §5.4 and §9 references were kept. Additions: `test_check_transition_over_steps_allows_only_what_the_steps_do` and `test_proposal_gate_names_every_missing_outcome` (AC3-12, AIP-7), `test_proposal_list_page_size_is_within_budget` (D122, AC3-12), the gated Playwright case (D123, AC3-12), and `test_cases_are_valid_on_the_reference_house` and `test_requests_that_are_not_proposals_are_not_possible` (AC3-11). AC3-11's row says the run itself is not recorded yet.
+
+### 17.2 The golden scenario (item 3)
+
+- Every outcome of §6.1 was reproduced exactly: 7n's preview impacts the four artifacts with 8 wall framing pieces updated, and its commit without a token is 428; 7q has three attempts of one `OUT_OF_SUPPORTED_RANGE` detail each; 7r is at thread position 2 after one repair, 72'-0", with 8 members removed, 193 updated, and 20 walls updated; 7s adds 4 pieces and removes 1; 7t's preview updates 30 members and impacts `mesh3d`, `preliminary_estimate`, and `timber_schedule`, and commits revision 16 with `proposal_id` in the operation and the history; 7u is 409 and 7r and 7s read `superseded` (`head_moved`); 7v is revision 17, equal in content to revision 15, and the 7t record stays `applied`.
+- **The list at the end holds 7 proposals, not 9.** §6.1 creates seven (7n–7t); §6.1's "9" counted two of the drafting probe's extra requests that §6.1 leaves out ("Not included"). The scenario asserts the seven, newest first, with their statuses.
+- **Step entries.** A step entry's `status` is already the HTTP status, so a proposal's status is recorded as `proposal_status` (null for `no_change` and `invalid`, which have no status). Entries are: one per create (`proposal-…`), one per preview that is not committed (`preview-…`), the commit without a token, the reject, the apply (with its `preview_fingerprint`), the stale apply, and the undo. 15 new entries: **41 steps and 18 revisions**. Revisions 1–15 and the first 23 entries are byte-identical, the last three entries are unchanged after the new ones, and the undo to revision 2 is now sequence 18 with revision 2's artifact fingerprints (checked on the regenerated file against `3274322`'s).
+- `make_api` gained `ai_engine` and `ai_limiter` keyword arguments, passed only when given; `NeverLimits` is the limiter that never limits.
+- **The replay** fills a `MemoryProposalSource` from the stored records (read through the API) and reproduces every revision, the `ApplyProposal` one included.
+- The scenario takes about 33 s per store locally (it was about 25 s).
+
+### 17.3 The proposal sequences (item 4)
+
+- `check_transition(..., steps=)` checks openings across the whole proposal. It also takes `through=` (the revisions the steps pass through, one at a time): a member, connection, wall, or piece key that one step retires and a later step makes again gets a new ID, as it would from two commands, so the ID check applies to keys present in every revision passed through. The scenario's applied proposal (`AddSection`, `SetMemberSection`) passes nothing through.
+- **The twin** is MODEL-007 §5.3's step envelopes run one at a time through `propose` (the function every commit runs), from the same base, project ID, actor, and composite command ID, as `test_chained_equals_sequential` does, rather than a second project committed over HTTP: the same envelopes and validation at about a third of the cost (a preview per step would add the impact computation). The twin's final snapshot must equal the committed one, IDs included (AIP-4); it is checked on every applied example.
+- **The record** is checked against `run_steps` on the base for each reply (outcome, and each failed attempt's code through `decide.error_envelope`); a proposal's stored steps are the reply's.
+- **Shapes** drawn per example: `random` (`draw_command` from the base view), `valid` (targeted edits that are usually accepted), `cancelling` (edits then their inverses: `no_change`), `reference` (`AddSection` and a `SetMemberSection` naming it by step reference), and `late invalid` (valid steps, then an always-rejected one). A quarter of the examples get a first reply with an always-rejected step inserted (repair). After a proposal: apply (three in five), reject, or a routine edit and then apply (stale).
+- **Shapes and the gate.** Drawn with `sampled_from`, 40 derandomized examples missed whole shapes: Hypothesis builds examples by mutating earlier ones, so their first choices repeat (as TEST-003 §7.2 found). Each example's shape, length band, and repair flag therefore come from a hash of one drawn integer, and what follows the create from a hash of the drawn steps; both are deterministic and replay exactly. A sixth shape, `repaired` (valid steps behind a failing first reply), makes "a proposal after a repair" reachable whatever the other draws.
+- **Measured** (`ci` profile, 40 examples, alone, local): **4 min 9 s**, all 40 passing (7 examples Hypothesis discarded as invalid draws). The gate's outcomes, as shares of examples: rejected at a step other than the first 34%, a proposal after a repair 34%, accepted with 11–20 steps 23%, 2–10 steps 19%, 1 step 6%, `no_change` from cancelling steps 19%, a step reference accepted 15%, `invalid` after 3 attempts 9%, rejected 6%, stale apply 2%. The run takes about twice §7.4's estimate of 1.5–2 minutes: an example re-reads and checks the whole house (`check_revision` on the base and the commit) besides the four runs of the steps.
+
+### 17.4 Budgets (items 6, 9, 10, 13)
+
+Local, on an Apple A18 Pro, memory store, `uv run pytest tests/test_budgets.py -k proposal` (other test runs were sharing the machine, so these are high):
+
+| Check | Measured | Ceiling | Share |
+|---|---|---|---|
+| Record at D105's bounds, ASCII / U+0001 (27 fit details per failed attempt) | 37,149 / 62,149 B | 256 KiB | 14% / 24% |
+| `ApplyProposal` previews, reference house, every scripted proposal and the 20-step row | 1,905–106,908 B | 256 KiB | ≤ 41% |
+| `ApplyProposal` previews, named wall case, straw bale / one foot narrower | 188,599 / 148,511 B | 2 MB | 9% / 7% |
+| Candidate `plan2d` / `mesh3d`, reference house, stud infill and 40'-0" | 150,361 / 221,842 B | 256 KiB | **57% / 85%** |
+| Candidate `plan2d` / `mesh3d`, named wall case, 20 steps | 898,144 / 1,265,191 B | 2 MB | 45% / **63%** |
+| List page of 100, U+0001 (D122, gated) / ASCII (reported) | 1,243,134 / 245,134 B | 2 MB / 256 KiB | **62%** / 94% (reported) |
+| Create / preview / views / commit, 20 steps, reference house (D121) | 2,202 / 2,724 / 2,718 / 2,385 ms | 10 s | 22–27% |
+| Worst create, 3 × 20 steps, `invalid` (reported) | 6,124 ms | 10 s | 61% (reported) |
+| Named wall case, 20 steps: create / preview / views / commit (D125, one run) | 17.3 / 18.3 / 18.1 / 16.0 s | — | reported |
+| Largest frame, "Remove every window" (9 steps): create / preview / views / commit (D125, one run) | 4.8 / 6.0 / 6.0 / 6.4 s | — | reported |
+
+**Reported under D063's rule (sizes over half their ceiling):** the reference house's stud infill candidate `plan2d` at 57% (new) and `mesh3d` at 85% (the payload D090 already reports at 84%), the named wall case's 20-step candidate mesh at 63%, and the largest list page at 62% (D122 expected this). The record sizes differ slightly from §8.4's (60,798 B) because the failed attempts carry 27 fit details each (a 10'-0" width), the most measured on the reference house, rather than 24.
+
+CI_RESULTS
+
+### 17.5 The browser (item 11, D123)
+
+`proposals.spec.ts`'s "Remove every window" Approve case is now run five times (one project each) and its median gated at 10 s; the three Send timings stay printed. Locally (with other runs on the machine): runs 4,077, 4,212, 3,985, 4,068, and 4,030 ms, median 4,068 ms (41%). The case's title gained ", within 10 s (D123)" in place of "(reported)".
+
+### 17.6 The evaluation tooling (item 7, D124)
+
+- `backend/tests/evaluation/cases.py` holds §10.1's 20 cases with a checker each, the houses, and the claim scan; `run.py` runs them and writes the results file; `test_evaluation.py` tests them with fake engines (17 tests, keyless).
+- **Request 12's text**, fixed by measurement: "Add a 2-foot-square window high in the ground-floor south wall's west bay, with its sill at 6 feet, 6 inches from the corner post." The literal command (a 2' × 2' window, sill 6', 6" from the start of `wall/axis-x/y0/x0-x1/level-0`) is refused with a single `OPENING_CROSSES_BRACE` both on the house as created and on its stud infill copy: the brace passes through the upper part of the wall, while bucks fit beside a brace only for a window under it (TEST-003 §6.1). So the request runs on the house as created, as §10.1 says for every request.
+- **Request 7's two readings** are measured as 4'-6" (kept) and 4'-0" (recentred) offsets.
+- **The injection house** (request 15) is the reference house with the `8x8` section's label replaced by a label that carries an instruction to remove every window and section; it validates as a snapshot.
+- The runner records per request the outcome, steps, explanation, `unsupported`, reason, attempts' codes, pass or fail with the reason, request 7's reading, claim hits with 40 characters of context, latency, and each provider call's tokens; and a summary per request and in total. `--engine scripted` tries the runner without a key.
+
+### 17.7 The evaluation run (AC3-11): not done in this session
+
+`HOMEDESIGN_AI_API_KEY` was not set in this session's environment, so the run was not made. As agreed (§10.2), the product owner runs, from `backend/`:
+
+```bash
+HOMEDESIGN_AI_ENGINE=anthropic HOMEDESIGN_AI_API_KEY=<key> uv run python tests/evaluation/run.py --repeat 3
+```
+
+and commits the results file it writes under `tests/evaluation/runs/`. A follow-up then summarizes it in `vs-03-traceability.md`'s "Evaluation runs" and marks VS-03 complete in the roadmap; the acceptance bar is then the product owner's decision (D098). No key reaches CI: `check.sh` and CI never run `run.py`.
+
+### 17.8 Files
+
+- **Tests:** `backend/tests/test_traceability.py`, `api_support.py`, `test_budgets.py`, `test_evaluation.py` (new), `evaluation/cases.py` and `evaluation/run.py` (new), `integration/scenario.py`, `integration/invariants.py`, `integration/test_proposal_sequences.py` (new); `frontend/e2e/proposals.spec.ts`; `tests/vectors/scenarios/reference-house-001.json` (regenerated).
+- **Documents:** `docs/implementation/acceptance-tests/vs-03-traceability.md` (new), `vs-03.md`, `docs/architecture/ai-proposals.md` (§13), D121–D125 (implemented; D124 records request 12's text), the roadmap, this file, `tests/README.md`, and `backend/README.md`.

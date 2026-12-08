@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import math
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -338,25 +339,47 @@ def check_artifact_connections(view: RevisionView, plan, mesh, schedule) -> None
     assert [t["connection_type"] for t in schedule["connection_catalog"]["types"]] == sorted({t for _, t in counts})
 
 
-def check_transition(before: RevisionView, after: RevisionView, *, preserve_ids: bool = True, command: dict[str, Any] | None = None) -> None:
+def check_transition(
+    before: RevisionView,
+    after: RevisionView,
+    *,
+    preserve_ids: bool = True,
+    command: dict[str, Any] | None = None,
+    steps: list[dict[str, Any]] | None = None,
+    through: Sequence[RevisionView] = (),
+) -> None:
     """Surviving generation keys keep their member, connection, wall, and wall framing IDs (building-model §9.4,
     D042; CONN-001 §5.2; ASM-001 §6.2), and a surviving connection keeps its members. Not for undo (D044).
 
     With the step's `command`, openings never move silently (TEST-003 §7.3, D069, principle 3): an opening in both
     revisions is unchanged unless the command is a `SetOpening` on it; one that disappears is the target of a
-    `RemoveOpening` or was on a wall the step removed; only an `AddOpening` adds one, and only one."""
+    `RemoveOpening` or was on a wall the step removed; only an `AddOpening` adds one, and only one.
+
+    With a proposal's `steps` instead (TEST-004 §7.3, AIP-7), the same holds across the whole proposal: an opening
+    may change only if some step is a `SetOpening` on it, disappear only if some step removes it (or its wall goes),
+    and only `AddOpening` steps add openings, at most one each. A key survives a proposal when it is in every revision
+    the steps pass `through` (the steps committed one at a time, when known): a key one step retires and a later step
+    makes again gets a new ID, as it would from two commands."""
     if not preserve_ids:
         return
     for kind in ("TimberMember", "Connection", "Wall", "WallFramingPiece"):
         old = {m["generation_key"]: m["id"] for m in before.entities(kind)}
         new = {m["generation_key"]: m["id"] for m in after.entities(kind)}
-        changed = {k for k in old.keys() & new.keys() if old[k] != new[k]}
+        surviving = old.keys() & new.keys()
+        for view in through:
+            surviving &= {m["generation_key"] for m in view.entities(kind)}
+        changed = {k for k in surviving if old[k] != new[k]}
         assert not changed, f"{kind} IDs changed for surviving keys: {sorted(changed)[:5]}"
     old_members = {c["generation_key"]: c["member_ids"] for c in before.entities("Connection")}
+    kept = set.intersection(*({c["generation_key"] for c in view.entities("Connection")} for view in through)) if through else None
     for c in after.entities("Connection"):
-        assert old_members.get(c["generation_key"], c["member_ids"]) == c["member_ids"], c["generation_key"]
+        if kept is None or c["generation_key"] in kept:
+            assert old_members.get(c["generation_key"], c["member_ids"]) == c["member_ids"], c["generation_key"]
+    assert command is None or steps is None, "pass a command or a proposal's steps, not both"
     if command is not None:
         check_openings_transition(before, after, command)
+    if steps is not None:
+        check_openings_transition_over_steps(before, after, steps)
 
 
 def check_openings_transition(before: RevisionView, after: RevisionView, command: dict[str, Any]) -> None:
@@ -376,6 +399,27 @@ def check_openings_transition(before: RevisionView, after: RevisionView, command
             )
     added = new.keys() - old.keys()
     assert len(added) == (1 if type_ == "AddOpening" else 0), f"{type_} added openings {sorted(added)}"
+
+
+def check_openings_transition_over_steps(before: RevisionView, after: RevisionView, steps: list[dict[str, Any]]) -> None:
+    """`check_openings_transition` across a proposal (TEST-004 §7.3). A step's `opening_id` may be a step reference
+    (`{"created_by_step": k}`); it then names an opening the proposal added, never one of the base's."""
+    targets = lambda type_: {s["args"].get("opening_id") for s in steps if s["type"] == type_ and isinstance(s["args"].get("opening_id"), str)}  # noqa: E731
+    moved, removed = targets("SetOpening"), targets("RemoveOpening")
+    old = {o["id"]: o for o in before.entities("Opening")}
+    new = {o["id"]: o for o in after.entities("Opening")}
+    removed_walls = {w["id"] for w in before.entities("Wall")} - {w["id"] for w in after.entities("Wall")}
+    for opening_id, opening in old.items():
+        if opening_id in new:
+            if opening_id in moved:
+                assert (new[opening_id]["wall_id"], new[opening_id]["opening_kind"]) == (opening["wall_id"], opening["opening_kind"]), opening_id
+            else:
+                assert new[opening_id] == opening, f"opening {opening_id} changed silently under the proposal"
+        else:
+            assert opening_id in removed or opening["wall_id"] in removed_walls, f"opening {opening_id} disappeared under the proposal, and neither it nor its wall was removed"
+    added = new.keys() - old.keys()
+    adds = sum(s["type"] == "AddOpening" for s in steps)
+    assert len(added) <= adds, f"the proposal's {adds} AddOpening steps added openings {sorted(added)}"
 
 
 @dataclass(frozen=True)

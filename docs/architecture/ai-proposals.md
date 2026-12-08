@@ -1,6 +1,6 @@
 # AI proposals (ai-proposals v2)
 
-**Status:** v2, 2026-12-07. §1–§6 (the engine) were implemented by [AI-001](../implementation/tasks/AI-001.md) (v1, 2026-12-06); §7–§12 (the proposal records, events, routes, errors, provenance, and retention) by [API-002](../implementation/tasks/API-002.md).  
+**Status:** v2, 2026-12-07. §1–§6 (the engine) were implemented by [AI-001](../implementation/tasks/AI-001.md) (v1, 2026-12-06); §7–§12 (the proposal records, events, routes, errors, provenance, and retention) by [API-002](../implementation/tasks/API-002.md). §13 (vs-03.md §17's contract checks as bullets) was added by [TEST-004](../implementation/tasks/TEST-004.md) (2026-12-07); no contract changed, so the version stays 2.  
 **Code:** `backend/src/homedesign/ai/`; records and routes in `backend/src/homedesign/project/proposals.py`, `api/routes.py`, and migration `0006_proposals.sql`. **Decisions:** [D093](../product/decisions/D093-vs03-proposal-records.md)–[D097](../product/decisions/D097-vs03-invalid-partial-unsupported.md), [D099](../product/decisions/D099-vs03-proposal-step-source.md)–[D112](../product/decisions/D112-vs03-audit-of-requests-and-decisions.md).
 
 A person's request in words becomes one of three outcomes ([D093](../product/decisions/D093-vs03-proposal-records.md), D097): a **proposal** (an explanation and 1 to 20 steps that `ApplyProposal` accepts on the base), **`no_change`** (with a reason), or **`invalid`** (with the last errors). MODEL-007's `run_steps` on the head decides, the same function `ApplyProposal` runs, so a `proposal` always applies on its base.
@@ -262,3 +262,15 @@ The order on create is authentication, authorization, the body (stage 1), idempo
 
 Request text is project content: it is kept with the project's records and sent to the configured provider only as D096 describes. While records are append-only it cannot be deleted; deleting it, and the provider's own retention, wait for open question 8 (D093).
 
+
+## 13. Contract checks (VS-03)
+
+The contract tests and the properties of proposals that vs-03.md §17 names, one bullet each, in §17's words split at its semicolons ([TEST-004](../implementation/tasks/TEST-004.md) §5.3). `vs-03-traceability.md` traces them as `AIP-1` to `AIP-7`, in order.
+
+- The engine has no store access: the `ai` module imports nothing from `project` (an import-boundary test).
+- The price book and other projects are never in the engine's input.
+- The LLM adapter maps recorded provider responses, including malformed ones, to proposals or errors.
+- `ApplyProposal`'s candidate equals applying its steps one at a time.
+- The preview equals the commit, and impact is exact (AC2-04's if-and-only-if property).
+- A rejected or failed proposal leaves the head unchanged.
+- The identity invariants from TEST-002 and TEST-003 hold.

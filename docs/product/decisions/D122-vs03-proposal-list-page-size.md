@@ -1,6 +1,6 @@
 # D122 — VS-03 the proposal list page's size case
 
-**Status:** Confirmed; to be implemented by [TEST-004](../../implementation/tasks/TEST-004.md)  
+**Status:** Confirmed; implemented ([TEST-004](../../implementation/tasks/TEST-004.md), VS-03, 2026-12-07)  
 **Date:** 2026-12-07  
 **Scope:** Which list page of proposals is size-gated, and at what ceiling, under vs-03.md routine item 15 ("D063's per-payload ceilings apply to proposal bodies"). Chosen as the recommendation of [TEST-004](../../implementation/tasks/TEST-004.md) §14 (item 10; measurements in §8.4).  
 **Builds on:** [D063](D063-vs02-traceability-and-budgets.md) (canonical bytes; 256 KiB for the reference house, 2 MB for the largest supported case; the stop-and-report rule), [D090](D090-vs02b-budgets-and-named-wall-case.md) (a named case where no bound exists), [D105](D105-vs03-ai-size-bounds.md) (request text up to 2,000 characters), and [D113](D113-refuse-u0000-in-json-text.md) (which characters are allowed).

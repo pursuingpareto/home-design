@@ -134,10 +134,20 @@ class Api:
         return self.commit(pid, command, token)
 
 
-def make_api(store, registry=None, *, tokens: dict[str, str] | None = None, project_id_factory=None) -> Api:
+class NeverLimits:
+    """A request limiter that never limits (TEST-004 §6.3): the scenario's requests are not a load test."""
+
+    def acquire(self, actor_id: str) -> None:
+        return None
+
+
+def make_api(store, registry=None, *, tokens: dict[str, str] | None = None, project_id_factory=None, ai_engine: Any = None, ai_limiter: Any = None) -> Api:
+    """``ai_engine`` and ``ai_limiter`` are passed to the app only when given (TEST-004 §6.3); otherwise the AI is
+    built from the environment, which is off in tests."""
     clock = Clock()
     settings = Settings(preview_key=KEY, store="memory", dev_tokens=tokens or TOKENS)
-    return Api(create_app(settings, store=store, registry=registry, clock=clock, project_id_factory=project_id_factory), clock)
+    ai = ({"ai_engine": ai_engine} if ai_engine is not None else {}) | ({"ai_limiter": ai_limiter} if ai_limiter is not None else {})
+    return Api(create_app(settings, store=store, registry=registry, clock=clock, project_id_factory=project_id_factory, **ai), clock)
 
 
 def book(**prices):

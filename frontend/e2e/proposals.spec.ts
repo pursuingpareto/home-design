@@ -3,7 +3,9 @@
  * browser against a real API with the scripted engine (`HOMEDESIGN_AI_ENGINE=scripted`, playwright.config.ts):
  * request, review, approve, undo; an all-routine proposal still needs Approve, and reject; invalid then a
  * follow-up; out of date; partial and no change; and the list after a reload. The counts are UI-005 §12's.
- * The timings of §13 are reported, not gated (TEST-004 sets the ceilings).
+ * The timings of §13: Approve until the head's views show the result is gated at D063's 10 s (median of 5, no
+ * retries; D123, TEST-004 §8.5); the three Send timings are printed, not gated. If a CI median passes half its
+ * ceiling, report it to the product owner rather than raising the ceiling (D063).
  */
 
 import { expect, test, type Page } from "@playwright/test";
@@ -39,6 +41,15 @@ async function ask(page: Page, text: string) {
 function report(what: string, ms: number) {
   console.log(`[UI-005 timing] ${what}: ${ms} ms`);
 }
+
+// D123: D063's form, as walls.spec.ts gates D090's browser checks.
+const RUNS = 5;
+const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? Number.NaN;
+const budget = (what: string, times: number[], ceilingMs: number) => {
+  const m = median(times);
+  console.log(`[budget] ${what}: median ${m} ms of ${times.length} (${times.join(", ")} ms), ${Math.round((100 * m) / ceilingMs)}% of the ${ceilingMs / 1000} s ceiling`);
+  expect(m, `${what}: median ${m} ms is over the ${ceilingMs} ms budget (D123)`).toBeLessThanOrEqual(ceilingMs);
+};
 
 test.describe("10. end to end (§16)", () => {
   test("request, review, approve, undo (AC3-10, AC3-04, AC3-05)", async ({ page }) => {
@@ -166,15 +177,29 @@ test.describe("10. end to end (§16)", () => {
     await expect(card(page).getByTestId("proposal-request")).toHaveText("Add a bathroom"); // the route keeps the card open
   });
 
-  test("approving the largest scripted proposal: Approve until the head's views show the result (reported)", async ({ page }) => {
-    await newProject(page);
-    await ask(page, "Remove every window");
-    await expect(mesh(page)).toHaveAttribute("data-framing-count", "3");
-    const start = Date.now();
-    await card(page).getByRole("button", { name: "Approve" }).click();
-    await expect(card(page).getByTestId("proposal-status")).toHaveText("Applied as revision 2");
-    await expect(views(page)).not.toHaveAttribute("data-candidate", /.*/);
-    await expect(mesh(page)).toHaveAttribute("data-framing-count", "3");
-    report("Remove every window: Approve until the head's views show the result", Date.now() - start);
+  test("approving the largest scripted proposal: Approve until the head's views show the result, within 10 s (D123)", async ({ page }) => {
+    test.setTimeout(300_000);
+    const times: number[] = [];
+    for (let i = 0; i < RUNS; i++) {
+      // A proposal is applied once, so one project per run; the first run signs in.
+      if (i === 0) await newProject(page);
+      else {
+        await page.goto("/#/projects");
+        await page.getByRole("button", { name: "Create Reference House 001" }).click();
+        await expect(page.getByTestId("views-paired")).toBeVisible();
+        await expect(panel(page)).toHaveAttribute("data-ai-engine", "scripted");
+      }
+      await ask(page, "Remove every window");
+      await expect(mesh(page)).toHaveAttribute("data-framing-count", "3");
+      const start = Date.now();
+      await card(page).getByRole("button", { name: "Approve" }).click();
+      await expect(card(page).getByTestId("proposal-status")).toHaveText("Applied as revision 2");
+      await expect(views(page)).not.toHaveAttribute("data-candidate", /.*/);
+      await expect(mesh(page)).toHaveAttribute("data-framing-count", "3");
+      const elapsed = Date.now() - start;
+      times.push(elapsed);
+      report("Remove every window: Approve until the head's views show the result", elapsed);
+    }
+    budget("browser: Remove every window, Approve pressed until the head's views show the result", times, 10_000);
   });
 });

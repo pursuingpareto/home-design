@@ -1,6 +1,6 @@
 # D125 — VS-03 proposals on large houses: reported, and a product question
 
-**Status:** Confirmed; to be implemented by [TEST-004](../../implementation/tasks/TEST-004.md) (the reported lines); the limitation and the open item are recorded in the roadmap  
+**Status:** Confirmed; implemented ([TEST-004](../../implementation/tasks/TEST-004.md), VS-03, 2026-12-07: the reported lines in `test_budgets.py::test_large_house_proposal_times_are_reported`); the limitation and the open item are recorded in the roadmap  
 **Date:** 2026-12-07  
 **Scope:** How the server's time for proposals on the large named cases is treated, and what is done with the finding that such proposals can pass the 60 s deadline. Chosen as the recommendation of [TEST-004](../../implementation/tasks/TEST-004.md) §14 (item 13; measurements in §8.1 and §8.3).  
 **Builds on:** [D063](D063-vs02-traceability-and-budgets.md) (the largest frame), [D090](D090-vs02b-budgets-and-named-wall-case.md) (the named wall case, and its reported, not gated, checks), [D092](D092-vs03-applying-a-proposal.md) (at most 20 steps), [D095](D095-vs03-ai-engine.md) (synchronous, a 60 s deadline, asynchronous proposals later), [D097](D097-vs03-invalid-partial-unsupported.md) (up to 2 repairs), and [D121](D121-vs03-proposal-server-time-ceilings.md) (the gated reference-house ceilings).

@@ -576,6 +576,82 @@
       "artifacts": {
         "assembly_schedule": {
           "generator_version": "1",
+          "input_fingerprint": "sha256:d2a423c7bc76caa429892d36cc110f835f2ec85cad9e8c2569c90c969ba8d754",
+          "payload_fingerprint": "sha256:0051d362098492b9c63bad845d4ede44cc83a0a1aa96d53e58e6aa89afa6ed24",
+          "status": "CURRENT"
+        },
+        "mesh3d": {
+          "generator_version": "3",
+          "input_fingerprint": "sha256:db0d490b4eb006ec17facb484c67f5c693d6fc918d34f7ca9d98d42923162264",
+          "payload_fingerprint": "sha256:ca886a70c7c948bc128df5ac9bbff137e172b88b23dc8ed0435f7d604dbc7c37",
+          "status": "CURRENT"
+        },
+        "plan2d": {
+          "generator_version": "3",
+          "input_fingerprint": "sha256:e95aa37c8005b1758cfbe250e6fc036234e09076286f1270e985dee17ed53102",
+          "payload_fingerprint": "sha256:b4be0620fe794e967fb6fc4929fcbab1b75d0611812dd14658362d870eb01950",
+          "status": "CURRENT"
+        },
+        "preliminary_estimate": {
+          "generator_version": "3",
+          "input_fingerprint": "sha256:7f6cdbe57c9263599f86fdfb592c474833444856ceae7387d3aa53f491d0591f",
+          "payload_fingerprint": "sha256:bbfabeb4c79cc01768dd2a24e42eb1782f69659321b8acb7df69e0610590fc01",
+          "status": "CURRENT"
+        },
+        "timber_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:d487a8b9a693a4db9b175a1a1467f37e6e5155cc5db9b7b37db6576ea942b385",
+          "payload_fingerprint": "sha256:cededf04cc630cb07fa4de2049525266bdbffb5f046fc811d4e1cdfcd6f74834",
+          "status": "CURRENT"
+        }
+      },
+      "command_type": "ApplyProposal",
+      "revision_id": "ddd2c979-5a78-5868-8adc-3f175ff52bf2",
+      "sequence": 16,
+      "snapshot_fingerprint": "sha256:9f1f5119f6444dcfb55d874f02f01b8cd33ca16e9d123cb3a259b4244067f701"
+    },
+    {
+      "artifacts": {
+        "assembly_schedule": {
+          "generator_version": "1",
+          "input_fingerprint": "sha256:d2a423c7bc76caa429892d36cc110f835f2ec85cad9e8c2569c90c969ba8d754",
+          "payload_fingerprint": "sha256:0051d362098492b9c63bad845d4ede44cc83a0a1aa96d53e58e6aa89afa6ed24",
+          "status": "CURRENT"
+        },
+        "mesh3d": {
+          "generator_version": "3",
+          "input_fingerprint": "sha256:50686a833423a482552478e2ed00377f78aab9aa2be83afbd97043259de73489",
+          "payload_fingerprint": "sha256:7c8e14e76170a29a9545dd460ef62c59d5e83340b8fc4ca88ccdd472fc02aab1",
+          "status": "CURRENT"
+        },
+        "plan2d": {
+          "generator_version": "3",
+          "input_fingerprint": "sha256:e95aa37c8005b1758cfbe250e6fc036234e09076286f1270e985dee17ed53102",
+          "payload_fingerprint": "sha256:b4be0620fe794e967fb6fc4929fcbab1b75d0611812dd14658362d870eb01950",
+          "status": "CURRENT"
+        },
+        "preliminary_estimate": {
+          "generator_version": "3",
+          "input_fingerprint": "sha256:81deb125b94c88223a0970aa1ffff09f9a3513bdac131ce7c5f187e5f6b6bed2",
+          "payload_fingerprint": "sha256:e52c7553c920d357eb5f8a9aefae773a7bfd85335a28e6ca2e353867ca272e46",
+          "status": "CURRENT"
+        },
+        "timber_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:a11ea274989995903698a6b06266eb215e45a579ccda3e0e8d9c2111262a5318",
+          "payload_fingerprint": "sha256:e7bf213a3149bfcc4739686c26b268fa742573571e2854ae0773fa36cf6147eb",
+          "status": "CURRENT"
+        }
+      },
+      "command_type": "UndoToRevision",
+      "revision_id": "60c6b27b-15a0-5499-b1ae-a2784842e3fb",
+      "sequence": 17,
+      "snapshot_fingerprint": "sha256:7f03fb0ac4b49f4a74693e9a489b0b2466f2549d5fd13d013263f314b7c5e379"
+    },
+    {
+      "artifacts": {
+        "assembly_schedule": {
+          "generator_version": "1",
           "input_fingerprint": "sha256:805de27fa7efcb8ce6861252fc35b3a0ccabef79bb7e2b22c049fb1c3c79030d",
           "payload_fingerprint": "sha256:c713edac586154268d5cb771fccde304eadfe36676ff9e6cda2deffdb2bb3445",
           "status": "CURRENT"
@@ -607,8 +683,8 @@
       },
       "command_type": "UndoToRevision",
       "revision_id": "63ba73f4-7973-58aa-8c36-bfd9bf4a5f7f",
-      "sequence": 16,
-      "snapshot_fingerprint": "sha256:dae546ac996f48777ce2dce1a3d12569358a09272195f04a3234b0ddc9dcb514"
+      "sequence": 18,
+      "snapshot_fingerprint": "sha256:ca77c33f3ea2efb61daf3a7ef83917ee17b2c0cd22556528893d5ef79deabf18"
     }
   ],
   "steps": [
@@ -828,6 +904,212 @@
       "replayed": false,
       "status": 422,
       "step": "remove-north-window-again"
+    },
+    {
+      "attempts": [],
+      "code": null,
+      "outcome": "proposal",
+      "proposal_id": "6e30c654-bf4d-57fa-b668-12f4d1333d69",
+      "proposal_status": "open",
+      "replayed": false,
+      "status": 201,
+      "step": "proposal-move-window",
+      "step_types": [
+        "SetOpening"
+      ],
+      "thread_position": 1
+    },
+    {
+      "code": null,
+      "impacted_artifacts": [
+        "assembly_schedule",
+        "mesh3d",
+        "plan2d",
+        "preliminary_estimate"
+      ],
+      "preview_fingerprint": "sha256:00cd1800ecf1aae34cc18720dc94efda7ab4af24a3ec5e47937eb9a2197d8303",
+      "proposal_id": "6e30c654-bf4d-57fa-b668-12f4d1333d69",
+      "replayed": false,
+      "status": 200,
+      "step": "preview-move-window"
+    },
+    {
+      "code": "PREVIEW_REQUIRED",
+      "replayed": false,
+      "status": 428,
+      "step": "apply-move-window-without-token"
+    },
+    {
+      "code": null,
+      "proposal_id": "6e30c654-bf4d-57fa-b668-12f4d1333d69",
+      "proposal_status": "rejected",
+      "replayed": false,
+      "status": 200,
+      "step": "reject-move-window"
+    },
+    {
+      "attempts": [],
+      "code": null,
+      "outcome": "no_change",
+      "proposal_id": "b2a3e9b3-bef1-5ee3-bef5-438de0908f51",
+      "proposal_status": null,
+      "replayed": false,
+      "status": 201,
+      "step": "proposal-bathroom",
+      "step_types": [],
+      "thread_position": 1
+    },
+    {
+      "attempts": [],
+      "code": null,
+      "outcome": "no_change",
+      "proposal_id": "fa788007-f4de-590e-968f-cad561e786b7",
+      "proposal_status": null,
+      "replayed": false,
+      "status": 201,
+      "step": "proposal-strong-enough",
+      "step_types": [],
+      "thread_position": 1
+    },
+    {
+      "attempts": [
+        [
+          "UNSUPPORTED_CONFIGURATION",
+          [
+            "OUT_OF_SUPPORTED_RANGE"
+          ]
+        ],
+        [
+          "UNSUPPORTED_CONFIGURATION",
+          [
+            "OUT_OF_SUPPORTED_RANGE"
+          ]
+        ],
+        [
+          "UNSUPPORTED_CONFIGURATION",
+          [
+            "OUT_OF_SUPPORTED_RANGE"
+          ]
+        ]
+      ],
+      "code": null,
+      "outcome": "invalid",
+      "proposal_id": "500594ac-c4c5-58ea-a0fb-56171a76a77a",
+      "proposal_status": null,
+      "replayed": false,
+      "status": 201,
+      "step": "proposal-90ft",
+      "step_types": [],
+      "thread_position": 1
+    },
+    {
+      "attempts": [
+        [
+          "UNSUPPORTED_CONFIGURATION",
+          [
+            "OUT_OF_SUPPORTED_RANGE"
+          ]
+        ]
+      ],
+      "code": null,
+      "outcome": "proposal",
+      "proposal_id": "b9b174d0-39d8-5c45-b4c3-ec90ff523fbf",
+      "proposal_status": "open",
+      "replayed": false,
+      "status": 201,
+      "step": "proposal-as-wide-as-allowed",
+      "step_types": [
+        "SetFootprintDimensions"
+      ],
+      "thread_position": 2
+    },
+    {
+      "code": null,
+      "impacted_artifacts": [
+        "assembly_schedule",
+        "mesh3d",
+        "plan2d",
+        "preliminary_estimate",
+        "timber_schedule"
+      ],
+      "preview_fingerprint": "sha256:8fce3e17323570089ff5dd48081fe15bdd8096b0306f9bc01039d46f9942a4b1",
+      "proposal_id": "b9b174d0-39d8-5c45-b4c3-ec90ff523fbf",
+      "replayed": false,
+      "status": 200,
+      "step": "preview-as-wide-as-allowed"
+    },
+    {
+      "attempts": [],
+      "code": null,
+      "outcome": "proposal",
+      "proposal_id": "b4c9fe40-fbda-58c7-ab01-f05541e61f5c",
+      "proposal_status": "open",
+      "replayed": false,
+      "status": 201,
+      "step": "proposal-window-and-bathroom",
+      "step_types": [
+        "AddOpening"
+      ],
+      "thread_position": 1
+    },
+    {
+      "code": null,
+      "impacted_artifacts": [
+        "assembly_schedule",
+        "mesh3d",
+        "plan2d",
+        "preliminary_estimate"
+      ],
+      "preview_fingerprint": "sha256:b5ad153f644d023d4a4d2a6c75d284d291345f9dadbead4a138eaafc7f9cd1d2",
+      "proposal_id": "b4c9fe40-fbda-58c7-ab01-f05541e61f5c",
+      "replayed": false,
+      "status": 200,
+      "step": "preview-window-and-bathroom"
+    },
+    {
+      "attempts": [],
+      "code": null,
+      "outcome": "proposal",
+      "proposal_id": "fa4cc9c6-b81d-579c-ad8b-2a547e7a864c",
+      "proposal_status": "open",
+      "replayed": false,
+      "status": 201,
+      "step": "proposal-posts-10x10",
+      "step_types": [
+        "AddSection",
+        "SetMemberSection"
+      ],
+      "thread_position": 1
+    },
+    {
+      "code": null,
+      "impacted_artifacts": [
+        "mesh3d",
+        "preliminary_estimate",
+        "timber_schedule"
+      ],
+      "preview_fingerprint": "sha256:5fdac9eed64b587e66aecb7ba92ea79f373501dcef0f383c65a2c07493628784",
+      "proposal_id": "fa4cc9c6-b81d-579c-ad8b-2a547e7a864c",
+      "replayed": false,
+      "status": 201,
+      "step": "apply-posts-10x10"
+    },
+    {
+      "code": "REVISION_CONFLICT",
+      "replayed": false,
+      "status": 409,
+      "step": "apply-stale"
+    },
+    {
+      "code": null,
+      "impacted_artifacts": [
+        "mesh3d",
+        "preliminary_estimate",
+        "timber_schedule"
+      ],
+      "replayed": false,
+      "status": 201,
+      "step": "undo-posts-10x10"
     },
     {
       "code": null,

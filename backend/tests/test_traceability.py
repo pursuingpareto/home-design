@@ -1,5 +1,5 @@
-"""TEST-001 §4, TEST-002 §5, and TEST-003 §5: the VS-01, VS-02, and VS-02b traceability matrices are complete, and every
-test they name exists."""
+"""TEST-001 §4, TEST-002 §5, TEST-003 §5, and TEST-004 §5: the VS-01, VS-02, VS-02b, and VS-03 traceability matrices are
+complete, and every test they name exists."""
 
 from __future__ import annotations
 
@@ -13,13 +13,15 @@ from conftest import REPO_ROOT
 MATRIX = REPO_ROOT / "docs" / "implementation" / "acceptance-tests" / "vs-01-traceability.md"
 VS02_MATRIX = REPO_ROOT / "docs" / "implementation" / "acceptance-tests" / "vs-02-traceability.md"
 VS02B_MATRIX = REPO_ROOT / "docs" / "implementation" / "acceptance-tests" / "vs-02b-traceability.md"
+VS03_MATRIX = REPO_ROOT / "docs" / "implementation" / "acceptance-tests" / "vs-03-traceability.md"
 DOCS = REPO_ROOT / "docs"
 
 
-def _section(path: Path, start: str, end: str) -> str:
+def _section(path: Path, start: str, end: str | None) -> str:
+    """From `start` to `end`, or to the end of the file when `end` is None (a document's last section)."""
     text = path.read_text(encoding="utf-8")
     begin = text.index(start)
-    return text[begin : text.index(end, begin + len(start))]
+    return text[begin:] if end is None else text[begin : text.index(end, begin + len(start))]
 
 
 def source_ids() -> set[str]:
@@ -152,7 +154,7 @@ def criteria_items(path: str, start: str, end: str, prefix: str) -> dict[str, st
     return items
 
 
-def bullet_items(prefix: str, path: str, start: str, end: str) -> dict[str, str]:
+def bullet_items(prefix: str, path: str, start: str, end: str | None) -> dict[str, str]:
     """ID -> raw text for a contract-check bullet list, in order (`ART2-1`, ...)."""
     bullets = re.findall(r"^- (.+)$", _section(DOCS / path, start, end), re.M)
     return {f"{prefix}-{k}": bullet for k, bullet in enumerate(bullets, 1)}
@@ -179,6 +181,7 @@ def vs02b_source_items() -> dict[str, str]:
 ROW_PATTERNS = {
     "vs02": r"(?:AC2-\d\d(?:\.\d+)?)|(?:ART2|DEP2)-\d+",
     "vs02b": r"(?:AC2b-\d\d(?:\.\d+)?)|(?:ART2b|DEP2b)-\d+",
+    "vs03": r"(?:AC3-\d\d(?:\.\d+)?)|AIP-\d+",
 }
 
 
@@ -315,3 +318,45 @@ def test_vs02b_check_rejects_reworded_missing_and_untested_rows():
     # Each VS-02 list ends where its VS-02b list begins, so neither slice reads the other's bullets (TEST-003 §5.3).
     vs02 = vs02_source_items()
     assert set(vs02.values()).isdisjoint(text for item, text in sources.items() if item.startswith(("ART2b", "DEP2b")))
+
+
+# --- VS-03 (TEST-004 §5) ----------------------------------------------------------------------
+
+
+def vs03_source_items() -> dict[str, str]:
+    """ID -> text for the two VS-03 sources (TEST-004 §5.2): vs-03.md §15, and ai-proposals.md §13's contract checks."""
+    items = criteria_items("implementation/acceptance-tests/vs-03.md", "## 15.", "## 16.", "AC3-")
+    items |= bullet_items("AIP", "architecture/ai-proposals.md", "## 13. Contract checks (VS-03)", None)  # the last section
+    return {item: normalize(text) for item, text in items.items()}
+
+
+def test_every_vs03_item_is_traced():
+    sources = vs03_source_items()
+    assert len(sources) == 27, f"the source lists changed size ({len(sources)} items); update the matrix and this check"
+    problems = slice_problems(slice_matrix_rows(VS03_MATRIX.read_text(encoding="utf-8"), ROW_PATTERNS["vs03"]), sources)
+    assert not problems, "\n".join(problems)
+
+
+def test_vs03_check_rejects_reworded_missing_and_untested_rows():
+    sources = vs03_source_items()
+    rows = slice_matrix_rows(VS03_MATRIX.read_text(encoding="utf-8"), ROW_PATTERNS["vs03"])
+    assert slice_problems(rows, sources) == []
+    criterion, cell = rows["AC3-03.2"]
+    reworded = {**rows, "AC3-03.2": (criterion.replace("one revision", "a revision"), cell)}
+    assert [p.split(":")[0] for p in slice_problems(reworded, sources)] == ["AC3-03.2"]
+    spaced = {**rows, "AC3-03.2": ("  " + criterion.replace(" ", "\n "), cell)}  # whitespace alone is not a rewording
+    assert slice_problems(spaced, sources) == []
+    missing = {k: v for k, v in rows.items() if k != "AIP-6"}
+    assert slice_problems(missing, sources) == ["missing rows: ['AIP-6']; unknown rows: []"]
+    untested = {**rows, "AIP-3": (rows["AIP-3"][0], "nothing yet")}
+    assert slice_problems(untested, sources) == ["AIP-3: no tests and no N/A reason"]
+    renamed = {**rows, "AC3-05": (rows["AC3-05"][0], "`backend/tests/test_proposals.py::test_undo_reverts_an_applied_proposal_renamed`")}
+    assert slice_problems(renamed, sources) == [
+        "AC3-05: backend/tests/test_proposals.py::test_undo_reverts_an_applied_proposal_renamed does not exist, is skipped, or is not a unique test title"
+    ]
+    # The AIP bullets are read only as VS-03 items: no VS-02 or VS-02b source reads them (TEST-004 §5.2).
+    aip = {text for item, text in sources.items() if item.startswith("AIP-")}
+    assert len(aip) == 7
+    assert aip.isdisjoint(vs02_source_items().values())
+    assert aip.isdisjoint(vs02b_source_items().values())
+    assert not re.fullmatch(ROW_PATTERNS["vs02"], "AIP-1") and not re.fullmatch(ROW_PATTERNS["vs02b"], "AIP-1")

@@ -1,6 +1,6 @@
 # D123 — VS-03 browser timings for proposals
 
-**Status:** Confirmed; to be implemented by [TEST-004](../../implementation/tasks/TEST-004.md)  
+**Status:** Confirmed; implemented ([TEST-004](../../implementation/tasks/TEST-004.md), VS-03, 2026-12-07)  
 **Date:** 2026-12-07  
 **Scope:** Which of UI-005's reported browser timings are gated. Chosen as the recommendation of [TEST-004](../../implementation/tasks/TEST-004.md) §14 (item 11; measurements in §4.2 and §8.5). UI-005 §13 reported them without gating them and left the ceilings to this task.  
 **Builds on:** [D063](D063-vs02-traceability-and-budgets.md) (the browser ceilings of 10 s and 3 s, measured on the e2e dev-server setup; the stop-and-report rule), [D090](D090-vs02b-budgets-and-named-wall-case.md) (reusing those ceilings rather than adding numbers), and [D121](D121-vs03-proposal-server-time-ceilings.md) (the server's part, gated directly).

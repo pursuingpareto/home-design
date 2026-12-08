@@ -20,6 +20,7 @@ from unittest.mock import patch
 
 from homedesign.model.canonical import fingerprint, snapshot_fingerprint
 from homedesign.project import MemoryStore, ProjectService
+from homedesign.project.proposals import MemoryProposalSource
 
 from integration.invariants import RevisionView, assert_unchanged, check_impact, check_revision, check_transition, project_state
 
@@ -85,12 +86,14 @@ class Scenario:
             step["impacted_artifacts"] = impacted  # from the step's preview (DEP-001 §10)
         self.steps.append(step)
 
-    def accepted(self, name: str, response, impacted: list[str] | None = None, *, preserve_ids: bool = True, command: dict[str, Any] | None = None) -> RevisionView:
+    def accepted(
+        self, name: str, response, impacted: list[str] | None = None, *, preserve_ids: bool = True, command: dict[str, Any] | None = None, steps: list[dict[str, Any]] | None = None
+    ) -> RevisionView:
         assert response.status_code == 201, (name, response.status_code, response.text)
         self.record(name, response, impacted)
         view = check_revision(self.api, self.pid, response.json()["revision_id"])
         if self.head_view is not None:
-            check_transition(self.head_view, view, preserve_ids=preserve_ids, command=command)
+            check_transition(self.head_view, view, preserve_ids=preserve_ids, command=command, steps=steps)
             if impacted is not None:
                 check_impact(self.head_view, view, impacted)  # AC2-04
                 self.impacts.append((self.head_view.revision_id, view.revision_id, impacted))
@@ -208,6 +211,10 @@ class Scenario:
         # 7f–7m. The four wall commands (TEST-003 §6), on the 76' × 24' straw bale house with 16 openings, Level 0 braces only.
         self.wall_steps()
 
+        # 7n–7v. Proposals with the scripted engine (TEST-004 §6): every outcome, applied with a step reference, rejected,
+        # stale, followed up, and undone.
+        self.proposal_steps()
+
         # 8. A retry is replayed; a stale base conflicts. Neither changes anything (interfaces §9 tests 4–5).
         before = project_state(api, pid)
         retry = api.commit(pid, self.commands["beam-10x12"])  # same command_id and payload
@@ -297,9 +304,160 @@ class Scenario:
         error = self.rejected("remove-north-window-again", "RemoveOpening", {"opening_id": north}, "VALIDATION_FAILED")
         single_detail(error, "DANGLING_REFERENCE", "args.opening_id")
 
+    # --- proposals (TEST-004 §6) --------------------------------------------------------------------
+
+    def ask(self, name: str, text: str, *, follows: str | None = None) -> dict[str, Any]:
+        """Create a proposal over HTTP; the request key is fixed by the step name, so the proposal ID is too (D109).
+        A create never changes the head, the revisions, or the artifacts (AC3-01.2)."""
+        self.tick()
+        before = project_state(self.api, self.pid)
+        body = {"request_key": str(uuid.uuid5(_NS, name)), "request_text": text} | ({"follows_proposal_id": follows} if follows else {})
+        response = self.api.post(f"/api/v1/projects/{self.pid}/proposals", body)
+        assert response.status_code == 201, (name, response.text)
+        record = response.json()
+        assert record["base_revision_id"] == self.head_view.revision_id and record["engine"] == {"engine": "scripted", "version": "scripted-1"}, record  # type: ignore[union-attr]
+        assert [w["code"] for w in record["warnings"]] == ["PRELIMINARY_UNVERIFIED", "AI_GENERATED_UNVERIFIED"], record  # AC3-07.1
+        assert_unchanged(before, project_state(self.api, self.pid))
+        self.steps.append({
+            "step": name, "status": 201, "code": None, "replayed": False,
+            "proposal_id": record["proposal_id"], "outcome": record["outcome"], "proposal_status": record["status"],
+            "thread_position": record["thread_position"], "step_types": [step["type"] for step in record["steps"]],
+            "attempts": [[attempt["code"], [d["code"] for d in attempt["details"]]] for attempt in record["attempts"]],
+        })
+        return record
+
+    def apply_command(self, name: str, record: dict[str, Any]) -> dict[str, Any]:
+        return self.command(name, "ApplyProposal", {"proposal_id": record["proposal_id"]})
+
+    def preview_proposal(self, name: str, command: dict[str, Any], *, entry: bool = True) -> dict[str, Any]:
+        """Preview `ApplyProposal`: always consequential (AC3-03.1). Its body, without the token, is a golden fingerprint."""
+        preview = self.api.preview(self.pid, command)
+        assert preview.status_code == 200, (name, preview.text)
+        body = preview.json()
+        assert body["confirmation_required"] and body["classification"] == "consequential", (name, body["classification"])
+        assert [w["code"] for w in body["warnings"]] == ["PRELIMINARY_UNVERIFIED", "AI_GENERATED_UNVERIFIED"], (name, body["warnings"])
+        if entry:
+            self.steps.append({
+                "step": name, "status": 200, "code": None, "replayed": False, "proposal_id": command["args"]["proposal_id"],
+                "impacted_artifacts": body["impacted_artifacts"], "preview_fingerprint": preview_fingerprint(body),
+            })
+        return body
+
+    def proposal_status(self, record: dict[str, Any]) -> dict[str, Any]:
+        return self.api.get(f"/api/v1/projects/{self.pid}/proposals/{record['proposal_id']}").json()
+
+    def proposal_steps(self) -> None:
+        """Steps 7n–7v (TEST-004 §6.1), on the golden house after 7m: 76' × 24', four X bays, stud infill, 16 openings."""
+        api, pid = self.api, self.pid
+        base = self.head_view.revision_id  # type: ignore[union-attr]
+        everything = sorted(self.head_view.envelopes)  # type: ignore[union-attr]
+        classes = lambda preview: [(s["type"], s["classification"]) for s in preview["steps"]]  # noqa: E731
+
+        # 7n. A single routine step still needs approval: without a token the commit is 428 (AC3-03.1); reject changes nothing.
+        move = self.ask("proposal-move-window", "Move the first window 10 cm")
+        assert (move["outcome"], move["status"], move["thread_position"], move["attempts"]) == ("proposal", "open", 1, []), move
+        command = self.apply_command("apply-move-window", move)
+        preview = self.preview_proposal("preview-move-window", command)
+        assert classes(preview) == [("SetOpening", "routine")], preview["steps"]
+        assert sorted(preview["impacted_artifacts"]) == ["assembly_schedule", "mesh3d", "plan2d", "preliminary_estimate"]
+        assert (len(preview["walls"]["updated"]), len(preview["wall_framing"]["updated"])) == (0, 8), preview["wall_framing"]
+        before = project_state(api, pid)
+        unconfirmed = api.commit(pid, command)
+        assert (unconfirmed.status_code, unconfirmed.json()["error"]["code"]) == (428, "PREVIEW_REQUIRED"), unconfirmed.text
+        self.record("apply-move-window-without-token", unconfirmed)
+        self.tick()
+        rejected = api.post(f"/api/v1/projects/{pid}/proposals/{move['proposal_id']}/reject", {})
+        assert (rejected.status_code, rejected.json()["status"]) == (200, "rejected"), rejected.text
+        self.steps.append({"step": "reject-move-window", "status": 200, "code": None, "replayed": False, "proposal_id": move["proposal_id"], "proposal_status": "rejected"})
+        assert_unchanged(before, project_state(api, pid))
+
+        # 7o–7p. Unsupported, and a structural question: no_change, with the reason and no claim (AC3-07.2, AC3-07.3).
+        bathroom = self.ask("proposal-bathroom", "Add a bathroom")
+        assert (bathroom["outcome"], bathroom["status"], bathroom["steps"]) == ("no_change", None, []), bathroom  # only proposals have a status
+        assert bathroom["no_change_reason"] == "Rooms are not part of the model yet, so a bathroom cannot be added."
+        strong = self.ask("proposal-strong-enough", "Is the frame strong enough?")
+        assert (strong["outcome"], strong["steps"]) == ("no_change", []), strong
+        assert strong["no_change_reason"].startswith("No structural claim can be made"), strong
+
+        # 7q. Invalid after three attempts, never offered (AC3-02.1): one detail each, the width out of range here.
+        wide = self.ask("proposal-90ft", "Make it 90 feet wide")
+        assert (wide["outcome"], wide["status"], wide["steps"]) == ("invalid", None, []), wide
+        assert len(wide["attempts"]) == 3, wide["attempts"]
+        for attempt in wide["attempts"]:
+            (detail,) = attempt["details"]
+            assert (attempt["code"], detail["code"], detail["path"].endswith(".width_m")) == ("UNSUPPORTED_CONFIGURATION", "OUT_OF_SUPPORTED_RANGE", True), attempt
+            assert {"steps[0]", "steps[0].args.width_m"} <= set(detail["related_paths"]), attempt
+
+        # 7r. A follow-up of the invalid answer (D110): a proposal after one repair, 72'-0" (18' bays). Left open; 7u finds it stale.
+        allowed = self.ask("proposal-as-wide-as-allowed", "Make it 90 feet wide, or as wide as allowed", follows=wide["proposal_id"])
+        assert (allowed["outcome"], allowed["status"], allowed["thread_position"], len(allowed["attempts"])) == ("proposal", "open", 2, 1), allowed
+        assert math.isclose(allowed["steps"][0]["args"]["width_m"], 72 * FT, abs_tol=1e-12), allowed["steps"]
+        preview = self.preview_proposal("preview-as-wide-as-allowed", self.apply_command("preview-as-wide-as-allowed", allowed))
+        assert sorted(preview["impacted_artifacts"]) == everything
+        assert (len(preview["members"]["removed"]), len(preview["members"]["updated"]), len(preview["walls"]["updated"])) == (8, 193, 20)
+
+        # 7s. Partial: the window is proposed, the bathroom named as unsupported (AC3-07.2). Left open.
+        partial = self.ask("proposal-window-and-bathroom", "Add a window and a bathroom")
+        assert (partial["outcome"], partial["status"], partial["unsupported"]) == ("proposal", "open", "a bathroom"), partial
+        preview = self.preview_proposal("preview-window-and-bathroom", self.apply_command("preview-window-and-bathroom", partial))
+        assert classes(preview) == [("AddOpening", "routine")]
+        framing = preview["wall_framing"]
+        assert (len(preview["walls"]["updated"]), len(framing["added"]), len(framing["removed"])) == (1, 4, 1), framing
+
+        # 7t. Two steps with a step reference, approved with the token: one revision, one operation, named in the history (AC3-03, AC3-06).
+        posts = self.ask("proposal-posts-10x10", "Use 10x10 posts")
+        assert (posts["outcome"], posts["status"]) == ("proposal", "open"), posts
+        assert posts["steps"][1]["args"]["section_id"] == {"created_by_step": 0}, posts["steps"]
+        self.tick()
+        command = self.apply_command("apply-posts-10x10", posts)
+        preview = self.last_preview = self.preview_proposal("apply-posts-10x10", command, entry=False)
+        assert classes(preview) == [("AddSection", "routine"), ("SetMemberSection", "consequential")], preview["steps"]
+        assert sorted(preview["impacted_artifacts"]) == ["mesh3d", "preliminary_estimate", "timber_schedule"]
+        assert len(preview["members"]["updated"]) == 30, preview["members"]
+        commit = api.commit(pid, command, preview["preview_token"])
+        view = self.accepted("apply-posts-10x10", commit, preview["impacted_artifacts"], steps=posts["steps"])
+        self.steps[-1] |= {"proposal_id": posts["proposal_id"], "preview_fingerprint": preview_fingerprint(preview)}
+        applied = self.proposal_status(posts)
+        assert (applied["status"], applied["revision_id"]) == ("applied", view.revision_id), applied
+        history = api_revisions(api, pid)[-1]
+        assert (history["revision_id"], history["command_type"], history["proposal_id"]) == (view.revision_id, "ApplyProposal", posts["proposal_id"]), history
+        operation = api.service.list_operations(pid)[-1]
+        assert (operation.command_type, operation.proposal_id) == ("ApplyProposal", posts["proposal_id"])
+
+        # 7u. 7r's base is no longer the head: REVISION_CONFLICT (AC3-03.3); 7r and 7s now read superseded (head_moved).
+        before = project_state(api, pid)
+        stale = api.commit(pid, self.apply_command("apply-stale", allowed))
+        assert (stale.status_code, stale.json()["error"]["code"]) == (409, "REVISION_CONFLICT"), stale.text
+        self.record("apply-stale", stale)
+        assert_unchanged(before, project_state(api, pid))
+        for record in (allowed, partial):
+            assert (self.proposal_status(record)["status"], self.proposal_status(record)["superseded_reason"]) == ("superseded", "head_moved"), record["proposal_id"]
+
+        # 7v. One undo restores the revision before the proposal, with its IDs (AC3-05); the record stays applied.
+        view = self.consequential("undo-posts-10x10", "UndoToRevision", {"target_revision_id": base}, preserve_ids=False)
+        target = self.views[base].snapshot
+        assert (view.snapshot["building"], view.snapshot["entities"]) == (target["building"], target["entities"])
+        assert self.proposal_status(posts)["status"] == "applied"
+
+        # The list: nine proposals, newest first, with their statuses.
+        listed = api.get(f"/api/v1/projects/{pid}/proposals").json()["proposals"]
+        assert [(p["proposal_id"], p["status"]) for p in listed] == [
+            (posts["proposal_id"], "applied"), (partial["proposal_id"], "superseded"), (allowed["proposal_id"], "superseded"),
+            (wide["proposal_id"], None), (strong["proposal_id"], None), (bathroom["proposal_id"], None),
+            (move["proposal_id"], "rejected"),
+        ], [(p["request_text"], p["status"]) for p in listed]
+
     def replay(self) -> None:
+        """Step 10 (AC-09). A replayed `ApplyProposal` reads its proposal from a source that holds each stored record's
+        steps and base, open, as at its commit (TEST-004 §6.3; MODEL-007's `test_replay_with_the_same_source`). The
+        `applied` events are records, not revisions, so they are not replayed."""
         service = self.api.service
-        fresh = ProjectService(MemoryStore(), token_key=service._key, project_id_factory=lambda: self.pid)
+        source = MemoryProposalSource()
+        for summary in self.api.get(f"/api/v1/projects/{self.pid}/proposals").json()["proposals"]:
+            record = self.api.get(f"/api/v1/projects/{self.pid}/proposals/{summary['proposal_id']}").json()
+            if record["outcome"] == "proposal":
+                source.add(record["proposal_id"], self.pid, record["base_revision_id"], record["steps"])
+        fresh = ProjectService(MemoryStore(), token_key=service._key, project_id_factory=lambda: self.pid, proposals=source)
         for op in service.list_operations(self.pid):
             if op.result == "rejected":
                 continue
@@ -355,6 +513,11 @@ def check_recorded_impact(revisions: list[dict[str, Any]], impacts: list[tuple[s
             assert (before["input_fingerprint"] != after["input_fingerprint"]) == (kind in impacted), (new, kind, impacted)
 
 
+def preview_fingerprint(preview: dict[str, Any]) -> str:
+    """The canonical fingerprint of a preview body without its token (TEST-004 §6.2): the diff is a golden record."""
+    return fingerprint({k: v for k, v in preview.items() if k != "preview_token"})
+
+
 def api_revisions(api, pid: str) -> list[dict[str, Any]]:
     return api.get(f"/api/v1/projects/{pid}/revisions").json()["revisions"]
 
@@ -362,8 +525,12 @@ def api_revisions(api, pid: str) -> list[dict[str, Any]]:
 def run_scenario(store) -> dict[str, Any]:
     from api_support import make_api
 
+    from api_support import NeverLimits
+    from homedesign.ai.scripted import ScriptedEngine
+
     with deterministic_uuid4():
-        api = make_api(store, project_id_factory=lambda: PROJECT_ID)
+        # The scripted engine, and a limiter that never limits (TEST-004 §6.3).
+        api = make_api(store, project_id_factory=lambda: PROJECT_ID, ai_engine=ScriptedEngine(), ai_limiter=NeverLimits())
         return Scenario(api).run()
 
 
