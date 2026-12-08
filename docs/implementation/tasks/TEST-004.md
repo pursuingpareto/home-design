@@ -1,6 +1,6 @@
 # TEST-004 — VS-03 traceability, the golden scenario's proposals, sequences, budgets, and the evaluation run
 
-**Status:** Drafted (2026-12-07). Routine items 1–8 were approved together (2026-12-07). Judgment items 9–12 were approved as recommended ([D121](../../product/decisions/D121-vs03-proposal-server-time-ceilings.md)–[D124](../../product/decisions/D124-vs03-evaluation-set.md)); item 13 is still to be decided (§14). Nothing here is implemented.  
+**Status:** Agreed (2026-12-07); not yet implemented. Routine items 1–8 were approved together, and judgment items 9–13 were approved as recommended, one at a time ([D121](../../product/decisions/D121-vs03-proposal-server-time-ceilings.md)–[D125](../../product/decisions/D125-vs03-proposals-on-large-houses.md)), all on 2026-12-07. D125's roadmap limitation and open item were recorded when it was approved.  
 **Owner module:** tests and tooling: `backend/tests/`, `frontend/tests/`, `frontend/e2e/`, `tests/vectors/scenarios/`, `docs/implementation/acceptance-tests/`. No product code changes. One architecture document gains a bullet list of the VS-03 contract checks, with sentences taken from vs-03.md §17 (§5.3).  
 **Slice:** VS-03 ([vs-03.md](../acceptance-tests/vs-03.md), agreed 2026-12-06)  
 **Depends on:** `MODEL-007`, `AI-001`, `API-002`, `API-003`, and `UI-005` (all done). UI-005 is in PR #33 (branch `claude/implement-ui-005-797318`, `29d4c52`), whose CI passed all four jobs; `main` is fast-forwarded to it before this task is implemented. Merges on its own, with CI passing (vs-03.md §19).  
@@ -303,7 +303,7 @@ At §4.2's 1.6–1.9×, the 20-step figures would be about **2.8–3.5 s in CI**
 - **Gate the 19-step scripted proposal** instead of a 20-step test row: no test script row is needed, but it is not the largest proposal D092 allows.
 - **Gate the worst create at 20 s.**
 
-### 8.3 Large houses (item 13, **Your judgment**)
+### 8.3 Large houses (item 13, **Your judgment**: approved as recommended, [D125](../../product/decisions/D125-vs03-proposals-on-large-houses.md))
 
 On D090's named wall case, the 20-step proposal costs about 15–20 s per server call locally, so about 30–40 s in CI. Create, preview, views, and commit together take about 69 s of server time before the provider's time.
 
@@ -505,13 +505,13 @@ All requests run on Reference House 001 v3 as created (straw bale, 36' × 24', 2
 7. **Evaluation tooling and reporting** (§10.2–§10.4): the runner and results files under `tests/evaluation/`, the keyless tests, the matrix's "Evaluation runs" section, and the run with the product owner's opt-in key (or by the product owner). Reported, not gated.
 8. **Documents and status** (§11), with VS-03 declared complete in the roadmap once §13 passes and the first run is recorded.
 
-**Your judgment** (one at a time, in this order; approved items are recorded from **D121**):
+**Your judgment** (one at a time, in this order). **All five approved as recommended (2026-12-07): [D121](../../product/decisions/D121-vs03-proposal-server-time-ceilings.md)–[D125](../../product/decisions/D125-vs03-proposals-on-large-houses.md).**
 
 9. **Server-time ceilings** (§8.2). **Approved as recommended: [D121](../../product/decisions/D121-vs03-proposal-server-time-ceilings.md) (2026-12-07).** A 20-step proposal on the reference house, with create, preview, views, and commit each gated at **10 s** (about 30–35% expected in CI); the worst create (3 attempts, `invalid`) reported, not gated. *Alternatives:* 5 s, which would stop at once under D063's rule; gate the 19-step scripted proposal; gate the worst create at 20 s.
 10. **The list page's size case** (§8.4). **Approved as recommended: [D122](../../product/decisions/D122-vs03-proposal-list-page-size.md) (2026-12-07).** The true largest page (100 summaries of 2,000 costliest characters) gated at **2 MB** (62%, reported), and the ASCII page of 100 reported against 256 KiB (94%). *Alternatives:* gate the ASCII page at 256 KiB; gate only the default page of 50; a product change bounding text in bytes or a smaller maximum `limit`.
 11. **Browser timings** (§8.5). **Approved as recommended: [D123](../../product/decisions/D123-vs03-proposal-browser-timings.md) (2026-12-07).** Gate **Approve → head's views at 10 s** (37% in CI); keep the three Send timings reported (Send → views is 87% of 10 s). *Alternatives:* report all four; gate all four; new e2e cases on a 1-step proposal.
 12. **The evaluation set** (§10.1). **Approved as recommended: [D124](../../product/decisions/D124-vs03-evaluation-set.md) (2026-12-07).** The 20 requests with their expected outcomes, including the two-answer rule for request 7 and the claim scan, each run **3 times**. *Alternatives:* D098's strawman only; one run per request; a larger set after the bar is set.
-13. **Large houses** (§8.3): 20-step proposals on D090's named wall case (about 15–20 s per server call locally) and 9-step ones on D063's largest frame (about 5 s) are **printed, not gated**. The finding that such requests can pass the 60 s deadline is recorded as a roadmap limitation and raised as a **product question** (a size-dependent step cap, asynchronous proposals, or a longer deadline). *Alternatives:* gate them, which fails today; leave the finding in this file only.
+13. **Large houses** (§8.3). **Approved as recommended: [D125](../../product/decisions/D125-vs03-proposals-on-large-houses.md) (2026-12-07).** 20-step proposals on D090's named wall case (about 15–20 s per server call locally) and 9-step ones on D063's largest frame (about 5 s) are **printed, not gated**. The finding that such requests can pass the 60 s deadline is recorded as a roadmap limitation and raised as a **product question** (a size-dependent step cap, asynchronous proposals, or a longer deadline). *Alternatives:* gate them, which fails today; leave the finding in this file only.
 
 **Order of discussion:** 9, 10, 11, 12, 13. 9–11 set the budgets in D063's form, 12 fixes D098's list, and 13 depends on 9 (what is gated).
 
@@ -541,4 +541,4 @@ The drafting session's note and its measurement scripts are in the shared notes 
 - `test004_eval_cases_probe.py` (§10.3);
 - `test004_refs_check.py` (§5.4, §9).
 
-Next: the product owner decides items 9–13; then `TEST-004` is implemented in its own session.
+Next: implement `TEST-004` in its own session (all items decided, 2026-12-07). The first evaluation run needs the product owner's opt-in key (D103, D124).
