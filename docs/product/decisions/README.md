@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D122. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D123. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -122,6 +122,7 @@
 - D120: [VS-03 browser: "Ask again"](D120-vs03-browser-ask-again.md) — an out-of-date proposal's Ask again fills the request box as a follow-up with the same text; nothing is sent until Send (approved from UI-005 proposal 6, 2026-12-07).
 - D121: [VS-03 server-time ceilings for a proposal](D121-vs03-proposal-server-time-ceilings.md) — a 20-step proposal on the reference house: create, preview, views, and commit each gated at 10 s; the worst create (3 attempts, `invalid`) reported, not gated (approved from TEST-004 item 9, 2026-12-07).
 - D122: [VS-03 the proposal list page's size case](D122-vs03-proposal-list-page-size.md) — the true largest page (100 summaries of 2,000 six-byte characters, 1,244,991 bytes) gated at 2 MB, reported at 62%; the plain-ASCII page of 100 (94% of 256 KiB) reported, not gated (approved from TEST-004 item 10, 2026-12-07).
+- D123: [VS-03 browser timings for proposals](D123-vs03-proposal-browser-timings.md) — Approve until the head's views show is gated at D063's 10 s (37% in CI); the three Send timings are reported, not gated (approved from TEST-004 item 11, 2026-12-07).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
