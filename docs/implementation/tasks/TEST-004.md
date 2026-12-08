@@ -1,6 +1,6 @@
 # TEST-004 — VS-03 traceability, the golden scenario's proposals, sequences, budgets, and the evaluation run
 
-**Status:** Drafted (2026-12-07); waiting for the product owner's decisions (§14). Nothing here is implemented.  
+**Status:** Drafted (2026-12-07). Routine items 1–8 were approved together (2026-12-07); judgment items 9–13 are being decided one at a time (§14). Nothing here is implemented.  
 **Owner module:** tests and tooling: `backend/tests/`, `frontend/tests/`, `frontend/e2e/`, `tests/vectors/scenarios/`, `docs/implementation/acceptance-tests/`. No product code changes. One architecture document gains a bullet list of the VS-03 contract checks, with sentences taken from vs-03.md §17 (§5.3).  
 **Slice:** VS-03 ([vs-03.md](../acceptance-tests/vs-03.md), agreed 2026-12-06)  
 **Depends on:** `MODEL-007`, `AI-001`, `API-002`, `API-003`, and `UI-005` (all done). UI-005 is in PR #33 (branch `claude/implement-ui-005-797318`, `29d4c52`), whose CI passed all four jobs; `main` is fast-forwarded to it before this task is implemented. Merges on its own, with CI passing (vs-03.md §19).  
@@ -494,7 +494,7 @@ All requests run on Reference House 001 v3 as created (straw bale, 36' × 24', 2
 
 ## 14. Proposals for approval
 
-**Routine** (they follow from vs-03.md items 9–15 and §17, D063, D090, D055, D095, D098, D103, D104, and the TEST-002 and TEST-003 patterns; they can be approved together):
+**Routine** (they follow from vs-03.md items 9–15 and §17, D063, D090, D055, D095, D098, D103, D104, and the TEST-002 and TEST-003 patterns; they can be approved together). **All eight approved together (2026-12-07).**
 
 1. **Matrix and check** (§5.1, §5.2): `vs-03-traceability.md` with 20 AC rows and 7 contract rows, checked against vs-03.md's IDs and wording with a count guard of 27, reusing TEST-003's generalized check.
 2. **Contract checks as bullets** (§5.3): vs-03.md §17's contract tests and properties as `AIP-1` to `AIP-7` in a new ai-proposals.md §13, with the sentences kept.
