@@ -593,11 +593,15 @@ Local, on an Apple A18 Pro, memory store, `uv run pytest tests/test_budgets.py -
 
 **Reported under D063's rule (sizes over half their ceiling):** the reference house's stud infill candidate `plan2d` at 57% (new) and `mesh3d` at 85% (the payload D090 already reports at 84%), the named wall case's 20-step candidate mesh at 63%, and the largest list page at 62% (D122 expected this). The record sizes differ slightly from §8.4's (60,798 B) because the failed attempts carry 27 fit details each (a 10'-0" width), the most measured on the reference house, rather than 24.
 
+### 17.4.1 Local `check.sh`
+
+The backend suite ran 1,471 tests in 27 min 47 s; one failed, `test_proposals.py::test_always_consequential[memory-store-source]`, a pre-existing flake that this task did not touch (it passed on rerun): it tampers a preview token by replacing the signature's last two base64 characters with `AA`, and when the signature already ends in `A` followed by `A`–`D` (about 1 run in 1,024; the last character carries only 4 bits) the "tampered" token still verifies. Reported as a follow-up, to be fixed in its own change. Every other step passed: the drift checks, the vectors, the frontend checks and build, and Playwright (37 passed).
+
 CI_RESULTS
 
 ### 17.5 The browser (item 11, D123)
 
-`proposals.spec.ts`'s "Remove every window" Approve case is now run five times (one project each) and its median gated at 10 s; the three Send timings stay printed. Locally (with other runs on the machine): runs 4,077, 4,212, 3,985, 4,068, and 4,030 ms, median 4,068 ms (41%). The case's title gained ", within 10 s (D123)" in place of "(reported)".
+`proposals.spec.ts`'s "Remove every window" Approve case is now run five times (one project each) and its median gated at 10 s; the three Send timings stay printed. Locally, in the full Playwright run (37 passed): runs 3,153, 3,145, 3,165, 3,218, and 3,168 ms, median 3,165 ms (32%); with other runs sharing the machine, 4,068 ms (41%). The case's title gained ", within 10 s (D123)" in place of "(reported)".
 
 ### 17.6 The evaluation tooling (item 7, D124)
 
