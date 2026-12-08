@@ -597,7 +597,31 @@ Local, on an Apple A18 Pro, memory store, `uv run pytest tests/test_budgets.py -
 
 The backend suite ran 1,471 tests in 27 min 47 s; one failed, `test_proposals.py::test_always_consequential[memory-store-source]`, a pre-existing flake that this task did not touch (it passed on rerun): it tampers a preview token by replacing the signature's last two base64 characters with `AA`, and when the signature already ends in `A` followed by `A`–`D` (about 1 run in 1,024; the last character carries only 4 bits) the "tampered" token still verifies. Reported as a follow-up, to be fixed in its own change. Every other step passed: the drift checks, the vectors, the frontend checks and build, and Playwright (37 passed).
 
-CI_RESULTS
+### 17.4.2 CI (PR #35, run 47972974267, on `fb1b473`)
+
+All four jobs passed: backend 1,471 tests in 52 min 29 s, e2e 37 passed, frontend, vectors. Every gated time is under half its ceiling, so D063's stop-and-report rule does not apply:
+
+| Check | CI | Ceiling | Share | Local |
+|---|---|---|---|---|
+| Create / preview / views / commit, 20 steps, reference house (D121) | 3,432 / 3,584 / 3,582 / 3,708 ms | 10 s | 34–37% | 22–27% |
+| Browser: Approve until the head's views show the result, "Remove every window" (D123) | 4,258 ms | 10 s | 43% | 32% |
+| Worst create, 3 × 20 steps, `invalid` (reported) | 9,802 ms | 10 s | 98% (reported) | 61% |
+| Named wall case, 20 steps: create / preview / views / commit (D125, one run) | 29.8 / 29.9 / 29.3 / 30.5 s | — | reported | 16–18 s |
+| Largest frame, 9 steps: create / preview / views / commit (D125, one run) | 9.5 / 9.7 / 9.3 / 10.2 s | — | reported | 4.8–6.4 s |
+
+The sizes match the local ones (the named wall case's candidate mesh is 1,263,214 B in CI against 1,265,191 B locally, still 63%). CI ran 1.4–1.6× slower than locally, as PR #33's run did (the reference-house width-edit preview is 284 ms here against 268 ms there).
+
+**Reported:**
+- **The worst create is at 98% of 10 s in CI.** It is not gated (D121 gates the 20-step create, which has one attempt), but a 20-step reply that fails three times takes nearly the whole ceiling on the server, before any provider time.
+- **The largest frame's 9-step proposal is at about the ceiling in CI**, as D125 expected for proposals on large houses (the roadmap's open item).
+
+**CI time.** The proposal sequences ran in **7 min 53 s** in CI (40 examples; 4 min 9 s locally). The backend job took 53 min, against 21½ min for the drafting PR's run (47960752399). That run had a faster runner: the same untouched files ran about 1.5× faster there, and its width-edit preview was 160 ms. Measured at this run's speed, this task adds about 18 minutes:
+- the proposal sequences, about 8 min;
+- the proposal budgets, about 8 min;
+- the longer golden scenario, about 1½ min;
+- the evaluation tooling's tests, about ½ min.
+
+The `ci` profile's 40 examples were agreed (§7.4) at an estimated 1.5–2 minutes; the measured cost is about four times that in CI. Reducing it (for example 20 examples in CI, 40 on demand) would be a change to the agreed item, so it is left as written and reported here.
 
 ### 17.5 The browser (item 11, D123)
 
