@@ -1,6 +1,6 @@
 # D098 — VS-03 accepting the AI's quality: deterministic gates and a reported evaluation set
 
-**Status:** Confirmed  
+**Status:** Confirmed. The final list, its expected outcomes, and three runs per request are fixed by [D124](D124-vs03-evaluation-set.md) (2026-12-07)  
 **Date:** 2026-12-06  
 **Scope:** How VS-03 decides that the AI is good enough, given that its output is not deterministic. Chosen as the recommendation of the [VS-03 scope proposal](../../implementation/acceptance-tests/vs-03.md) §14 (proposal 8), within [D091](D091-vs03-slice-boundary.md)–[D097](D097-vs03-invalid-partial-unsupported.md).
 
