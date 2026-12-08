@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D120. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D121. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -120,6 +120,7 @@
 - D118: [VS-03 browser: when the AI is off](D118-vs03-browser-ai-off.md) — no request box; no panel without stored proposals; otherwise the list and cards stay reviewable and approvable; refines D111 (approved from UI-005 proposal 4, 2026-12-07).
 - D119: [VS-03 browser: waiting for the AI](D119-vs03-browser-waiting-for-the-ai.md) — no cancel; elapsed seconds while the rest of the workspace works; network failures retried with the same request key; Try again after other failures (approved from UI-005 proposal 5, 2026-12-07).
 - D120: [VS-03 browser: "Ask again"](D120-vs03-browser-ask-again.md) — an out-of-date proposal's Ask again fills the request box as a follow-up with the same text; nothing is sent until Send (approved from UI-005 proposal 6, 2026-12-07).
+- D121: [VS-03 server-time ceilings for a proposal](D121-vs03-proposal-server-time-ceilings.md) — a 20-step proposal on the reference house: create, preview, views, and commit each gated at 10 s; the worst create (3 attempts, `invalid`) reported, not gated (approved from TEST-004 item 9, 2026-12-07).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
