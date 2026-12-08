@@ -1,6 +1,6 @@
 # TEST-004 — VS-03 traceability, the golden scenario's proposals, sequences, budgets, and the evaluation run
 
-**Status:** Drafted (2026-12-07). Routine items 1–8 were approved together (2026-12-07). Judgment item 9 was approved as recommended ([D121](../../product/decisions/D121-vs03-proposal-server-time-ceilings.md)); items 10–13 are being decided one at a time (§14). Nothing here is implemented.  
+**Status:** Drafted (2026-12-07). Routine items 1–8 were approved together (2026-12-07). Judgment items 9 and 10 were approved as recommended ([D121](../../product/decisions/D121-vs03-proposal-server-time-ceilings.md), [D122](../../product/decisions/D122-vs03-proposal-list-page-size.md)); items 11–13 are being decided one at a time (§14). Nothing here is implemented.  
 **Owner module:** tests and tooling: `backend/tests/`, `frontend/tests/`, `frontend/e2e/`, `tests/vectors/scenarios/`, `docs/implementation/acceptance-tests/`. No product code changes. One architecture document gains a bullet list of the VS-03 contract checks, with sentences taken from vs-03.md §17 (§5.3).  
 **Slice:** VS-03 ([vs-03.md](../acceptance-tests/vs-03.md), agreed 2026-12-06)  
 **Depends on:** `MODEL-007`, `AI-001`, `API-002`, `API-003`, and `UI-005` (all done). UI-005 is in PR #33 (branch `claude/implement-ui-005-797318`, `29d4c52`), whose CI passed all four jobs; `main` is fast-forwarded to it before this task is implemented. Merges on its own, with CI passing (vs-03.md §19).  
@@ -347,7 +347,7 @@ A whole views response holds two payloads (about 374 kB for the stud infill cand
 
 Each case prints its bytes. The stud infill candidate's mesh (85%) is the same payload D090 already reports at 84%.
 
-**Item 10 (Your judgment): the list page.** D105 bounds request text in **characters**, so a summary's bytes vary sixfold with the characters used. Unlike D090's walls, the page has a true largest case: 100 summaries (the route's maximum `limit`), each with a 2,000-character request of the costliest allowed character.
+**Item 10 (Your judgment; approved as recommended, [D122](../../product/decisions/D122-vs03-proposal-list-page-size.md)): the list page.** D105 bounds request text in **characters**, so a summary's bytes vary sixfold with the characters used. Unlike D090's walls, the page has a true largest case: 100 summaries (the route's maximum `limit`), each with a 2,000-character request of the costliest allowed character.
 
 **Recommendation:** gate that true largest page at **2 MB** (62%, reported under D063's rule). Also report the ASCII page of 100 against 256 KiB (94%) without gating it.
 
@@ -508,7 +508,7 @@ All requests run on Reference House 001 v3 as created (straw bale, 36' × 24', 2
 **Your judgment** (one at a time, in this order; approved items are recorded from **D121**):
 
 9. **Server-time ceilings** (§8.2). **Approved as recommended: [D121](../../product/decisions/D121-vs03-proposal-server-time-ceilings.md) (2026-12-07).** A 20-step proposal on the reference house, with create, preview, views, and commit each gated at **10 s** (about 30–35% expected in CI); the worst create (3 attempts, `invalid`) reported, not gated. *Alternatives:* 5 s, which would stop at once under D063's rule; gate the 19-step scripted proposal; gate the worst create at 20 s.
-10. **The list page's size case** (§8.4): the true largest page (100 summaries of 2,000 costliest characters) gated at **2 MB** (62%, reported), and the ASCII page of 100 reported against 256 KiB (94%). *Alternatives:* gate the ASCII page at 256 KiB; gate only the default page of 50; a product change bounding text in bytes or a smaller maximum `limit`.
+10. **The list page's size case** (§8.4). **Approved as recommended: [D122](../../product/decisions/D122-vs03-proposal-list-page-size.md) (2026-12-07).** The true largest page (100 summaries of 2,000 costliest characters) gated at **2 MB** (62%, reported), and the ASCII page of 100 reported against 256 KiB (94%). *Alternatives:* gate the ASCII page at 256 KiB; gate only the default page of 50; a product change bounding text in bytes or a smaller maximum `limit`.
 11. **Browser timings** (§8.5): gate **Approve → head's views at 10 s** (37% in CI); keep the three Send timings reported (Send → views is 87% of 10 s). *Alternatives:* report all four; gate all four; new e2e cases on a 1-step proposal.
 12. **The evaluation set** (§10.1): the 20 requests with their expected outcomes, including the two-answer rule for request 7 and the claim scan, each run **3 times**. *Alternatives:* D098's strawman only; one run per request; a larger set after the bar is set.
 13. **Large houses** (§8.3): 20-step proposals on D090's named wall case (about 15–20 s per server call locally) and 9-step ones on D063's largest frame (about 5 s) are **printed, not gated**. The finding that such requests can pass the 60 s deadline is recorded as a roadmap limitation and raised as a **product question** (a size-dependent step cap, asynchronous proposals, or a longer deadline). *Alternatives:* gate them, which fails today; leave the finding in this file only.
