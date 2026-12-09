@@ -1,0 +1,8 @@
+{
+ "source": "Written from ASCE's documentation, not recorded (no license yet; SITE-001 §15): the shape of the sample snow reply on ASCE's Hazard Tool API page and the fields of the 'Hazard Tool API Documentation' PDF (2025-02-04), read 2026-12-09. `snowResults` not an array of {key, value}: an unrecognized shape.",
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"requestInfo\": {\"url\": \"https://api-hazard.asce.org/v1/snow?lat=44.2622&lon=-72.5809&standardsVersion=7-22&riskLevel=2&token=TOKEN-REDACTED\"}, \"snow\": {\"snowResults\": {\"riskCategory2\": \"50\"}}}"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "source": "Recorded from the USGS Elevation Point Query Service (epqs.nationalmap.gov/v1/json, no key) on 2026-12-09 at Mount Mansfield's summit, a public landmark and a stand-in row (SITE-001 §7.5); headers trimmed to Content-Type.",
+ "request": {
+  "x": "-72.8143",
+  "y": "44.5438",
+  "wkid": "4326",
+  "units": "Meters",
+  "includeDate": "false"
+ },
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"location\":{\"x\":-72.8143,\"y\":44.5438,\"spatialReference\":{\"wkid\":4326,\"latestWkid\":4326}},\"locationId\":0,\"value\":\"1337.618408203\",\"rasterId\":72562,\"resolution\":1}"
+ }
+}

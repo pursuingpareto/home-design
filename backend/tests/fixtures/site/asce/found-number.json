@@ -1,0 +1,8 @@
+{
+ "source": "Written from ASCE's documentation, not recorded (no license yet; SITE-001 §15): the shape of the sample snow reply on ASCE's Hazard Tool API page and the fields of the 'Hazard Tool API Documentation' PDF (2025-02-04), read 2026-12-09. As found-string, with `riskCategory2` as a JSON number (the sample mixes strings and numbers).",
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"requestInfo\": {\"url\": \"https://api-hazard.asce.org/v1/snow?lat=44.2622&lon=-72.5809&standardsVersion=7-22&riskLevel=2&token=TOKEN-REDACTED\", \"currentMonthlyRequestNumber\": \"69/1000\"}, \"snow\": {\"noSnowFeatures\": false, \"isNewHampshire_7_16\": false, \"state\": \"VT\", \"snowResults\": [{\"key\": \"mri20yr\", \"value\": \"31.0\"}, {\"key\": \"elevation\", \"value\": \"165.11\"}, {\"key\": \"winterWind\", \"value\": 0.35}, {\"key\": \"alaska\", \"value\": null}, {\"key\": \"riskCategory2\", \"value\": 50}]}}"
+ }
+}

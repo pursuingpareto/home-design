@@ -1,0 +1,14 @@
+{
+ "source": "Recorded from the USGS Elevation Point Query Service (epqs.nationalmap.gov/v1/json, no key) on 2026-12-09 at the Vermont State House, with `y` left out, a public landmark and a stand-in row (SITE-001 §7.5); headers trimmed to Content-Type. HTTP 400; the adapter always sends every parameter, so this recording stands for any 400.",
+ "request": {
+  "x": "-72.5809",
+  "wkid": "4326",
+  "units": "Meters",
+  "includeDate": "false"
+ },
+ "response": {
+  "status": 400,
+  "content_type": "application/json",
+  "body": " {\"errorMessage\" : \"[BadRequest] missing parameters\"}"
+ }
+}

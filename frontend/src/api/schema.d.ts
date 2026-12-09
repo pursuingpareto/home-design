@@ -242,6 +242,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The project's private site, or null (SITE-001 §6.2) */
+        get: operations["getSite"];
+        /** Set or replace the project's private site and look up its snow load and elevation once (SITE-001 §6.1) */
+        put: operations["setSite"];
+        post?: never;
+        /** Delete the project's site and its results; a repeated delete is harmless (SITE-001 §6.3) */
+        delete: operations["deleteSite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which services the site lookup uses, for the disclosure, and its limit (SITE-001 §6.5) */
+        get: operations["getSiteLookupStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2503,6 +2539,35 @@ export interface components {
              */
             type: "SetOpening";
         };
+        /**
+         * SetSiteRequest
+         * @description The project's private site (SITE-001 §6.1; D131): both keys required, JSON numbers, stored as sent.
+         * @example {
+         *       "latitude": 44.2622,
+         *       "longitude": -72.5809
+         *     }
+         */
+        SetSiteRequest: {
+            /**
+             * Latitude
+             * @description Degrees, WGS 84.
+             */
+            latitude: number;
+            /**
+             * Longitude
+             * @description Degrees, WGS 84.
+             */
+            longitude: number;
+        };
+        /** SetSiteResponse */
+        SetSiteResponse: {
+            /**
+             * Looked Up
+             * @description The results this request looked up rather than reused (D143); may be empty.
+             */
+            looked_up: ("snow" | "elevation")[];
+            site: components["schemas"]["Site"];
+        };
         /** SetStoryHeights */
         SetStoryHeights: {
             args: components["schemas"]["StoryHeightsArgs"];
@@ -2574,6 +2639,160 @@ export interface components {
              * @enum {string}
              */
             type: "SetWallAssembly";
+        };
+        /**
+         * Site
+         * @description Owner-only; outside the design, its history, and the AI's context (D131, D146).
+         */
+        Site: {
+            elevation: components["schemas"]["SiteElevation"];
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Set At */
+            set_at: string;
+            snow: components["schemas"]["SiteSnow"];
+        };
+        /**
+         * SiteElevation
+         * @description The site's elevation, or why there is none (SITE-001 §7.3). Shown and recorded, not used in loads.
+         */
+        SiteElevation: {
+            /** Elevation M */
+            elevation_m: number | null;
+            /** Reason */
+            reason: ("not_configured" | "service_failed" | "no_value" | "unrecognized_reply") | null;
+            reported: components["schemas"]["SiteReported"] | null;
+            /** Retrieved At */
+            retrieved_at: string;
+            source: components["schemas"]["SiteResultSource"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "not_available";
+        };
+        /** SiteElevationService */
+        SiteElevationService: {
+            /** Available */
+            available: boolean;
+            /**
+             * Provider
+             * @description `usgs-epqs` or `standin`; null when not configured.
+             */
+            provider: string | null;
+            /**
+             * Provider Name
+             * @description The name the disclosure shows: `USGS Elevation Point Query Service` or `Test stand-in`.
+             */
+            provider_name: string | null;
+            /** Test Values */
+            test_values: boolean;
+        };
+        /**
+         * SiteLookupStatus
+         * @description What the disclosure names and whether values are test values (SITE-001 §6.5, §11).
+         */
+        SiteLookupStatus: {
+            elevation: components["schemas"]["SiteElevationService"];
+            /**
+             * Lookups Per Hour
+             * @description Lookups per actor per hour (D145).
+             */
+            lookups_per_hour: number;
+            snow: components["schemas"]["SiteSnowService"];
+        };
+        /** SiteReported */
+        SiteReported: {
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "psf" | "m";
+            /**
+             * Value
+             * @description Exactly as the service gave it, as text.
+             */
+            value: string;
+        };
+        /** SiteResponse */
+        SiteResponse: {
+            site: components["schemas"]["Site"] | null;
+        };
+        /** SiteResultSource */
+        SiteResultSource: {
+            /**
+             * Provider
+             * @description `asce-hazard-tool`, `usgs-epqs`, `standin`, or `none`.
+             */
+            provider: string;
+            /**
+             * Test Values
+             * @description True for the stand-ins: test values, not real data (D142).
+             */
+            test_values: boolean;
+            /** Version */
+            version: string;
+        };
+        /**
+         * SiteSnow
+         * @description ASCE 7-22's ground snow load for Risk Category II, or why there is none (SITE-001 §7.3; D144).
+         */
+        SiteSnow: {
+            /**
+             * Ground Snow Load Kpa
+             * @description `found` only: the reported psf converted exactly, rounded once.
+             */
+            ground_snow_load_kpa: number | null;
+            /** Reason */
+            reason: ("case_study" | "alaska_local_values" | "not_configured" | "service_failed" | "limit_at_service" | "no_value" | "unrecognized_reply") | null;
+            reported: components["schemas"]["SiteReported"] | null;
+            /** Retrieved At */
+            retrieved_at: string;
+            /**
+             * Risk Category
+             * @constant
+             */
+            risk_category: 2;
+            source: components["schemas"]["SiteResultSource"];
+            /**
+             * Standard
+             * @constant
+             */
+            standard: "ASCE/SEI 7-22";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "unsupported" | "not_available";
+        };
+        /** SiteSnowService */
+        SiteSnowService: {
+            /** Available */
+            available: boolean;
+            /**
+             * Provider
+             * @description `asce-hazard-tool` or `standin`; null when not configured.
+             */
+            provider: string | null;
+            /**
+             * Provider Name
+             * @description The name the disclosure shows: `ASCE Hazard Tool` or `Test stand-in`.
+             */
+            provider_name: string | null;
+            /**
+             * Risk Category
+             * @constant
+             */
+            risk_category: 2;
+            /**
+             * Standard
+             * @constant
+             */
+            standard: "ASCE/SEI 7-22";
+            /** Test Values */
+            test_values: boolean;
         };
         /**
          * Semantic building snapshot (model schema version 3)
@@ -4215,6 +4434,221 @@ export interface operations {
             };
             /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The site. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteResponse"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    setSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The site's coordinates. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSiteRequest"];
+            };
+        };
+        responses: {
+            /** @description The stored site. A failed lookup is a stored `not_available` result, never an error. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetSiteResponse"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description SITE_LOOKUP_LIMITED: the caller's site-lookup limit is reached; `Retry-After` gives the seconds to wait; nothing is stored (D145). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    deleteSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted, or there was no site. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getSiteLookupStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteLookupStatus"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

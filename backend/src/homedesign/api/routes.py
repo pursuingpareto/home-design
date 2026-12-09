@@ -38,6 +38,10 @@ from .models import (
     ProposalViews,
     RejectProposalRequest,
     RevisionList,
+    SetSiteRequest,
+    SetSiteResponse,
+    SiteLookupStatus,
+    SiteResponse,
 )
 
 router = APIRouter(prefix="/api/v1")
@@ -67,7 +71,7 @@ def _body(component: str, description: str) -> dict[str, Any]:
     return {"requestBody": {"required": True, "description": description, "content": {"application/json": {"schema": schema}}}}
 
 
-REQUEST_COMPONENTS = (Command, CreateProjectRequest, CommitRequest, CreateProposalRequest, RejectProposalRequest)  # added by openapi.py
+REQUEST_COMPONENTS = (Command, CreateProjectRequest, CommitRequest, CreateProposalRequest, RejectProposalRequest, SetSiteRequest)  # added by openapi.py
 
 # --- plumbing -------------------------------------------------------------------------
 
@@ -348,3 +352,58 @@ async def get_proposal_views(request: Request, project_id: str, proposal_id: str
 async def get_ai_status(request: Request) -> Response:
     _actor(request)
     return JSONResponse(request.app.state.ai_status)
+
+
+# --- the private site (SITE-001 §6; analysis.md §2) ------------------------------------------------------
+
+
+@router.put(
+    "/projects/{project_id}/site",
+    operation_id="setSite",
+    summary="Set or replace the project's private site and look up its snow load and elevation once (SITE-001 §6.1)",
+    responses={
+        200: {"model": SetSiteResponse, "description": "The stored site. A failed lookup is a stored `not_available` result, never an error."},
+        **_errors(401, 404, 415, 422),
+        429: {"model": ErrorEnvelope, "description": "SITE_LOOKUP_LIMITED: the caller's site-lookup limit is reached; `Retry-After` gives the seconds to wait; nothing is stored (D145)."},
+    },
+    openapi_extra=_body("SetSiteRequest", "The site's coordinates."),
+)
+async def set_site(request: Request, project_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    body = await read_json(request)
+    return JSONResponse(await _run(_service(request).set_site, project_id, body, actor_id=actor, now=_now(request)))
+
+
+@router.get(
+    "/projects/{project_id}/site",
+    operation_id="getSite",
+    summary="The project's private site, or null (SITE-001 §6.2)",
+    responses={200: {"model": SiteResponse, "description": "The site."}, **_errors(401, 404)},
+)
+async def get_site(request: Request, project_id: str) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse({"site": await _run(_service(request).get_site, project_id)})
+
+
+@router.delete(
+    "/projects/{project_id}/site",
+    status_code=204,
+    operation_id="deleteSite",
+    summary="Delete the project's site and its results; a repeated delete is harmless (SITE-001 §6.3)",
+    responses={204: {"description": "Deleted, or there was no site."}, **_errors(401, 404)},
+)
+async def delete_site(request: Request, project_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    await _run(_service(request).delete_site, project_id, actor_id=actor)
+    return Response(status_code=204)
+
+
+@router.get(
+    "/site-lookup",
+    operation_id="getSiteLookupStatus",
+    summary="Which services the site lookup uses, for the disclosure, and its limit (SITE-001 §6.5)",
+    responses={200: {"model": SiteLookupStatus, "description": "The status."}, **_errors(401)},
+)
+async def get_site_lookup_status(request: Request) -> Response:
+    _actor(request)
+    return JSONResponse(_service(request).site_status())

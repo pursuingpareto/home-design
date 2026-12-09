@@ -1,0 +1,15 @@
+{
+ "source": "Recorded from the USGS Elevation Point Query Service (epqs.nationalmap.gov/v1/json, no key) on 2026-12-09 at the Vermont State House, a public landmark and a stand-in row (SITE-001 §7.5); headers trimmed to Content-Type. Edited: `value` replaced with \"0.000000000\", the reply the service gave for a coastal water point while SITE-001 was drafted (§3.1); the location is the State House's.",
+ "request": {
+  "x": "-72.5809",
+  "y": "44.2622",
+  "wkid": "4326",
+  "units": "Meters",
+  "includeDate": "false"
+ },
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"location\":{\"x\":-72.5809,\"y\":44.2622,\"spatialReference\":{\"wkid\":4326,\"latestWkid\":4326}},\"locationId\":0,\"value\":\"0.000000000\",\"rasterId\":92344,\"resolution\":1}"
+ }
+}

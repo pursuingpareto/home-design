@@ -6,6 +6,7 @@ Python backend for the Home Design Platform. It contains:
 - the `assemblies` module: the wall rule `vs02b-walls-1` and the template's assembly definitions ([ASM-001](../docs/implementation/tasks/ASM-001.md));
 - the `project` module ([MODEL-004](../docs/implementation/tasks/MODEL-004.md));
 - the artifact, geometry, and estimating modules ([ART-001](../docs/implementation/tasks/ART-001.md), [GEOM-001](../docs/implementation/tasks/GEOM-001.md), [EST-001](../docs/implementation/tasks/EST-001.md));
+- the `site` module: the private site's one site-load lookup, with the ASCE Hazard Tool and USGS adapters and offline stand-ins ([SITE-001](../docs/implementation/tasks/SITE-001.md), [analysis.md](../docs/architecture/analysis.md) §2); off unless `HOMEDESIGN_SITE_SNOW` and `HOMEDESIGN_SITE_ELEVATION` are set (`scripts/dev.sh` uses the stand-ins); its tests replay fixtures and never use the network;
 - the HTTP API ([API-001](../docs/implementation/tasks/API-001.md)).
 
 Together they provide the authoritative Pydantic schema for model schema version 3 snapshots (D028, D055), five-stage validation (D035, D046), the `vs02-frame-1` and `vs02b-walls-1` generators, RFC 8785 canonical serialization (D029, D030), typed commands, PostgreSQL revision persistence with concurrency, idempotency, and preview tokens, the four derived artifacts, and the `/api/v1` HTTP API. The browser client is in [`frontend/`](../frontend/README.md) ([UI-001](../docs/implementation/tasks/UI-001.md)).

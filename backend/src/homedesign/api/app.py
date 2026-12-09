@@ -26,6 +26,7 @@ from homedesign.ai.settings import AiSettings, build_engine
 from homedesign.model.validation import Issue
 from homedesign.project import MemoryStore, ProjectService, ProposalService, StoreProposalSource
 from homedesign.project.errors import ProjectError
+from homedesign.site import SiteLookup, SiteSettings, build_lookup, quiet_http_loggers
 
 from .auth import Authenticator, DevTokenAuthenticator
 from .settings import Settings
@@ -149,11 +150,15 @@ def create_app(
     ai_settings: AiSettings | None = None,
     ai_engine: Any = _FROM_SETTINGS,  # tests: a scripted or fake engine, or None for the AI off
     ai_limiter: RequestLimiter | None = None,  # tests: a limiter with its own clock
+    site_settings: SiteSettings | None = None,
+    site_lookup: SiteLookup | None = None,  # tests: fake providers, a limiter with its own clock
 ) -> FastAPI:
     """Build the API. Settings come from the environment unless given; startup fails on invalid ones.
 
     The AI's settings are read once (``AiSettings.from_env()``), and an ``AiConfigError`` propagates, so
     the server refuses to start (API-002 §9.2). One engine and one request limiter serve the process (D104).
+    The site lookup's settings are read the same way (``SiteSettings.from_env()``; SITE-001 §7.6), and the
+    HTTP clients' loggers are set to WARNING: they log request URLs, which carry coordinates (§9).
     """
     from .openapi import install_openapi
     from .routes import router
@@ -162,6 +167,8 @@ def create_app(
     ai_settings = ai_settings or AiSettings.from_env()
     engine = build_engine(ai_settings) if ai_engine is _FROM_SETTINGS else ai_engine
     limiter = ai_limiter or SlidingWindowLimiter(ai_settings.requests_per_hour)
+    quiet_http_loggers()
+    site = site_lookup or build_lookup(site_settings or SiteSettings.from_env())
     if store is None:
         if settings.store == "memory":
             store = MemoryStore()
@@ -179,7 +186,7 @@ def create_app(
         openapi_url="/openapi.json",
     )
     extra = {"project_id_factory": project_id_factory} if project_id_factory else {}
-    app.state.service = ProjectService(store, token_key=settings.preview_key, registry=registry, proposals=StoreProposalSource(), **extra)
+    app.state.service = ProjectService(store, token_key=settings.preview_key, registry=registry, proposals=StoreProposalSource(), site=site, **extra)
     app.state.proposals = ProposalService(app.state.service, engine=engine, limiter=limiter)
     app.state.ai_status = ai_status(ai_settings, engine)
     app.state.authenticator = authenticator or DevTokenAuthenticator(settings.dev_tokens)
@@ -192,7 +199,7 @@ def create_app(
         app.add_middleware(
             CORSMiddleware,
             allow_origins=list(settings.cors_origins),
-            allow_methods=["GET", "POST", "PUT"],
+            allow_methods=["GET", "POST", "PUT", "DELETE"],
             allow_headers=["Authorization", "Content-Type"],
             expose_headers=[REQUEST_ID_HEADER],
         )

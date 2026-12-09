@@ -79,6 +79,9 @@ class Api:
         assert UUID_RE.match(request_id), response.headers
         documented = _operation(method, path)["responses"]
         spec = documented.get(str(response.status_code)) or documented["default"]
+        if response.status_code == 204:  # no content (SITE-001 §6.3: DELETE …/site)
+            assert "content" not in spec and response.content == b"", response.content
+            return response
         body = response.json()
         jsonschema.Draft202012Validator(schema_for(spec["content"]["application/json"]["schema"]["$ref"])).validate(body)
         if response.status_code >= 400:
@@ -94,6 +97,9 @@ class Api:
 
     def put(self, path, body=None, **kw):
         return self.call("PUT", path, json_body=body, **kw)
+
+    def delete(self, path, **kw):
+        return self.call("DELETE", path, **kw)
 
     # VS-01 flow helpers
     def create(self, token="tok-a") -> str:
@@ -141,13 +147,15 @@ class NeverLimits:
         return None
 
 
-def make_api(store, registry=None, *, tokens: dict[str, str] | None = None, project_id_factory=None, ai_engine: Any = None, ai_limiter: Any = None) -> Api:
+def make_api(store, registry=None, *, tokens: dict[str, str] | None = None, project_id_factory=None, ai_engine: Any = None, ai_limiter: Any = None,
+             site_lookup: Any = None) -> Api:
     """``ai_engine`` and ``ai_limiter`` are passed to the app only when given (TEST-004 §6.3); otherwise the AI is
     built from the environment, which is off in tests."""
     clock = Clock()
     settings = Settings(preview_key=KEY, store="memory", dev_tokens=tokens or TOKENS)
     ai = ({"ai_engine": ai_engine} if ai_engine is not None else {}) | ({"ai_limiter": ai_limiter} if ai_limiter is not None else {})
-    return Api(create_app(settings, store=store, registry=registry, clock=clock, project_id_factory=project_id_factory, **ai), clock)
+    site = {"site_lookup": site_lookup} if site_lookup is not None else {}  # otherwise from the environment: `none` in tests
+    return Api(create_app(settings, store=store, registry=registry, clock=clock, project_id_factory=project_id_factory, **ai, **site), clock)
 
 
 def book(**prices):

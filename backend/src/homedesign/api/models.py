@@ -50,6 +50,15 @@ class RejectProposalRequest(_Strict):
     """An empty object (API-002 §7.3)."""
 
 
+class SetSiteRequest(_Strict):
+    """The project's private site (SITE-001 §6.1; D131): both keys required, JSON numbers, stored as sent."""
+
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [{"latitude": 44.2622, "longitude": -72.5809}]})  # D142's test site
+
+    latitude: float = Field(ge=-90, le=90, description="Degrees, WGS 84.")
+    longitude: float = Field(ge=-180, le=180, description="Degrees, WGS 84.")
+
+
 # --- responses ------------------------------------------------------------------------
 
 
@@ -320,3 +329,86 @@ class AiStatus(_Strict):
     provider: str | None = Field(description="The provider the browser names (`Anthropic`); null for the scripted engine and when off.")
     model: str | None
     requests_per_hour: int | None
+
+
+# --- the private site (SITE-001 §6; analysis.md §2) ------------------------------------------------------
+
+SiteResultStatus = Literal["found", "unsupported", "not_available"]
+
+
+class SiteReported(_Strict):
+    value: str = Field(description="Exactly as the service gave it, as text.")
+    unit: Literal["psf", "m"]
+
+
+class SiteResultSource(_Strict):
+    provider: str = Field(description="`asce-hazard-tool`, `usgs-epqs`, `standin`, or `none`.")
+    version: str
+    test_values: bool = Field(description="True for the stand-ins: test values, not real data (D142).")
+
+
+class SiteSnow(_Strict):
+    """ASCE 7-22's ground snow load for Risk Category II, or why there is none (SITE-001 §7.3; D144)."""
+
+    status: SiteResultStatus
+    reason: Literal["case_study", "alaska_local_values", "not_configured", "service_failed", "limit_at_service", "no_value", "unrecognized_reply"] | None
+    standard: Literal["ASCE/SEI 7-22"]
+    risk_category: Literal[2]
+    ground_snow_load_kpa: float | None = Field(description="`found` only: the reported psf converted exactly, rounded once.")
+    reported: SiteReported | None
+    source: SiteResultSource
+    retrieved_at: str
+
+
+class SiteElevation(_Strict):
+    """The site's elevation, or why there is none (SITE-001 §7.3). Shown and recorded, not used in loads."""
+
+    status: Literal["found", "not_available"]
+    reason: Literal["not_configured", "service_failed", "no_value", "unrecognized_reply"] | None
+    elevation_m: float | None
+    reported: SiteReported | None
+    source: SiteResultSource
+    retrieved_at: str
+
+
+class Site(_Strict):
+    """Owner-only; outside the design, its history, and the AI's context (D131, D146)."""
+
+    latitude: float
+    longitude: float
+    set_at: str
+    snow: SiteSnow
+    elevation: SiteElevation
+
+
+class SiteResponse(_Strict):
+    site: Site | None
+
+
+class SetSiteResponse(_Strict):
+    site: Site
+    looked_up: list[Literal["snow", "elevation"]] = Field(description="The results this request looked up rather than reused (D143); may be empty.")
+
+
+class SiteSnowService(_Strict):
+    available: bool
+    provider: str | None = Field(description="`asce-hazard-tool` or `standin`; null when not configured.")
+    provider_name: str | None = Field(description="The name the disclosure shows: `ASCE Hazard Tool` or `Test stand-in`.")
+    standard: Literal["ASCE/SEI 7-22"]
+    risk_category: Literal[2]
+    test_values: bool
+
+
+class SiteElevationService(_Strict):
+    available: bool
+    provider: str | None = Field(description="`usgs-epqs` or `standin`; null when not configured.")
+    provider_name: str | None = Field(description="The name the disclosure shows: `USGS Elevation Point Query Service` or `Test stand-in`.")
+    test_values: bool
+
+
+class SiteLookupStatus(_Strict):
+    """What the disclosure names and whether values are test values (SITE-001 §6.5, §11)."""
+
+    snow: SiteSnowService
+    elevation: SiteElevationService
+    lookups_per_hour: int = Field(description="Lookups per actor per hour (D145).")

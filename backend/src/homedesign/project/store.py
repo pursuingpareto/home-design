@@ -118,6 +118,18 @@ class ArtifactRow:
     generated_at: datetime
 
 
+@dataclass(frozen=True)
+class SiteRow:
+    """A project's private site (SITE-001 §5; D131). Replaceable and deletable; outside the audit trail."""
+
+    project_id: str
+    latitude: float = dataclasses.field(repr=False)
+    longitude: float = dataclasses.field(repr=False)
+    set_by: str
+    set_at: datetime
+    lookup: dict  # {snow, elevation}, without coordinates (§8.1)
+
+
 class StoreTx(Protocol):
     def get_project(self, project_id: str, *, lock: bool = False) -> ProjectRow | None: ...
     def list_projects(self, created_by: str) -> list[ProjectRow]: ...  # newest first, then project_id
@@ -147,6 +159,11 @@ class StoreTx(Protocol):
     def list_proposals(self, project_id: str, limit: int, before_position: int | None) -> list[tuple[ProposalRow, ProposalEventRow | None]]: ...
     def insert_proposal_event(self, row: ProposalEventRow) -> None: ...  # a second event for a proposal raises DuplicateEvent
     def get_proposal_event(self, proposal_id: str) -> ProposalEventRow | None: ...
+    # SITE-001 §5: one replaceable, deletable row per project.
+    def get_site(self, project_id: str) -> SiteRow | None: ...
+    def get_site_lookup(self, project_id: str) -> dict | None: ...  # the lookup column only (§8.1)
+    def put_site(self, row: SiteRow) -> None: ...  # insert, or replace the project's row
+    def delete_site(self, project_id: str) -> bool: ...  # whether a row existed
 
 
 class RevisionStore(Protocol):
@@ -216,6 +233,7 @@ class _MemoryTx:
         self.price_books = dict(store.price_books)
         self.proposals = dict(store.proposals)  # proposal_id -> row, in append order
         self.proposal_events = dict(store.proposal_events)  # proposal_id -> row
+        self.sites = dict(store.sites)  # project_id -> row; in the copy, so a rollback drops a write
 
     def get_project(self, project_id, *, lock=False):
         return self.projects.get(project_id)
@@ -346,6 +364,26 @@ class _MemoryTx:
     def get_proposal_event(self, proposal_id):
         return copy.deepcopy(self.proposal_events.get(proposal_id))
 
+    # --- the site (SITE-001 §5) ---
+
+    def get_site(self, project_id):
+        return copy.deepcopy(self.sites.get(project_id))
+
+    def get_site_lookup(self, project_id):
+        row = self.sites.get(project_id)
+        return None if row is None else copy.deepcopy(row.lookup)
+
+    def put_site(self, row):
+        _check_storable(row)
+        if row.project_id not in self.projects:
+            raise ValueError("a site belongs to an existing project")  # PostgreSQL: the foreign key
+        if not (-90 <= row.latitude <= 90 and -180 <= row.longitude <= 180):
+            raise ValueError("coordinates out of range")  # PostgreSQL: the range checks
+        self.sites[row.project_id] = copy.deepcopy(row)
+
+    def delete_site(self, project_id):
+        return self.sites.pop(project_id, None) is not None
+
 
 class MemoryStore:
     """Serializable in-memory store: one transaction at a time, applied atomically on success."""
@@ -359,6 +397,7 @@ class MemoryStore:
         self.price_books: dict[tuple[str, int], dict] = {}
         self.proposals: dict[str, ProposalRow] = {}
         self.proposal_events: dict[str, ProposalEventRow] = {}
+        self.sites: dict[str, SiteRow] = {}
 
     @contextmanager
     def transaction(self) -> Iterator[_MemoryTx]:
@@ -369,6 +408,7 @@ class MemoryStore:
             self.artifacts = tx.artifacts
             self.price_books = tx.price_books
             self.proposals, self.proposal_events = tx.proposals, tx.proposal_events
+            self.sites = tx.sites
 
     def corrupt_for_test(self, revision_id: str, snapshot: dict[str, Any]) -> None:
         """Test hook: replace a stored snapshot without updating its fingerprint (§8 test 14)."""

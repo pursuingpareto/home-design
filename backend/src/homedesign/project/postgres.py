@@ -20,6 +20,7 @@ from .store import (
     ProposalEventRow,
     ProposalRow,
     RevisionRow,
+    SiteRow,
 )
 
 _REVISION_COLUMNS = "revision_id, project_id, parent_revision_id, sequence, model_schema_version, snapshot, fingerprint, created_at"
@@ -281,6 +282,30 @@ class _PostgresTx:
     def get_proposal_event(self, proposal_id):
         row = self._one(f"SELECT {_EVENT_COLUMNS} FROM proposal_events WHERE proposal_id = %s", (proposal_id,))
         return _event(row) if row else None
+
+
+    # --- the site (SITE-001 §5) ---
+
+    def get_site(self, project_id):
+        row = self._one("SELECT project_id, latitude, longitude, set_by, set_at, lookup FROM sites WHERE project_id = %s", (project_id,))
+        if row is None:
+            return None
+        return SiteRow(_s(row["project_id"]), row["latitude"], row["longitude"], _s(row["set_by"]), row["set_at"], row["lookup"])
+
+    def get_site_lookup(self, project_id):
+        row = self._one("SELECT lookup FROM sites WHERE project_id = %s", (project_id,))
+        return None if row is None else row["lookup"]
+
+    def put_site(self, row):
+        self.conn.execute(
+            "INSERT INTO sites (project_id, latitude, longitude, set_by, set_at, lookup) VALUES (%s, %s, %s, %s, %s, %s)"
+            " ON CONFLICT (project_id) DO UPDATE SET latitude = EXCLUDED.latitude, longitude = EXCLUDED.longitude,"
+            " set_by = EXCLUDED.set_by, set_at = EXCLUDED.set_at, lookup = EXCLUDED.lookup",
+            (row.project_id, row.latitude, row.longitude, row.set_by, row.set_at, Jsonb(row.lookup)),
+        )
+
+    def delete_site(self, project_id):
+        return self.conn.execute("DELETE FROM sites WHERE project_id = %s", (project_id,)).rowcount > 0
 
 
 class PostgresStore:

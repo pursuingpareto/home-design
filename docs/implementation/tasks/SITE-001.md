@@ -1,6 +1,6 @@
 # SITE-001 — The private site and its one site-load lookup
 
-**Status:** Agreed (2026-12-09). Proposals 1–4 were decided as recommended, one at a time ([D143](../../product/decisions/D143-vs04-site-lookup-failures-and-repeats.md)–[D146](../../product/decisions/D146-vs04-ai-context-without-the-site.md)), and routine items 5–13 were approved together. Drafted the same day.  
+**Status:** Done (2026-12-09); implementation notes in §18. Agreed (2026-12-09). Proposals 1–4 were decided as recommended, one at a time ([D143](../../product/decisions/D143-vs04-site-lookup-failures-and-repeats.md)–[D146](../../product/decisions/D146-vs04-ai-context-without-the-site.md)), and routine items 5–13 were approved together. Drafted the same day.  
 **Owner module:** `site` (new): the site-load and elevation provider interfaces, the ASCE Hazard Tool adapter, the USGS elevation adapter, the stand-ins, the lookup, its settings and limit, and the derived values analyses read; `project` (the site table, store methods, and the site service); `api` (the routes, wiring the providers into the application)  
 **Slice:** VS-04 ([vs-04.md](../acceptance-tests/vs-04.md), agreed 2026-12-09)  
 **Depends on:** nothing new (vs-04.md §19). It builds on API-001's strict bodies and errors, D050's owner-only access, and the price book's pattern of project data outside the snapshot ([EST-001](EST-001.md) §5).  
@@ -279,7 +279,7 @@ With the stand-ins: "Test values, not real data: the location is not sent anywhe
 
 ## 13. Dependencies (item 13)
 
-The adapters need an HTTP client. **`httpx`** is already installed at runtime (the `anthropic` SDK depends on it) and is a declared test dependency; this task declares it as a direct runtime dependency, pinned in `pyproject.toml` and `uv.lock`. It gives timeouts, a replaceable transport for recorded replies, and the client the tests already use. The alternative, the standard library's `urllib`, adds nothing to install but has no transport to replay recordings through, so the tests would patch the network instead. No other dependency.
+The adapters need an HTTP client. **`httpx`** is already installed at runtime (the `anthropic` SDK depends on it) and is a declared test dependency; this task declares it as a direct runtime dependency, pinned in `pyproject.toml` and `uv.lock`. *(Corrected at implementation, §18 item 1: the SDK depends on `httpx2`, which the AI adapter already uses; `httpx` is the test client's only. `httpx2` is the client declared and used, for the reasons given here.)* It gives timeouts, a replaceable transport for recorded replies, and the client the tests already use. The alternative, the standard library's `urllib`, adds nothing to install but has no transport to replay recordings through, so the tests would patch the network instead. No other dependency.
 
 ## 14. Acceptance criteria and automated tests
 
@@ -369,3 +369,18 @@ The judgment items are recorded as [D143](../../product/decisions/D143-vs04-site
 - analysis.md (the site), interfaces.md, ai-proposals.md, dependencies.md, and artifacts.md describe what was built; the OpenAPI document and generated types are current; the roadmap's status and limitations are updated.
 - The USGS fixtures are recorded; the ASCE fixtures say they come from the documentation, until the license allows recording (§15).
 - Changed files, tests, limitations, and next steps are summarized (AGENTS.md).
+
+## 18. Implementation notes (2026-12-09)
+
+Implemented as agreed. No new decision was needed; these notes record where the implementation had to choose or found a fact the draft did not have.
+
+1. **The HTTP client is `httpx2`, not `httpx` (§13).** `anthropic` 2.17.0 depends on `httpx2` 2.18.0 (with `httpcore2`), and the AI adapter already imports it; `httpx` 0.28 is installed only as the test client's dependency. §13's reasons (already installed at runtime, timeouts, a replaceable transport) describe `httpx2`, so it is declared and pinned (`httpx2==2.18.0`): nothing new is installed. The loggers set to `WARNING` are `httpx2` and `httpcore2` (which the adapters use) and `httpx` and `httpcore` (§9 names them; the test client's).
+2. **`looked_up`** lists the results the request obtained anew rather than reused, so a `none` provider's fresh `not_configured` is listed though no call was made; whether a call was made is the log line's `called`.
+3. **Stand-ins count against the limit,** as the services they stand in for (D145 counts "a set that makes at least one external call"); otherwise development and the tests could not show the limit. `none` providers do not count.
+4. **The set route answers `{site, looked_up}`** with the same `site` object as the read route, as a model of its own, `SetSiteResponse`, beside §12's `SetSiteRequest`, `Site`, `SiteResponse`, and `SiteLookupStatus`. Snow and elevation results are `SiteSnow` and `SiteElevation`.
+5. **ASCE reading details (D144):** "Case Study" is tested before Alaska, so an Alaska reply whose Notes say "Case Study" is `case_study`, and any other Alaska reply is `alaska_local_values`. Where Alaska's `attributes` sit in the reply is undocumented; the adapter treats an `alaska` field or result that is set, or `attributes` anywhere under `snow`, as Alaska. Text that is not a number (`"N/A"`, `"NaN"`) is `unrecognized_reply`; null is `no_value`. 401 and 403 log a warning to check the token.
+6. **Retries:** one retry for a connection error or 502–504 when at least 1 s is left before the deadline; none after a timeout (it used the time). USGS gets the same policy.
+7. **Conversion** is done with `Fraction` rather than `Decimal`: a decimal quotient by 0.09290304 does not terminate, so only an exact fraction is "rounded once". "50" gives 2.3940129490167923, as the draft said.
+8. **`site_inputs` reads the `lookup` column only,** through a store method of its own (`get_site_lookup`).
+9. **USGS recordings (2026-12-09)** at the stand-in rows' public landmarks: the State House's elevation is now 163.48 m (165.69 m when drafted, probably a dataset update), Mount Mansfield 1,337.6 m, Anchorage City Hall 33.3 m; the open Atlantic and (0, 0) answer HTTP 200 with plain text; a missing parameter answers 400 with `{"errorMessage": …}`. Times were 0.3–15.5 s. The `"0.000000000"` fixture is the State House recording with the value edited, and says so; no landmark in coastal water is a stand-in row.
+10. **Tests** (`backend/tests/test_site.py`, 122 on both stores) cover §14's items 1–19; a disabled logger setting makes the sentinel test fail on the HTTP client's request lines, which carry the coordinates and the token. The shared API test client now accepts 204 responses.

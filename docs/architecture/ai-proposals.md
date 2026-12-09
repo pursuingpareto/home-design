@@ -81,7 +81,7 @@ The error envelope of interfaces.md §7: `{"code": <top-level code>, "details": 
   - `openings`: `{opening_id, wall_key, opening_kind, width_m, height_m, sill_height_m, offset_m}`;
   - `ranges`: `{name, min, max, unit, source}` for the supported ranges that bound arguments (D032, D034, MODEL-005 §5, D077, D092).
 
-Never in the context: the price book, other projects, actor identities, tokens, and audit rows (D096). Labels and other user text are JSON values, never instructions (§4.2). `tests/fixtures/ai/context-reference-house-001-v3.json` pins Reference House 001 v3's context; any change is a reviewed diff (regenerate with `HOMEDESIGN_UPDATE_GOLDEN=1`), and a change to the format changes `CONTEXT_FORMAT`.
+Never in the context: the price book, other projects, actor identities, tokens, audit rows (D096), and the project's site, its coordinates, and its looked-up values ([D131](../product/decisions/D131-vs04-private-site.md), [D146](../product/decisions/D146-vs04-ai-context-without-the-site.md): not even whether a site is set; [analysis.md](analysis.md) §2.9). Labels and other user text are JSON values, never instructions (§4.2). `tests/fixtures/ai/context-reference-house-001-v3.json` pins Reference House 001 v3's context; any change is a reviewed diff (regenerate with `HOMEDESIGN_UPDATE_GOLDEN=1`), and a change to the format changes `CONTEXT_FORMAT`.
 
 ## 4. The engines
 

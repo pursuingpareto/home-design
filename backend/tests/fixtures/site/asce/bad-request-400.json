@@ -1,0 +1,8 @@
+{
+ "source": "Written from ASCE's documentation, not recorded (no license yet; SITE-001 §15): the shape of the sample snow reply on ASCE's Hazard Tool API page and the fields of the 'Hazard Tool API Documentation' PDF (2025-02-04), read 2026-12-09. HTTP 400, bad parameters: the OpenAPI document's error body {code, message, requestId}.",
+ "response": {
+  "status": 400,
+  "content_type": "application/json",
+  "body": "{\"code\": 400, \"message\": \"Invalid parameter: lat\", \"requestId\": \"00000000-0000-4000-8000-000000000000\"}"
+ }
+}

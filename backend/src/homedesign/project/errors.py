@@ -78,3 +78,14 @@ class AiRateLimited(ProjectError):
         super().__init__("The request limit is reached.")
         self.retry_after_s = retry_after_s
         self.headers = {"Retry-After": str(retry_after_s)}
+
+
+class SiteLookupLimited(ProjectError):
+    """The actor's site-lookup limit is reached (D145): 429 with ``Retry-After``; nothing is stored."""
+
+    code, http_status = "SITE_LOOKUP_LIMITED", 429
+
+    def __init__(self, retry_after_s: int) -> None:
+        super().__init__("The site lookup limit is reached.")
+        self.retry_after_s = retry_after_s
+        self.headers = {"Retry-After": str(retry_after_s)}

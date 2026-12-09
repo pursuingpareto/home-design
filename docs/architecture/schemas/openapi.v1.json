@@ -6247,6 +6247,64 @@
         "title": "SetOpeningStep",
         "type": "object"
       },
+      "SetSiteRequest": {
+        "additionalProperties": false,
+        "description": "The project's private site (SITE-001 §6.1; D131): both keys required, JSON numbers, stored as sent.",
+        "examples": [
+          {
+            "latitude": 44.2622,
+            "longitude": -72.5809
+          }
+        ],
+        "properties": {
+          "latitude": {
+            "description": "Degrees, WGS 84.",
+            "maximum": 90,
+            "minimum": -90,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "description": "Degrees, WGS 84.",
+            "maximum": 180,
+            "minimum": -180,
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "title": "SetSiteRequest",
+        "type": "object"
+      },
+      "SetSiteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "looked_up": {
+            "description": "The results this request looked up rather than reused (D143); may be empty.",
+            "items": {
+              "enum": [
+                "snow",
+                "elevation"
+              ],
+              "type": "string"
+            },
+            "title": "Looked Up",
+            "type": "array"
+          },
+          "site": {
+            "$ref": "#/components/schemas/Site"
+          }
+        },
+        "required": [
+          "site",
+          "looked_up"
+        ],
+        "title": "SetSiteResponse",
+        "type": "object"
+      },
       "SetStoryHeights": {
         "additionalProperties": false,
         "properties": {
@@ -6413,6 +6471,390 @@
           "args"
         ],
         "title": "SetWallAssemblyStep",
+        "type": "object"
+      },
+      "Site": {
+        "additionalProperties": false,
+        "description": "Owner-only; outside the design, its history, and the AI's context (D131, D146).",
+        "properties": {
+          "elevation": {
+            "$ref": "#/components/schemas/SiteElevation"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "set_at": {
+            "title": "Set At",
+            "type": "string"
+          },
+          "snow": {
+            "$ref": "#/components/schemas/SiteSnow"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "set_at",
+          "snow",
+          "elevation"
+        ],
+        "title": "Site",
+        "type": "object"
+      },
+      "SiteElevation": {
+        "additionalProperties": false,
+        "description": "The site's elevation, or why there is none (SITE-001 §7.3). Shown and recorded, not used in loads.",
+        "properties": {
+          "elevation_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation M"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_configured",
+                  "service_failed",
+                  "no_value",
+                  "unrecognized_reply"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reported": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteReported"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retrieved_at": {
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SiteResultSource"
+          },
+          "status": {
+            "enum": [
+              "found",
+              "not_available"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "elevation_m",
+          "reported",
+          "source",
+          "retrieved_at"
+        ],
+        "title": "SiteElevation",
+        "type": "object"
+      },
+      "SiteElevationService": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`usgs-epqs` or `standin`; null when not configured.",
+            "title": "Provider"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the disclosure shows: `USGS Elevation Point Query Service` or `Test stand-in`.",
+            "title": "Provider Name"
+          },
+          "test_values": {
+            "title": "Test Values",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "provider",
+          "provider_name",
+          "test_values"
+        ],
+        "title": "SiteElevationService",
+        "type": "object"
+      },
+      "SiteLookupStatus": {
+        "additionalProperties": false,
+        "description": "What the disclosure names and whether values are test values (SITE-001 §6.5, §11).",
+        "properties": {
+          "elevation": {
+            "$ref": "#/components/schemas/SiteElevationService"
+          },
+          "lookups_per_hour": {
+            "description": "Lookups per actor per hour (D145).",
+            "title": "Lookups Per Hour",
+            "type": "integer"
+          },
+          "snow": {
+            "$ref": "#/components/schemas/SiteSnowService"
+          }
+        },
+        "required": [
+          "snow",
+          "elevation",
+          "lookups_per_hour"
+        ],
+        "title": "SiteLookupStatus",
+        "type": "object"
+      },
+      "SiteReported": {
+        "additionalProperties": false,
+        "properties": {
+          "unit": {
+            "enum": [
+              "psf",
+              "m"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "description": "Exactly as the service gave it, as text.",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "unit"
+        ],
+        "title": "SiteReported",
+        "type": "object"
+      },
+      "SiteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "site": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Site"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "site"
+        ],
+        "title": "SiteResponse",
+        "type": "object"
+      },
+      "SiteResultSource": {
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "description": "`asce-hazard-tool`, `usgs-epqs`, `standin`, or `none`.",
+            "title": "Provider",
+            "type": "string"
+          },
+          "test_values": {
+            "description": "True for the stand-ins: test values, not real data (D142).",
+            "title": "Test Values",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "version",
+          "test_values"
+        ],
+        "title": "SiteResultSource",
+        "type": "object"
+      },
+      "SiteSnow": {
+        "additionalProperties": false,
+        "description": "ASCE 7-22's ground snow load for Risk Category II, or why there is none (SITE-001 §7.3; D144).",
+        "properties": {
+          "ground_snow_load_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`found` only: the reported psf converted exactly, rounded once.",
+            "title": "Ground Snow Load Kpa"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "case_study",
+                  "alaska_local_values",
+                  "not_configured",
+                  "service_failed",
+                  "limit_at_service",
+                  "no_value",
+                  "unrecognized_reply"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reported": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteReported"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retrieved_at": {
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "risk_category": {
+            "const": 2,
+            "title": "Risk Category",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SiteResultSource"
+          },
+          "standard": {
+            "const": "ASCE/SEI 7-22",
+            "title": "Standard",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "found",
+              "unsupported",
+              "not_available"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "standard",
+          "risk_category",
+          "ground_snow_load_kpa",
+          "reported",
+          "source",
+          "retrieved_at"
+        ],
+        "title": "SiteSnow",
+        "type": "object"
+      },
+      "SiteSnowService": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`asce-hazard-tool` or `standin`; null when not configured.",
+            "title": "Provider"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the disclosure shows: `ASCE Hazard Tool` or `Test stand-in`.",
+            "title": "Provider Name"
+          },
+          "risk_category": {
+            "const": 2,
+            "title": "Risk Category",
+            "type": "integer"
+          },
+          "standard": {
+            "const": "ASCE/SEI 7-22",
+            "title": "Standard",
+            "type": "string"
+          },
+          "test_values": {
+            "title": "Test Values",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "provider",
+          "provider_name",
+          "standard",
+          "risk_category",
+          "test_values"
+        ],
+        "title": "SiteSnowService",
         "type": "object"
       },
       "Snapshot": {
@@ -9468,6 +9910,251 @@
           }
         },
         "summary": "An immutable snapshot, as its RFC 8785 canonical bytes (D029, D030)"
+      }
+    },
+    "/api/v1/projects/{project_id}/site": {
+      "delete": {
+        "operationId": "deleteSite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted, or there was no site."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Delete the project's site and its results; a repeated delete is harmless (SITE-001 §6.3)"
+      },
+      "get": {
+        "operationId": "getSite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteResponse"
+                }
+              }
+            },
+            "description": "The site."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "The project's private site, or null (SITE-001 §6.2)"
+      },
+      "put": {
+        "operationId": "setSite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSiteRequest"
+              }
+            }
+          },
+          "description": "The site's coordinates.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetSiteResponse"
+                }
+              }
+            },
+            "description": "The stored site. A failed lookup is a stored `not_available` result, never an error."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "SITE_LOOKUP_LIMITED: the caller's site-lookup limit is reached; `Retry-After` gives the seconds to wait; nothing is stored (D145)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Set or replace the project's private site and look up its snow load and elevation once (SITE-001 §6.1)"
+      }
+    },
+    "/api/v1/site-lookup": {
+      "get": {
+        "operationId": "getSiteLookupStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteLookupStatus"
+                }
+              }
+            },
+            "description": "The status."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Which services the site lookup uses, for the disclosure, and its limit (SITE-001 §6.5)"
       }
     }
   },

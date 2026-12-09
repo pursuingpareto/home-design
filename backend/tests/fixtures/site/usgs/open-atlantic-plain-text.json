@@ -1,0 +1,15 @@
+{
+ "source": "Recorded from the USGS Elevation Point Query Service (epqs.nationalmap.gov/v1/json, no key) on 2026-12-09 at the open Atlantic (40.0, -30.0), a public landmark and a stand-in row (SITE-001 §7.5); headers trimmed to Content-Type. HTTP 200 with a plain-text body under a JSON content type.",
+ "request": {
+  "x": "-30.0",
+  "y": "40.0",
+  "wkid": "4326",
+  "units": "Meters",
+  "includeDate": "false"
+ },
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": "Invalid or missing input parameters."
+ }
+}

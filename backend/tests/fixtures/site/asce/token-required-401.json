@@ -1,0 +1,8 @@
+{
+ "source": "Written from ASCE's documentation, not recorded (no license yet; SITE-001 §15): the shape of the sample snow reply on ASCE's Hazard Tool API page and the fields of the 'Hazard Tool API Documentation' PDF (2025-02-04), read 2026-12-09. HTTP 401, as a live probe without a token returned on 2026-12-09 (the only live reply recorded).",
+ "response": {
+  "status": 401,
+  "content_type": "application/json",
+  "body": "{\"code\": 401, \"message\": \"Token required\"}"
+ }
+}

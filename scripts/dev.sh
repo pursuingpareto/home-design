@@ -15,6 +15,10 @@
 #   HOMEDESIGN_API_PORT      (default 8000)     HOMEDESIGN_UI_PORT (default 5173)
 #   HOMEDESIGN_AI_ENGINE     (default scripted: the offline engine, no key; set anthropic and
 #                             HOMEDESIGN_AI_API_KEY for Claude, or none to turn the AI off)
+#   HOMEDESIGN_SITE_SNOW, HOMEDESIGN_SITE_ELEVATION
+#                            (default standin: test values, offline; set HOMEDESIGN_SITE_ELEVATION=usgs to
+#                             send the site to USGS, or HOMEDESIGN_SITE_SNOW=asce with
+#                             HOMEDESIGN_SITE_ASCE_TOKEN once licensed; none turns a lookup off)
 #
 # The preview-signing key is generated once and kept in .dev/preview-key (git-ignored), so open
 # previews survive restarts. Development only: never use these tokens or this key in production.
@@ -33,7 +37,7 @@ for arg in "$@"; do
     --memory) STORE=memory ;;
     --open) OPEN=true ;;
     --reset) RESET=true ;;
-    -h | --help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -114,6 +118,9 @@ export HOMEDESIGN_PREVIEW_KEY="$(cat "$KEY_FILE")"
 export HOMEDESIGN_DEV_TOKENS="$TOKENS"
 # API-002 §9.3 (D095): local development has a working AI without a key unless told otherwise.
 export HOMEDESIGN_AI_ENGINE="${HOMEDESIGN_AI_ENGINE:-scripted}"
+# SITE-001 §7.6 (D132): the site lookup uses the offline stand-ins unless told otherwise.
+export HOMEDESIGN_SITE_SNOW="${HOMEDESIGN_SITE_SNOW:-standin}"
+export HOMEDESIGN_SITE_ELEVATION="${HOMEDESIGN_SITE_ELEVATION:-standin}"
 
 # --- store ------------------------------------------------------------------------------------------
 if [ "$STORE" = memory ]; then

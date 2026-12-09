@@ -1,0 +1,15 @@
+{
+ "source": "Recorded from the USGS Elevation Point Query Service (epqs.nationalmap.gov/v1/json, no key) on 2026-12-09 at Anchorage City Hall, a public landmark and a stand-in row (SITE-001 §7.5); headers trimmed to Content-Type.",
+ "request": {
+  "x": "-149.8953",
+  "y": "61.2176",
+  "wkid": "4326",
+  "units": "Meters",
+  "includeDate": "false"
+ },
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"location\":{\"x\":-149.8953,\"y\":61.2176,\"spatialReference\":{\"wkid\":4326,\"latestWkid\":4326}},\"locationId\":0,\"value\":\"33.340000153\",\"rasterId\":7456,\"resolution\":5}"
+ }
+}

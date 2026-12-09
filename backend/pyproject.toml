@@ -7,6 +7,9 @@ requires-python = ">=3.12"
 dependencies = [
     "anthropic==2.17.0",
     "fastapi>=0.115",
+    # SITE-001 §13: the site lookup's adapters (ASCE, USGS). Already installed with the anthropic SDK; declared
+    # because `site` imports it directly, pinned like the SDK.
+    "httpx2==2.18.0",
     "psycopg[binary]>=3.2",
     "pydantic>=2.10,<3",
     "uvicorn>=0.32",

@@ -1,0 +1,8 @@
+{
+ "source": "Written from ASCE's documentation, not recorded (no license yet; SITE-001 §15): the shape of the sample snow reply on ASCE's Hazard Tool API page and the fields of the 'Hazard Tool API Documentation' PDF (2025-02-04), read 2026-12-09. 'Case Study' as the value: how 7-22 reports a contiguous-US case study is undocumented (SITE-001 §3.2), so D144 recognizes it anywhere.",
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"requestInfo\": {\"url\": \"https://api-hazard.asce.org/v1/snow?lat=44.2622&lon=-72.5809&standardsVersion=7-22&riskLevel=2&token=TOKEN-REDACTED\", \"currentMonthlyRequestNumber\": \"69/1000\"}, \"snow\": {\"noSnowFeatures\": false, \"isNewHampshire_7_16\": false, \"state\": \"VT\", \"snowResults\": [{\"key\": \"mri20yr\", \"value\": \"31.0\"}, {\"key\": \"elevation\", \"value\": \"165.11\"}, {\"key\": \"winterWind\", \"value\": 0.35}, {\"key\": \"alaska\", \"value\": null}, {\"key\": \"riskCategory2\", \"value\": \"Case Study\"}]}}"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "source": "Written from ASCE's documentation, not recorded (no license yet; SITE-001 §15): the shape of the sample snow reply on ASCE's Hazard Tool API page and the fields of the 'Hazard Tool API Documentation' PDF (2025-02-04), read 2026-12-09. A body that is not JSON (ASCE's OpenAPI document says 5xx bodies may be HTML; here under 200).",
+ "response": {
+  "status": 200,
+  "content_type": "text/html",
+  "body": "<html><body>Service Unavailable</body></html>"
+ }
+}

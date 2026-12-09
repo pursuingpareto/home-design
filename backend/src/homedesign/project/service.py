@@ -7,6 +7,7 @@ the same transaction before the error is raised (MODEL-004 §4.5).
 
 from __future__ import annotations
 
+import logging
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
@@ -19,6 +20,16 @@ from homedesign.model.commands import CandidateChange, ProposalInput, command_ha
 from homedesign.model.paths import is_canonical_uuid
 from homedesign.model.schema import Snapshot
 from homedesign.model.validation import ValidationResult
+from homedesign.site import (
+    LookupLimited,
+    NoElevationProvider,
+    NoSnowProvider,
+    SiteInputs,
+    SiteLookup,
+    SitePoint,
+    SlidingWindowLimiter,
+    parse_site_body,
+)
 
 from . import tokens
 from .errors import (
@@ -29,13 +40,15 @@ from .errors import (
     PreviewRequired,
     ProjectError,
     RevisionConflict,
+    SiteLookupLimited,
 )
-from .store import DuplicateCommand, OperationRow, ProjectRow, ProposalEventRow, RevisionRow, RevisionStore
+from .store import DuplicateCommand, OperationRow, ProjectRow, ProposalEventRow, RevisionRow, RevisionStore, SiteRow
 from .loading import load_snapshot
 from .proposals import ProposalSource
 from .timefmt import format_timestamp
 
 PREVIEW_TTL = timedelta(minutes=15)  # D047
+log = logging.getLogger("homedesign.project")
 
 
 @dataclass(frozen=True)
@@ -91,6 +104,7 @@ class ProjectService:
         preview_ttl: timedelta = PREVIEW_TTL,
         registry: Any = None,
         proposals: ProposalSource | None = None,
+        site: SiteLookup | None = None,
     ) -> None:
         if not token_key:
             raise ValueError("token_key must be a non-empty secret (D047)")
@@ -104,6 +118,9 @@ class ProjectService:
         # D099: where ApplyProposal reads a proposal's steps. The application configures the
         # store-backed source (API-002 §5.2); without one, every ApplyProposal names an unknown proposal.
         self.proposals = proposals
+        # SITE-001 §7: the site lookup's providers and limit. The application configures them from the
+        # environment; without them, both services are `none` (results `not_configured`, no call).
+        self.site = site or SiteLookup(NoSnowProvider(), NoElevationProvider(), SlidingWindowLimiter())
 
     # --- create --------------------------------------------------------------
 
@@ -335,6 +352,66 @@ class ProjectService:
         return {"price_book_id": row["price_book_id"], "version": row["version"], "book": row["book"],
                 "set_by": row["set_by"], "set_at": format_timestamp(row["set_at"])}
 
+    # --- the private site (SITE-001 §6, §8; D131, D143, D145) -------------------------------
+
+    def set_site(self, project_id: str, body: Any, *, actor_id: str, now: datetime) -> dict[str, Any]:
+        """Store the site and its lookup's results. Not a model command: no revision, operation, or artifact.
+
+        The lookup runs between two transactions, never inside one (§6.1): read the stored site, look up
+        (reusing what D143 allows; the limit may refuse it, and then nothing is stored), then store with
+        the project row locked. The last request to store wins, also against a concurrent delete.
+        """
+        _check_actor(actor_id)
+        point, error = parse_site_body(body)
+        if error is not None:
+            raise CommandRejected(error)
+        assert point is not None
+        with self.store.transaction() as tx:
+            _project(tx, project_id, lock=False)
+            stored = tx.get_site(project_id)
+        previous = None if stored is None else (SitePoint(stored.latitude, stored.longitude), SiteInputs.from_lookup(stored.lookup))
+        try:
+            outcome = self.site.lookup(point, previous, actor_id=actor_id, retrieved_at=format_timestamp(now))
+        except LookupLimited as exc:
+            log.info("Site lookup limited: project=%s", project_id)
+            raise SiteLookupLimited(exc.retry_after_s) from None
+        row = SiteRow(project_id, point.latitude, point.longitude, actor_id, now, outcome.inputs.to_lookup())
+        with self.store.transaction() as tx:
+            _project(tx, project_id, lock=True)
+            tx.put_site(row)
+        snow, elevation = outcome.inputs.snow, outcome.inputs.elevation
+        # §9: status, reason, provider, whether a call was made, and duration; never coordinates or values.
+        log.info(
+            "Site set: project=%s snow=%s/%s/%s elevation=%s/%s/%s called=%s looked_up=%s duration_ms=%d",
+            project_id, snow.status, snow.reason, snow.source.provider, elevation.status, elevation.reason,
+            elevation.source.provider, outcome.called, ",".join(outcome.looked_up) or "-", round(outcome.duration_s * 1000),
+        )
+        return {"site": _site_dict(row), "looked_up": list(outcome.looked_up)}
+
+    def get_site(self, project_id: str) -> dict[str, Any] | None:
+        with self.store.transaction() as tx:
+            _project(tx, project_id, lock=False)
+            row = tx.get_site(project_id)
+        return None if row is None else _site_dict(row)
+
+    def delete_site(self, project_id: str, *, actor_id: str) -> None:
+        """Delete the row and its results; repeated deletes are harmless (§6.3)."""
+        _check_actor(actor_id)
+        with self.store.transaction() as tx:
+            _project(tx, project_id, lock=True)
+            existed = tx.delete_site(project_id)
+        log.info("Site deleted: project=%s existed=%s", project_id, existed)
+
+    def site_inputs(self, project_id: str) -> SiteInputs | None:
+        """The only way an analysis reads the site (§8.1): the stored results, never the coordinates."""
+        with self.store.transaction() as tx:
+            _project(tx, project_id, lock=False)
+            lookup = tx.get_site_lookup(project_id)
+        return None if lookup is None else SiteInputs.from_lookup(lookup)
+
+    def site_status(self) -> dict[str, Any]:
+        return self.site.status()
+
     # --- authorization (D050) --------------------------------------------------
 
     def require_owner(self, project_id: str, actor_id: str) -> None:
@@ -392,6 +469,11 @@ class ProjectService:
 
 def _project_dict(p: ProjectRow) -> dict[str, Any]:
     return {"project_id": p.project_id, "head_revision_id": p.head_revision_id, "head_sequence": p.head_sequence, "created_at": format_timestamp(p.created_at)}
+
+
+def _site_dict(row: SiteRow) -> dict[str, Any]:
+    """§6.2: the coordinates leave the server only in the site routes' responses, to the owner."""
+    return {"latitude": row.latitude, "longitude": row.longitude, "set_at": format_timestamp(row.set_at)} | row.lookup
 
 
 def _check_actor(actor_id: str) -> None:

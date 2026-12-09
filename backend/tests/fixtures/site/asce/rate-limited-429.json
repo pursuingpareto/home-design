@@ -1,0 +1,11 @@
+{
+ "source": "Written from ASCE's documentation, not recorded (no license yet; SITE-001 §15): the shape of the sample snow reply on ASCE's Hazard Tool API page and the fields of the 'Hazard Tool API Documentation' PDF (2025-02-04), read 2026-12-09. HTTP 429 with a plain-text body and Retry-After (the monthly allowance or the request rate is exceeded).",
+ "response": {
+  "status": 429,
+  "content_type": "text/plain",
+  "headers": {
+   "Retry-After": "3600"
+  },
+  "body": "Too Many Requests"
+ }
+}

@@ -4,7 +4,8 @@
 
 ## 1. Ownership and boundaries
 
-- `project`: identity, authorization, current head, revision persistence; since VS-03, the append-only proposal records and events, the store-backed step source, and the proposal service that calls `ai`'s `decide` ([ai-proposals.md](ai-proposals.md) §7–§11, [API-002](../implementation/tasks/API-002.md)). `project` may import `ai`; `ai` imports nothing from `project`.
+- `project`: identity, authorization, current head, revision persistence; since VS-03, the append-only proposal records and events, the store-backed step source, and the proposal service that calls `ai`'s `decide` ([ai-proposals.md](ai-proposals.md) §7–§11, [API-002](../implementation/tasks/API-002.md)). `project` may import `ai`; `ai` imports nothing from `project`. Since VS-04, the private site's table (`sites`), its store methods, and the site service (`set_site`, `get_site`, `delete_site`, and `site_inputs`, the only way an analysis reads the site), which calls `site`'s lookup ([analysis.md](analysis.md) §2, [SITE-001](../implementation/tasks/SITE-001.md)).
+- `site` (VS-04): the site-load and elevation provider interfaces, the ASCE Hazard Tool and USGS adapters (the only code that knows those services), the stand-ins, the lookup and its limit, its settings, and `SiteInputs`, the derived values analyses read ([analysis.md](analysis.md) §2). It imports nothing from `project`, `api`, `dependencies`, or `ai`.
 - `model`: schema, typed operations, candidate snapshots, validation.
 - `assemblies` (VS-02b, [MODEL-006](../implementation/tasks/MODEL-006.md) §7): wall rules, keyed by `WallSystem.generation_rule_version` in their own registry, and the shared conformance comparison for walls and wall framing; the template's assembly definitions. It depends only on model types (and `timber`'s conformance value type), as `timber` does.
 - `timber`: deterministic member generation and stable generation keys. Rules live in a registry keyed by `generation_rule_version`; each rule provides `generate` and `conformance`. Model validation reaches a rule only through the registry, `timber` depends only on model types, and the model module contains no rule logic. New rule versions are added by registration ([TIMBER-001](../implementation/tasks/TIMBER-001.md) §6, §10 item 5).
@@ -199,12 +200,18 @@ All routes are under `/api/v1` and require authentication ([API-001](../implemen
 | `POST /api/v1/projects/{id}/proposals/{pid}/reject` | Reject an open proposal (`{}`) | 200 the record |
 | `GET /api/v1/projects/{id}/proposals/{pid}/views?command_id=` | The candidate's `plan2d` and `mesh3d`, not stored | 200 |
 | `GET /api/v1/ai` | Whether the AI is available, its engine, provider, model, and limit (no project) | 200 |
+| `PUT /api/v1/projects/{id}/site` | Set or replace the project's private site `{latitude, longitude}`, looking up its snow load and elevation once (VS-04) | 200 `{site, looked_up}` |
+| `GET /api/v1/projects/{id}/site` | The project's private site | 200 `{site: {...} \| null}` |
+| `DELETE /api/v1/projects/{id}/site` | Delete the site and its results (repeatable) | 204 |
+| `GET /api/v1/site-lookup` | Which services the site lookup uses, for the disclosure, and its limit (no project) | 200 |
 
 The OpenAPI document is served at `/openapi.json`, outside `/api/v1`, and committed as [`schemas/openapi.v1.json`](schemas/openapi.v1.json). `GET …/revisions/{rev}` returns the snapshot's canonical bytes (D029, D030).
 
 The connection catalog (D054) is not served by any route. It is committed as [`schemas/connection-catalog.json`](schemas/connection-catalog.json), generated from `backend/src/homedesign/model/connections.py` with the other exports (`homedesign.model.schema_export`): the catalog version, each junction class's default and alternative type, and each type's family and description. The frontend turns it into `src/api/connectionCatalog.ts` with `npm run generate:api`; both drift checks fail when it is stale ([D062](../product/decisions/D062-vs02-browser-connections.md), UI-003 §10). It only limits what the browser offers; the server still validates every command (D028).
 
 The proposal routes, their bodies, statuses, and errors are specified in [ai-proposals.md](ai-proposals.md) §7–§11 ([API-002](../implementation/tasks/API-002.md)). A proposal is previewed and applied with the existing preview and commit routes and `ApplyProposal` (§2). `GET …/revisions` gives each revision's `proposal_id` (null unless an `ApplyProposal` committed it).
+
+The site routes, their bodies, results, statuses, and errors are specified in [analysis.md](analysis.md) §2 ([SITE-001](../implementation/tasks/SITE-001.md)). They are not commands: setting, replacing, or deleting the site creates no revision, operation, or artifact. A failed lookup is a stored `not_available` result, so the site routes never return 503.
 
 Artifact envelopes and payloads are specified in [artifacts.md](artifacts.md) (D027). `{type}` is one of `plan2d`, `mesh3d`, `timber_schedule`, `preliminary_estimate`.
 
@@ -266,7 +273,7 @@ Interfaces are illustrative. Schema definition is confirmed by [D028](../product
 }
 ```
 
-Stable codes: `VALIDATION_FAILED` (422), `UNSUPPORTED_CONFIGURATION` (422), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405, a known path with an unsupported method; the response carries `Allow`; API-001 §13, item 1), `REVISION_CONFLICT` (409), `IDEMPOTENCY_CONFLICT` (409), `PREVIEW_EXPIRED` (409), `PREVIEW_INVALID` (409), `PREVIEW_REQUIRED` (428) ([D047](../product/decisions/D047-stateless-preview-tokens.md)), `AI_RATE_LIMITED` (429 with `Retry-After`, the proposal create route; [D104](../product/decisions/D104-vs03-request-limit-counts-requests.md)), `AI_UNAVAILABLE` (503, the proposal create route; [D111](../product/decisions/D111-vs03-ai-unavailable-create-only.md)), `DERIVATION_FAILED` (500/503 as appropriate), `INTERNAL` (500, any unexpected server error). No internal stack traces in API responses.
+Stable codes: `VALIDATION_FAILED` (422), `UNSUPPORTED_CONFIGURATION` (422), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405, a known path with an unsupported method; the response carries `Allow`; API-001 §13, item 1), `REVISION_CONFLICT` (409), `IDEMPOTENCY_CONFLICT` (409), `PREVIEW_EXPIRED` (409), `PREVIEW_INVALID` (409), `PREVIEW_REQUIRED` (428) ([D047](../product/decisions/D047-stateless-preview-tokens.md)), `AI_RATE_LIMITED` (429 with `Retry-After`, the proposal create route; [D104](../product/decisions/D104-vs03-request-limit-counts-requests.md)), `AI_UNAVAILABLE` (503, the proposal create route; [D111](../product/decisions/D111-vs03-ai-unavailable-create-only.md)), `SITE_LOOKUP_LIMITED` (429 with `Retry-After`, the site set route; nothing is stored; [D145](../product/decisions/D145-vs04-site-lookup-limit.md)), `DERIVATION_FAILED` (500/503 as appropriate), `INTERNAL` (500, any unexpected server error). No internal stack traces in API responses.
 
 **HTTP request handling** ([API-001](../implementation/tasks/API-001.md) §5, approved as §11 item 3):
 
@@ -306,6 +313,7 @@ Approved from [MODEL-003](../implementation/tasks/MODEL-003.md) §10, item 8. Th
 - API version prefix `/api/v1`; model schema versions independent of API version.
 - Schema changes require backward-compatible readers or explicit migrations, contract tests, and fixture upgrades. **Pre-release exception ([D055](../product/decisions/D055-pre-release-schema-replacement.md)):** until the first release, a new schema or generation rule replaces the old one. Older snapshots are rejected with `UNSUPPORTED_SCHEMA_VERSION`, and fixtures and golden records are regenerated as reviewed diffs.
 - An audit record is appended for **every commit attempt**: actor, command, `command_hash`, base revision, result (`committed`, `noop`, or `rejected`), top-level error code if rejected, new revision if any, classification and its version, the applied proposal (`proposal_id`, VS-03), and timestamp. Audit rows are never updated or deleted. Routine logs carry no snapshot content ([MODEL-004](../implementation/tasks/MODEL-004.md) §4.5).
+- **The private site** (VS-04, [D131](../product/decisions/D131-vs04-private-site.md)) is owner-only, like the project, and outside the model and the audit trail: one replaceable, deletable row per project (`sites`), with no history. Its coordinates appear only in the site routes' bodies, that table, and the requests to the two lookup services; never in a snapshot, revision, operation, artifact, log line, error, or the AI's context ([analysis.md](analysis.md) §2.8). Deleting it removes the row; PostgreSQL keeps the bytes until vacuum, and the write-ahead log and backups keep them under the hosting's retention (open question 8).
 - **The project's audit trail** is `operations` plus `proposals` plus `proposal_events` ([D112](../product/decisions/D112-vs03-audit-of-requests-and-decisions.md)): every AI request that the engine answers is an append-only record, and every decision on it an event (`applied` also has its committed operation). A request refused before or by the engine leaves no record, only a log line without project content ([ai-proposals.md](ai-proposals.md) §11).
 
 ## 9. Contract test matrix
@@ -321,4 +329,4 @@ Approved from [MODEL-003](../implementation/tasks/MODEL-003.md) §10, item 8. Th
 
 ## 10. Deferred contracts
 
-Professional approval signatures, alternative branches/merges, IFC export, engineering load cases, multi-user live editing, and detailed connection machining are not VS-01 endpoints. Add them via separate versioned design documents. Natural-language proposals (VS-03) are specified in [ai-proposals.md](ai-proposals.md).
+Professional approval signatures, alternative branches/merges, IFC export, multi-user live editing, and detailed connection machining are not VS-01 endpoints. Add them via separate versioned design documents. Engineering load cases begin in VS-04 in [analysis.md](analysis.md): the site and its looked-up snow load first (SITE-001), then loads, checks, and methods (`ANL-001`). Natural-language proposals (VS-03) are specified in [ai-proposals.md](ai-proposals.md).

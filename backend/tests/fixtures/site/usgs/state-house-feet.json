@@ -1,0 +1,15 @@
+{
+ "source": "Recorded from the USGS Elevation Point Query Service (epqs.nationalmap.gov/v1/json, no key) on 2026-12-09 at the Vermont State House (D142's test site), a public landmark and a stand-in row (SITE-001 §7.5); headers trimmed to Content-Type. Asked in feet, where `value` comes back as a JSON number rather than a string; the adapter asks in meters, so this recording tests reading a number.",
+ "request": {
+  "x": "-72.5809",
+  "y": "44.2622",
+  "wkid": "4326",
+  "units": "Feet",
+  "includeDate": "false"
+ },
+ "response": {
+  "status": 200,
+  "content_type": "application/json",
+  "body": "{\"location\":{\"x\":-72.5809,\"y\":44.2622,\"spatialReference\":{\"wkid\":4326,\"latestWkid\":4326}},\"locationId\":0,\"value\":536.3579168255263,\"rasterId\":92344,\"resolution\":1}"
+ }
+}
