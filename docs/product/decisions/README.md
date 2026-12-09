@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D151. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D152. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -151,6 +151,7 @@
 - D149: [VS-04 checks the rafters' thrust](D149-vs04-rafter-thrust-checked.md) — the rafter pair is a tied three-hinged arch: rafters checked in combined bending and compression (NDS 3.9.2), the eave tie beams in combined tension and bending (3.9.1); extends D133 (approved from ANL-001 proposal 3, 2026-12-09).
 - D150: [VS-04 deflection limits, creep, and the word for too much deflection](D150-vs04-deflection-limits.md) — IBC 2024 Table 1604.3's limits cited as commonly used (floors L/360 and L/240; roofs L/240 and L/180), snow at 0.7S, NDS creep (Kcr 2.0 timbers, 1.5 dimension lumber), and an over-limit deflection is "Over capacity" (approved from ANL-001 proposal 4, 2026-12-09).
 - D151: [VS-04 unbalanced snow: the general load with W2 = 0.65](D151-vs04-unbalanced-snow-w2.md) — the top of the winter wind map's range for every site, stated as an assumption; the site lookup unchanged; windward 0.3 ps and leeward ps plus the drift surcharge for every roof member in §7.6.1's slope range (approved from ANL-001 proposal 5, 2026-12-09).
+- D152: [VS-04 checks the members that do not need the site](D152-vs04-checks-without-a-site.md) — each member is checked when the inputs its own loads need are available; with no site or no snow load only the members a roof load reaches say "Missing information" (approved from ANL-001 proposal 6, 2026-12-09).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
