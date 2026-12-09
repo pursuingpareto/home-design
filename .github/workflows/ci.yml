@@ -2,6 +2,10 @@
 # main only moves by fast-forward to a commit whose pull request passed (AGENTS.md), so there is no
 # separate run on pushes to main; a ruleset on main requires these checks. Run by hand with
 # workflow_dispatch.
+# Docs-only pull requests (D127): each job first runs scripts/ci-scope.sh. When every changed path is
+# documentation, backend runs only scripts/check-docs.sh and the other jobs skip their steps and pass; anything
+# else, workflow_dispatch, or a scope error runs every check. The jobs always run (no job-level `if`), so a
+# required check is never skipped by a failed dependency.
 # Third-party actions are pinned to full commit SHAs; the comment names the version.
 name: CI
 
@@ -36,25 +40,45 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - id: scope
+        run: scripts/ci-scope.sh
+        working-directory: .
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
-      - run: uv sync --locked
-      - run: uv run pytest
-      - run: uv run python -m homedesign.model.schema_export --check
-      - run: uv run python -m homedesign.timber.fixture --check
-      - run: uv run python -m homedesign.api.ui_fixtures --check
+      - if: steps.scope.outputs.docs_only == 'true'
+        run: scripts/check-docs.sh 'HEAD^1'
+        working-directory: .
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv sync --locked
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv run pytest
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv run python -m homedesign.model.schema_export --check
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv run python -m homedesign.timber.fixture --check
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv run python -m homedesign.api.ui_fixtures --check
 
   vectors:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          fetch-depth: 2
+      - id: scope
+        run: scripts/ci-scope.sh
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - run: node tests/vectors/jcs/generate.mjs
-      - run: git diff --exit-code -- tests/vectors/
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: node tests/vectors/jcs/generate.mjs
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: git diff --exit-code -- tests/vectors/
 
   frontend:
     runs-on: ubuntu-latest
@@ -63,38 +87,59 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          fetch-depth: 2
+      - id: scope
+        run: scripts/ci-scope.sh
+        working-directory: .
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --no-audit --no-fund
-      - run: npm run check:api
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm ci --no-audit --no-fund
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm run check:api
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm run typecheck
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm test
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm run build
 
   e2e:
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          fetch-depth: 2
+      - id: scope
+        run: scripts/ci-scope.sh
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: uv sync --locked
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv sync --locked
         working-directory: backend
-      - run: npm ci --no-audit --no-fund
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm ci --no-audit --no-fund
         working-directory: frontend
-      - run: npx playwright install --with-deps chromium
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npx playwright install --with-deps chromium
         working-directory: frontend
-      - run: npx playwright test
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npx playwright test
         working-directory: frontend
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
