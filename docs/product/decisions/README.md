@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D126. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D127. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -126,6 +126,7 @@
 - D124: [VS-03 the evaluation set](D124-vs03-evaluation-set.md) — TEST-004 §10.1's 20 requests with their expected outcomes and the claim scan, each run 3 times; reported, not gated; fixes D098's list (approved from TEST-004 item 12, 2026-12-07).
 - D125: [VS-03 proposals on large houses](D125-vs03-proposals-on-large-houses.md) — their server times are reported, never gated; that large proposals on large houses can pass the 60 s deadline is a roadmap limitation and an open product question (approved from TEST-004 item 13, 2026-12-07).
 - D126: [VS-03 the first evaluation run: each request once](D126-vs03-first-evaluation-run-once.md) — the first run ran the 20 requests once each (not D124's three), to save money; recorded as run 1, meeting AC3-11; measured cost about $0.76 (the product owner's choice, 2026-12-08).
+- D127: [Docs-only pull requests run the docs checks only](D127-docs-only-pull-requests.md) — a change to Markdown under `docs/`, root Markdown, or READMEs runs `scripts/check-docs.sh` (the tests that read Markdown) locally and in CI, where the other jobs skip their steps and pass; everything else runs every check (the product owner's choice, 2026-12-09).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
