@@ -170,7 +170,8 @@ def test_migration_0007_on_a_database_at_0006(pg_url):
             with conn.transaction():  # the head's foreign key is checked at commit
                 conn.execute("INSERT INTO projects VALUES (%s, %s, 1, now(), %s)", (pid, rev, ACTOR))
                 conn.execute("INSERT INTO revisions VALUES (%s, %s, NULL, 1, 3, '{}'::jsonb, 'sha256:0', now())", (rev, pid))
-        assert migrate(url) == ["0007_site"]
+        applied = migrate(url)  # 0007, then any later migrations
+        assert applied[0] == "0007_site" and all(v > "0007" for v in applied[1:])
         with psycopg.connect(url, autocommit=True) as conn:
             insert = "INSERT INTO sites VALUES (%s, %s, %s, %s, now(), '{}'::jsonb)"
             for lat, lon in ((90.5, 0.0), (-90.5, 0.0), (0.0, 180.5), (0.0, -180.5), (float("nan"), 0.0)):

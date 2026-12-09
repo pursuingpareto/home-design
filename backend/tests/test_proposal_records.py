@@ -229,7 +229,8 @@ def test_migration_0006_on_a_database_at_0005(pg_url):
                 conn.execute("INSERT INTO revisions VALUES (%s, %s, NULL, 1, 3, '{}'::jsonb, 'sha256:0', now())", (rev, pid))
                 conn.execute("INSERT INTO operations (operation_id, project_id, actor_id, result, revision_id, created_at)"
                              " VALUES (%s, %s, %s, 'committed', %s, now())", (op, pid, ACTOR, rev))
-        assert migrate(url) == ["0006_proposals"]
+        applied = migrate(url)  # 0006, then any later migrations (0007_site, SITE-001)
+        assert applied[0] == "0006_proposals" and all(v > "0006" for v in applied[1:])
         with psycopg.connect(url) as conn:
             assert conn.execute("SELECT proposal_id FROM operations WHERE operation_id = %s", (op,)).fetchone() == (None,)
         store = PostgresStore(url)
