@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D142. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D147. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -146,6 +146,7 @@
 - D144: [VS-04 reading the ASCE snow reply](D144-vs04-reading-the-snow-reply.md) — only a positive Risk Category II value is a ground snow load; "Case Study" anywhere and Alaska sites are `unsupported` ("Not checked"); 0, missing, or unrecognized values are `not_available`, never 0; refines D132 (approved from SITE-001 proposal 2, 2026-12-09).
 - D145: [VS-04 a limit on site lookups](D145-vs04-site-lookup-limit.md) — 10 lookups per actor per hour, counting sets that make an external call; over it, 429 `SITE_LOOKUP_LIMITED` and nothing stored; in memory per process (approved from SITE-001 proposal 3, 2026-12-09).
 - D146: [VS-04 the AI's context says nothing about the site](D146-vs04-ai-context-without-the-site.md) — no coordinates, looked-up values, or whether a site is set; `ai-context-1` unchanged; refines D131 (approved from SITE-001 proposal 4, 2026-12-09).
+- D147: [VS-04 checks use allowable stress design](D147-vs04-allowable-stress-design.md) — ASCE 7-22 §2.4.1's ASD gravity combinations (with 0.7S) and NDS 2024 ASD values with the load duration factor CD; no KF, φ, or λ (approved from ANL-001 proposal 1, 2026-12-09).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
