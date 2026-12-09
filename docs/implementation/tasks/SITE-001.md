@@ -1,6 +1,6 @@
 # SITE-001 — The private site and its one site-load lookup
 
-**Status:** Drafted (2026-12-09). Proposals 1–4 (**Your judgment**) are discussed one at a time; routine items 5–13 can be approved together (§16).  
+**Status:** Agreed (2026-12-09). Proposals 1–4 were decided as recommended, one at a time ([D143](../../product/decisions/D143-vs04-site-lookup-failures-and-repeats.md)–[D146](../../product/decisions/D146-vs04-ai-context-without-the-site.md)), and routine items 5–13 were approved together. Drafted the same day.  
 **Owner module:** `site` (new): the site-load and elevation provider interfaces, the ASCE Hazard Tool adapter, the USGS elevation adapter, the stand-ins, the lookup, its settings and limit, and the derived values analyses read; `project` (the site table, store methods, and the site service); `api` (the routes, wiring the providers into the application)  
 **Slice:** VS-04 ([vs-04.md](../acceptance-tests/vs-04.md), agreed 2026-12-09)  
 **Depends on:** nothing new (vs-04.md §19). It builds on API-001's strict bodies and errors, D050's owner-only access, and the price book's pattern of project data outside the snapshot ([EST-001](EST-001.md) §5).  
@@ -100,8 +100,8 @@ Body, parsed strictly (API-001 §5), both keys required, unknown keys rejected:
 - Each a JSON number, finite (the strict parser refuses `NaN` and `Infinity`): `WRONG_TYPE` otherwise; latitude outside [−90, 90] or longitude outside [−180, 180] is `OUT_OF_RANGE` at that key. Stored as sent; no rounding.
 - **Order:**
   1. Authenticate, authorize (401, 404); parse (415, 422).
-  2. **Read** the stored site (no lock). Decide, per result (`snow`, `elevation`), whether to look it up again (proposal 1).
-  3. If any external call will be made, check the lookup limit (proposal 3).
+  2. **Read** the stored site (no lock). Decide, per result (`snow`, `elevation`), whether to look it up again (proposal 1, D143).
+  3. If any external call will be made, check the lookup limit (proposal 3, D145).
   4. **Look up**, outside any transaction, both results in parallel, each within its deadline (§7.6). Lookups never raise for provider failures: they return `not_available` (§7.3).
   5. **Store** (one transaction, project row locked): replace the row with the coordinates, `set_by`, `set_at` = now, and the results. The last request to store wins, also against a concurrent delete.
   6. Respond **200** with the site (§6.2) and `"looked_up": ["snow", "elevation"]` (the results this request fetched; `[]` when both were reused).
@@ -257,7 +257,7 @@ The coordinates exist only in the request and response bodies of §6.1 and §6.2
 - **Not in `repr`:** `SitePoint` and the settings' token are excluded from `repr`, so an accidental log or assertion message shows neither.
 - **Not in fixtures or documents,** except the stand-in's landmark and test coordinates (§7.5).
 
-## 10. The AI (proposal 4)
+## 10. The AI (proposal 4, D146)
 
 `build_context(head)` is a pure function of the snapshot (ai-proposals.md §3), and the site is not in the snapshot, so the AI already receives neither the coordinates nor the derived values. This task records it: ai-proposals.md §3's "Never in the context" gains "the project's site, its coordinates, and its looked-up values (D131)", and a test with sentinel coordinates and sentinel values shows none reaches the context, as the price book's test does (AI-001 §11 item 10). `ALT-001` makes D140's other AI changes.
 
@@ -320,9 +320,9 @@ With the license, a developer records live replies at the stand-in's landmark co
 
 ## 16. Proposals for approval
 
-**Your judgment** (one at a time, in this order):
+**Your judgment** (one at a time, in this order). **All four decided as recommended (2026-12-09):** [D143](../../product/decisions/D143-vs04-site-lookup-failures-and-repeats.md)–[D146](../../product/decisions/D146-vs04-ai-context-without-the-site.md).
 
-1. **A lookup that fails, and setting the site again** (§6.1 step 2). D132 says "one lookup, when the site is set". It does not say what happens when that lookup fails or is not configured (today, without the license, the snow lookup is always `not_configured` in production), or when the owner sets the same point again.
+1. ~~**A lookup that fails, and setting the site again** (§6.1 step 2).~~ **Approved: [D143](../../product/decisions/D143-vs04-site-lookup-failures-and-repeats.md)** (2026-12-09), as recommended. D132 says "one lookup, when the site is set". It does not say what happens when that lookup fails or is not configured (today, without the license, the snow lookup is always `not_configured` in production), or when the owner sets the same point again.
    *Recommendation:* **store the site whatever the lookup gives, and repeat only what is missing.** A set always stores the site, with `not_available` results where the lookup failed. Setting it again repeats a result's lookup only if the point changed or that result is `not_available`; otherwise it reuses the stored result (no call, nothing counted, `looked_up` empty). So "Try again" in the browser is the same set, a license obtained later fills in sites set before it, and a found load is never fetched twice for one point. No retry route, and no background retries.
 
    | Stored result for this point | Set again with the same point | Set with another point |
@@ -332,7 +332,7 @@ With the license, a developer records live replies at the stand-in's landmark co
 
    *Alternatives:* (a) **refuse to store a site unless the snow lookup succeeds** (503): the site and its load always come together, but no site can be set until the license exists, and a service outage blocks the owner; (b) **a separate "look up again" route**: explicit, but one more route and state for what a repeated set already does; (c) **retry in the background** until the services answer: no user action, but it needs a worker (none exists, open question 8) and keeps the coordinates queued.
 
-2. **Reading the snow reply** (§7.2, §7.3). ASCE documents `riskCategoryXX` for 7-22 as the ground snow load, but documents "Case Study" only for 7-10, 7-16, and Alaska, where a case-study load "will be given as '0' (which should be understood as 'N/A')"; how the contiguous United States reports a case study under 7-22 is not documented (§3).
+2. ~~**Reading the snow reply** (§7.2, §7.3).~~ **Approved: [D144](../../product/decisions/D144-vs04-reading-the-snow-reply.md)** (2026-12-09), as recommended. ASCE documents `riskCategoryXX` for 7-22 as the ground snow load, but documents "Case Study" only for 7-10, 7-16, and Alaska, where a case-study load "will be given as '0' (which should be understood as 'N/A')"; how the contiguous United States reports a case study under 7-22 is not documented (§3).
    *Recommendation:* **only a positive number is a load; anything else is not one.**
    - `found` only when `riskCategory2` is a finite number greater than 0 (as text or a number).
    - `unsupported` / `case_study` when "Case Study" (case-insensitive) is any snow value or note; checks say "Not checked" (D132).
@@ -341,15 +341,15 @@ With the license, a developer records live replies at the stand-in's landmark co
    - `not_available` / `unrecognized_reply` for any other shape.
    *Alternatives:* (a) **take 0 as 0 outside Alaska**: snowless sites get checked with no snow, but a case-study site that the contiguous-US reply reports as "0" would be checked as snowless, the unconservative error; (b) **support Alaska** with its documented `Value2` and the 15%-per-100-ft rule: more coverage, but it needs the site's elevation against a cited elevation per town, which is a method of its own; (c) **wait for ASCE to document 7-22 case studies** before building the adapter: certain, but the adapter would sit unbuilt until the license.
 
-3. **A limit on lookups** (§6.1 step 3). Each lookup spends the license's monthly allowance (ASCE's sample shows "69/1000"), which all users share, and a set can take up to 20 s; nothing stops an owner from moving the pin a hundred times.
+3. ~~**A limit on lookups** (§6.1 step 3).~~ **Approved: [D145](../../product/decisions/D145-vs04-site-lookup-limit.md)** (2026-12-09), as recommended. Each lookup spends the license's monthly allowance (ASCE's sample shows "69/1000"), which all users share, and a set can take up to 20 s; nothing stops an owner from moving the pin a hundred times.
    *Recommendation:* **10 lookups per actor per hour,** counting a set that makes at least one external call (reused results and `none` providers do not count, as D104 counts only requests that reach the engine); the 11th is 429 `SITE_LOOKUP_LIMITED` with `Retry-After`, and **nothing is stored**, so the previous site stays. An in-memory sliding window per process, as the AI's limiter (D104's limitation applies); configurable by `HOMEDESIGN_SITE_LOOKUPS_PER_HOUR`.
    *Alternatives:* (a) **no limit,** relying on reuse (proposal 1): simplest, but one owner can spend the shared allowance; (b) **store the site with `not_available` / `limited`** instead of refusing: the pin moves, but the site then has no load until set again; (c) **a project-wide monthly cap** matched to the license: closer to cost, but unknown until the license is priced.
 
-4. **Whether the AI's context says a site is set** (§10). D131: "The AI receives neither the coordinates nor the derived site values, only whether a site is set." AC4-11: "The AI receives no … site value."
+4. ~~**Whether the AI's context says a site is set** (§10).~~ **Approved: [D146](../../product/decisions/D146-vs04-ai-context-without-the-site.md)** (2026-12-09), as recommended. D131: "The AI receives neither the coordinates nor the derived site values, only whether a site is set." AC4-11: "The AI receives no … site value."
    *Recommendation:* **nothing about the site in the context;** `ai-context-1` stays as it is. Read D131's "only whether a site is set" as the most the AI may receive, not something it must. No current use needs it: the AI never reports check results (D140), and whether a site is set changes no command it can propose. Adding it would change the context format, its golden file, and `build_context`'s input (today a snapshot only).
    *Alternative:* **add `site_set: true | false`** to the context in a new format `ai-context-2`, so the AI can tell the user to set a site when asked about snow; `build_context` then takes the flag beside the snapshot.
 
-**Routine** (they follow from D026, D029, D050, D056, D061, D095, D103, D111, D131, D132, D142, vs-04.md items 13, 15, and 16, and the price book's, AI-001's, and API-002's patterns; they can be approved together):
+**Routine** (they follow from D026, D029, D050, D056, D061, D095, D103, D111, D131, D132, D142, vs-04.md items 13, 15, and 16, and the price book's, AI-001's, and API-002's patterns; they can be approved together). **All nine approved together (2026-12-09).**
 
 5. **The `site` module** (§1, §7.1, §14 item 18): providers, adapters, stand-ins, lookup, settings, and limit in a new `site` module that imports nothing from `project`, `api`, `dependencies`, or `ai`; `project` holds the table and service.
 6. **Storage** (§5): `0007_site.sql` with one replaceable, deletable row per project (coordinates, `set_by`, `set_at`, the `lookup` JSON); store methods in both stores; vs-04.md §18's "migration `0007`" read as VS-04's migrations from `0007`, one file per task; the limitation on physical deletion recorded.
@@ -361,7 +361,7 @@ With the license, a developer records live replies at the stand-in's landmark co
 12. **Documents** (§12): analysis.md started with the site; interfaces.md, ai-proposals.md, dependencies.md, artifacts.md; OpenAPI and generated types regenerated; the roadmap.
 13. **Dependency** (§13): `httpx`, already installed, declared and pinned as a runtime dependency, with the tradeoff against `urllib` stated.
 
-Approved judgment items are recorded as decisions from D143. The routine items need no decision record; the implementation records their contracts in analysis.md and the documents of §12.
+The judgment items are recorded as [D143](../../product/decisions/D143-vs04-site-lookup-failures-and-repeats.md)–[D146](../../product/decisions/D146-vs04-ai-context-without-the-site.md); D132 is refined by D143 (repeats) and D144 (case-study and zero values), and D131 by D146 (the AI's context). The routine items need no decision record; the implementation records their contracts in analysis.md and the documents of §12.
 
 ## 17. Definition of done
 
