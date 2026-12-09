@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D153. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D154. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -153,6 +153,7 @@
 - D151: [VS-04 unbalanced snow: the general load with W2 = 0.65](D151-vs04-unbalanced-snow-w2.md) — the top of the winter wind map's range for every site, stated as an assumption; the site lookup unchanged; windward 0.3 ps and leeward ps plus the drift surcharge for every roof member in §7.6.1's slope range (approved from ANL-001 proposal 5, 2026-12-09).
 - D152: [VS-04 checks the members that do not need the site](D152-vs04-checks-without-a-site.md) — each member is checked when the inputs its own loads need are available; with no site or no snow load only the members a roof load reaches say "Missing information" (approved from ANL-001 proposal 6, 2026-12-09).
 - D153: [VS-04 the checks record the date a snow load was found](D153-vs04-snow-lookup-date-in-checks.md) — `structural_checks` records the UTC day of a found snow load and holds it in its fingerprint; missing or unsupported results show no date; refines SITE-001's fragment for this artifact (approved from ANL-001 proposal 7, 2026-12-09).
+- D154: [VS-04 real dead-load rows from public-domain sources now](D154-vs04-dead-loads-from-public-sources.md) — ANL-001 fills the real dead-load table with cited public-domain rows (the USDA *Wood Handbook* for timber densities); materials without such a source get no row ("Missing information"); test values stay in the test set (decided as ANL-001 proposal 8's alternative (a), 2026-12-09).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
