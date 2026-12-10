@@ -1,6 +1,6 @@
 # TEST-006 — Faster checks, none weaker
 
-**Status:** Agreed (2026-12-09); not implemented. The product owner approved every recommendation in one reply: routine items 1–5 together, and judgment items 6–8 as recommended ([D156](../../product/decisions/D156-no-pytest-xdist-yet.md) no pytest-xdist yet, [D157](../../product/decisions/D157-property-sequences-unchanged.md) the property sequences unchanged, [D158](../../product/decisions/D158-budgets-stay-on-pull-requests.md) the budgets stay on every pull request). Drafted the same day.  
+**Status:** Done (2026-12-09; §16 records the implementation notes and times). Agreed the same day. The product owner approved every recommendation in one reply: routine items 1–5 together, and judgment items 6–8 as recommended ([D156](../../product/decisions/D156-no-pytest-xdist-yet.md) no pytest-xdist yet, [D157](../../product/decisions/D157-property-sequences-unchanged.md) the property sequences unchanged, [D158](../../product/decisions/D158-budgets-stay-on-pull-requests.md) the budgets stay on every pull request). Drafted the same day.  
 **Owner module:** tests and tooling only: `.github/workflows/ci.yml`, `scripts/check.sh`, `backend/tests/api_support.py` (item 4), a test of the split (§6.4), and, only if item 6 is approved, `backend/tests/conftest.py`, `backend/pyproject.toml`, and `backend/uv.lock`. No product code.  
 **Slice:** none. Tooling across slices; D127 left "making the full checks faster" to "a task of its own".  
 **Depends on:** [`ANL-001`](ANL-001.md) merged (PR #43). The measurements in §4 are on its head, `bf3de5d`, so they include `structural_checks`, which the property sequences now derive and check at every step. They are taken again on `main` before the implementation's pull request is opened (§10).  
@@ -342,3 +342,55 @@ Next: implement `TEST-006` in its own session (all items decided, 2026-12-09: it
 - The workflow's header comment, TEST-001 §8's job table, and `backend/README.md` (how to run the tests) describe what was built.
 - The roadmap's status is updated; the measured CI time before and after is recorded in this file's implementation notes.
 - Changed files, tests, limitations, and next steps are summarized (AGENTS.md).
+
+## 16. Implementation notes (2026-12-09)
+
+**Implemented on `main` at `2fbabbf`, before ANL-001 merged.** The dependency on ANL-001 was for the measurements in §4. ANL-001 (PR #43) was still open and failing (§4.5), so this was implemented on `main` as it stood. The "before" figures are §4's. The baseline was not measured again, by the product owner's choice: §4 had just been measured. ANL-001 rebases onto the new workflow; its `test_analysis.py` lands in `backend-tests` with no change.
+
+**Delivered, as agreed (items 1–5; D156–D158: no pytest-xdist, the sequences and the budgets unchanged):**
+- **Item 4:** `tests/api_support.py` builds each schema's validator once (`validator_for`, `functools.cache` on the `$ref`) and keeps `VALIDATED`, a process-wide set of (`$ref`, SHA-256 of `response.content`) pairs. A pair is added only after `validate` returns. `conforms` uses the same cached validators. `tests/test_api_support.py` (3 tests, a stub client that returns exact bytes) shows three things: a failing response fails on every call and is never recorded; other bytes under the same schema are validated; and the request-ID checks (the header's UUID, the error body's `request_id`) run on every call, including calls whose validation was skipped.
+- **Items 1–2:** `.github/workflows/ci.yml` has the five jobs of §5.1, with the same pinned actions and `permissions: contents: read`. Each job starts with checkout and `scripts/ci-scope.sh` and has no job-level `if`. The four named groups skip uv on a docs-only pull request too. `backend-tests` runs `check-docs.sh` there. `backend` is the gate: `needs` all five, `if: always()`. It prints each result and then runs `jq -e 'all(.[]; .result == "success")'` on `toJSON(needs)`. `e2e` has no `needs`. The ruleset is unchanged.
+- **§6.4:** `tests/test_ci_workflow.py` reads `ci.yml` and `check.sh` as text. It checks the committed files (no problems), and 13 ways of breaking them that must each be found:
+  - a group's file not ignored by `backend-tests`;
+  - a file in two groups, or a file that does not exist;
+  - a `backend-*` job missing from the gate;
+  - the gate without `if: always()`, or looking for `failure` instead of requiring `success`;
+  - a group with a job-level `if`, or without the scope step;
+  - `e2e` with `needs`;
+  - `continue-on-error`;
+  - `check.sh`'s groups or files differing from CI's.
+- **Item 3:** `scripts/check.sh` runs `backend-sequences`, `backend-proposals` (`homedesign_test_proposals`), `backend-services` (`homedesign_test_services`), and `backend-tests` (`homedesign_test_rest`, ignoring every file the others name and the budgets) as background processes. Their logs go to `backend/.check/<group>.log`, which git ignores. It waits on each, prints the log of each failed group, and stops naming them; then it runs `tests/test_budgets.py` alone. The other databases' names come from `HOMEDESIGN_TEST_DATABASE_URL` (default `postgresql:///homedesign_test`) with the name replaced. An exit trap stops the background processes if `check.sh` is interrupted.
+- **Item 5:** TEST-001 §8's job table (amended), the workflow's header comment, `backend/README.md` (the groups, how to run one by hand, the record), and the roadmap.
+
+**§10, criterion by criterion:**
+1. **The same tests run.** Locally, `pytest --collect-only -q` of the whole suite gives 1,626 IDs. The five groups' collections give 3 + 5 + 22 + 278 + 1,318 = 1,626 IDs, identical as sets, none twice. In the pull request's CI run [48460025661](https://github.com/pursuingpareto/home-design/actions/runs/48460025661), the jobs passed 3, 5, 22, 278, and 1,318 tests: 1,626.
+2. **The split is guarded:** `test_ci_workflow.py` passes (15 tests).
+3. **The gate fails when a group fails:** shown on throwaway branches, not merged. `throwaway/test006-gate-failure` added a failing test file, which landed in `backend-tests` by default. In run [48460059504](https://github.com/pursuingpareto/home-design/actions/runs/48460059504), `backend-tests` failed (1 failed, 1,318 passed), the other four groups passed, and `backend` failed. On `throwaway/test006-gate-cancel`, run [48460063386](https://github.com/pursuingpareto/home-design/actions/runs/48460063386) was cancelled while the groups ran: each group's result was `cancelled`, the gate still ran (`if: always()`), and it failed.
+4. **Docs-only pull requests:** shown on a throwaway draft pull request (#46, a one-line Markdown change against this branch, closed unmerged). Run [48462662944](https://github.com/pursuingpareto/home-design/actions/runs/48462662944) gave `docs_only=true`. Every job passed in **1 min 13 s**, with `check-docs.sh` run once, in `backend-tests`. The four named groups skipped every step after the scope step, and the gate saw five successes.
+5. **Nothing weaker:** no change to `max_examples`, `derandomize`, the outcome gates, any ceiling, `RUNS`, the stores a test uses, or the Playwright config. No retries, no `continue-on-error`, no new dependency.
+6. **The response check:** `test_api_support.py` passes. By hand, not committed: `get_project` was made to return an extra property. `test_api.py` and `test_sequences.py` then failed with `ValidationError: Additional properties are not allowed ('broken_on_purpose' was unexpected)` on every call that read it, as before the record.
+7. **Times:** below. Every gated budget time in `backend-budgets` is under half its ceiling. The highest is 42%: the commit with all five artifacts, largest supported frame, 2,103 ms of 5 s. Against SITE-001's run 48395652915, the last code run before the change, the 20 measurements are 3–20% slower (for example, the v3 width-edit preview 233 → 278 ms, the 20-step proposal commit 3,104 → 3,324 ms). That is within the variance between CI runners (TEST-004 §17.4.2). Running alone on a fresh runner did not make them faster in CI, as it did locally (§5.3); nothing crosses D063's line.
+8. **`check.sh` on a failure:** `scripts/check.sh` passes locally (20 min 43 s). It was tried once with a deliberately failing test file, not committed, which landed in `backend-tests`. The other three groups passed and reported their counts. `check.sh` then printed `backend/.check/backend-tests.log`, with `FAILED tests/test_zz_throwaway_check.py::test_fails_on_purpose`. It stopped with `✗ check.sh failed during: backend: tests, failed group(s): backend-tests (logs in backend/.check/)` and exit status 1, before the budgets. No background `pytest` was left running.
+
+**Times, before and after:**
+
+| | Before | After |
+|---|---|---|
+| CI, code pull request, wall | 53 min (run 48395652915: `backend` 46 min 22 s, then `e2e` 6 min 13 s); 56 min of `backend` alone with ANL-001 (§4.1) | **14 min 35 s** in run 48460025661: the groups and `e2e` were done 9 min 29 s after the start, then the gate took 5 min to start (it most likely waited for a runner, with the two throwaway runs' 18 jobs running at the same time) |
+| `backend-sequences` | 12.1 min (§4.1) | 5 min 44 s (`pytest` 5 min 34 s): item 4 took more than half off, more than §4.4's −34% |
+| `backend-proposals` | 11.1 min | 6 min 36 s (`pytest` 6 min 11 s) |
+| `backend-budgets` | 8.7 min | **9 min 26 s** (`pytest` 9 min 14 s): now the slowest job |
+| `backend-services` | 7.0 min | 8 min 7 s (`pytest` 7 min 39 s) |
+| `backend-tests` (and the drift checks) | 7.2 min | 8 min 47 s (`pytest` 8 min 2 s) |
+| `e2e` | 6 min 13 s, after `backend` | 6 min 3 s, from the start |
+| `scripts/check.sh`, backend tests, local | about 42 min in one process (41 min 34 s on `bf3de5d`, §4.2) | **14 min 57 s**: the four groups side by side 9 min 34 s (sequences 8:49, proposals 9:34, services 8:18, rest 8:42), then the budgets alone 5 min 23 s |
+| `scripts/check.sh`, everything, local | about an hour | **20 min 43 s** |
+
+- **CI's pace is now the budgets**, about 9½ minutes of setup and tests. CI should take about 10 minutes for a code pull request when the runners are free, under §5.1's estimate of 12. D158 keeps the budgets on every pull request. Their five reported-only tests (§9, alternative (a)) are what could move if the product owner wants more off.
+- **The groups are balanced well enough** (5¾–9½ min). No re-balancing was needed (§5.1).
+
+**Limitations and follow-ups:**
+- The local groups share this machine's 6 cores (2 performance), so each took 1.6–2.5× its CI time. The command sequences took 8 min 49 s locally against 5 min 44 s in CI.
+- `backend-tests` and `backend-services` grow with every slice. When one of them passes the budgets, it is split by files (§5.1, §6.3), in CI and `check.sh` together.
+- ANL-001 adds about 10 minutes of work across the groups (§4.1). Its first run on this workflow is the next measurement.
+- The product code's repeated canonical JSON and fingerprints (§4.4) remain a follow-up of their own.
