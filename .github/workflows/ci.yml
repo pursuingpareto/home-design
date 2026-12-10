@@ -3,9 +3,16 @@
 # separate run on pushes to main; a ruleset on main requires these checks. Run by hand with
 # workflow_dispatch.
 # Docs-only pull requests (D127): each job first runs scripts/ci-scope.sh. When every changed path is
-# documentation, backend runs only scripts/check-docs.sh and the other jobs skip their steps and pass; anything
+# documentation, backend-tests runs only scripts/check-docs.sh and the other jobs skip their steps and pass; anything
 # else, workflow_dispatch, or a scope error runs every check. The jobs always run (no job-level `if`), so a
 # required check is never skipped by a failed dependency.
+# The backend tests run in five jobs at once (TEST-006 §5.1): the command sequences, the proposal sequences with the
+# golden scenario, the budgets (on a runner of their own, with no database beside them), the proposal services, and
+# backend-tests, which runs every other test file (--ignore= each file the other jobs name, so a new file lands there)
+# and the drift checks. `backend` is the gate the ruleset requires: it needs all five, runs whatever their results
+# (`if: always()`, the one job-level `if`: without it, a failed group would skip the gate and a skipped required check
+# passes), and fails unless every one of them succeeded. tests/test_ci_workflow.py guards this shape.
+# e2e starts its own API server and needs nothing from the other jobs, so it runs beside them (TEST-006 §5.2).
 # Third-party actions are pinned to full commit SHAs; the comment names the version.
 name: CI
 
@@ -20,8 +27,36 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # ANL-001 §9.3: every job reads the structural checks' test tables (tests/conftest.py and the e2e server also default to them).
+  HOMEDESIGN_ANALYSIS_TABLES: test
+
 jobs:
-  backend:
+  backend-sequences:
+    # The command sequences (TEST-002, TEST-003): memory store only.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - id: scope
+        run: scripts/ci-scope.sh
+        working-directory: .
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv sync --locked
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv run pytest tests/integration/test_sequences.py
+
+  backend-proposals:
+    # The proposal sequences (TEST-004) and the golden scenario on both stores.
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -35,8 +70,99 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       HOMEDESIGN_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/homedesign_test
-      # ANL-001 §9.3: the structural checks' test tables (tests/conftest.py also defaults to them).
-      HOMEDESIGN_ANALYSIS_TABLES: test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - id: scope
+        run: scripts/ci-scope.sh
+        working-directory: .
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv sync --locked
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv run pytest tests/integration/test_proposal_sequences.py tests/integration/test_reference_house.py
+
+  backend-budgets:
+    # The budgets (D063, D090, D121, D125, D158): first on a fresh runner, nothing beside them.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - id: scope
+        run: scripts/ci-scope.sh
+        working-directory: .
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv sync --locked
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv run pytest tests/test_budgets.py
+
+  backend-services:
+    # The proposal and impact services and their API, on both stores.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      HOMEDESIGN_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/homedesign_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - id: scope
+        run: scripts/ci-scope.sh
+        working-directory: .
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv sync --locked
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv run pytest tests/test_proposals.py tests/test_impact.py tests/test_proposal_api.py
+
+  backend-tests:
+    # Every other test file, then the drift checks; on a docs-only pull request, only check-docs.sh (D127).
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      HOMEDESIGN_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/homedesign_test
     defaults:
       run:
         working-directory: backend
@@ -57,13 +183,34 @@ jobs:
       - if: steps.scope.outputs.docs_only != 'true'
         run: uv sync --locked
       - if: steps.scope.outputs.docs_only != 'true'
-        run: uv run pytest
+        run: >-
+          uv run pytest
+          --ignore=tests/integration/test_sequences.py
+          --ignore=tests/integration/test_proposal_sequences.py
+          --ignore=tests/integration/test_reference_house.py
+          --ignore=tests/test_budgets.py
+          --ignore=tests/test_proposals.py
+          --ignore=tests/test_impact.py
+          --ignore=tests/test_proposal_api.py
       - if: steps.scope.outputs.docs_only != 'true'
         run: uv run python -m homedesign.model.schema_export --check
       - if: steps.scope.outputs.docs_only != 'true'
         run: uv run python -m homedesign.timber.fixture --check
       - if: steps.scope.outputs.docs_only != 'true'
         run: uv run python -m homedesign.api.ui_fixtures --check
+
+  backend:
+    # The gate (TEST-006 §6.1): the ruleset requires `backend`. Every result must be `success`, so a failed, cancelled,
+    # or skipped group fails it.
+    needs: [backend-sequences, backend-proposals, backend-budgets, backend-services, backend-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'all(.[]; .result == "success")' > /dev/null
 
   vectors:
     runs-on: ubuntu-latest
@@ -112,7 +259,6 @@ jobs:
         run: npm run build
 
   e2e:
-    needs: [backend, frontend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

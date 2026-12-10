@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run every check CI runs, in the same order (TEST-001 §8). Stops at the first failure.
+# Run every check CI runs (TEST-001 §8). Stops at the first failed step. The backend tests run in CI's groups, four of
+# them side by side, then the budgets alone (TEST-006 §5.3).
 #
 # Usage (from anywhere in the repository):  scripts/check.sh
 # Needs: uv, Node 22+, and a local PostgreSQL for the backend tests (see backend/README.md).
@@ -19,8 +20,69 @@ step "backend: install (uv sync --locked)"
 cd "$ROOT/backend"
 uv sync --locked
 
-step "backend: tests (pytest, PostgreSQL and in-memory stores)"
-uv run pytest
+# The backend tests in CI's groups (TEST-006 §5.3): four groups side by side as background pytest processes, each
+# with its own log under backend/.check/ and, if it uses PostgreSQL, its own name-guarded database (homedesign_test
+# itself, which a plain `uv run pytest` uses, is left alone); then the budgets alone, so their times are not taken
+# on a loaded machine. tests/test_ci_workflow.py checks that these groups are .github/workflows/ci.yml's jobs.
+step "backend: tests in four groups side by side (logs in backend/.check/)"
+LOGS="$ROOT/backend/.check"
+mkdir -p "$LOGS"
+PG_BASE="${HOMEDESIGN_TEST_DATABASE_URL:-postgresql:///homedesign_test}"
+BUDGETS=tests/test_budgets.py
+NAMED=("$BUDGETS")
+NAMES=()
+PIDS=()
+trap 'for pid in "${PIDS[@]:-}"; do [[ -n "$pid" ]] && kill "$pid" 2> /dev/null; done' EXIT
+
+db_url() {  # PG_BASE with its database name replaced by $1, keeping any query string
+  local base="${PG_BASE%%\?*}" query=""
+  if [[ "$PG_BASE" == *\?* ]]; then query="?${PG_BASE#*\?}"; fi
+  echo "${base%/*}/$1${query}"
+}
+
+group() {  # group <name> <database suffix, or - for none> [test files; none = every file no other group names]
+  local name="$1" db="$2" url="$PG_BASE"
+  shift 2
+  local args=("$@")
+  if [[ $# -eq 0 ]]; then
+    args=()
+    for file in "${NAMED[@]}"; do args+=("--ignore=$file"); done
+  else
+    NAMED+=("$@")
+  fi
+  if [[ "$db" != "-" ]]; then url="$(db_url "homedesign_test_$db")"; fi
+  HOMEDESIGN_TEST_DATABASE_URL="$url" uv run pytest "${args[@]}" > "$LOGS/$name.log" 2>&1 &
+  PIDS+=("$!")
+  NAMES+=("$name")
+  echo "    started $name (log: backend/.check/$name.log)"
+}
+
+group backend-sequences -         tests/integration/test_sequences.py
+group backend-proposals proposals tests/integration/test_proposal_sequences.py tests/integration/test_reference_house.py
+group backend-services  services  tests/test_proposals.py tests/test_impact.py tests/test_proposal_api.py
+group backend-tests     rest
+
+FAILED=()
+for i in "${!PIDS[@]}"; do
+  if wait "${PIDS[$i]}"; then
+    echo "    ✓ ${NAMES[$i]} ($(tail -n 1 "$LOGS/${NAMES[$i]}.log" | sed -E 's/^=+ | =+$//g'))"
+  else
+    FAILED+=("${NAMES[$i]}")
+  fi
+done
+PIDS=()
+if [[ ${#FAILED[@]} -gt 0 ]]; then
+  for name in "${FAILED[@]}"; do
+    echo
+    echo "---- $name: backend/.check/$name.log ----"
+    cat "$LOGS/$name.log"
+  done
+  CURRENT="backend: tests, failed group(s): ${FAILED[*]} (logs in backend/.check/)"
+  false
+fi
+
+step "backend: budgets alone (backend-budgets: $BUDGETS)"
+uv run pytest "$BUDGETS"
 
 step "backend: committed schemas are current"
 uv run python -m homedesign.model.schema_export --check

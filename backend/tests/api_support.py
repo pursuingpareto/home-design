@@ -5,6 +5,8 @@ Used by the API-001 tests and the TEST-001 integration suite.
 
 from __future__ import annotations
 
+import functools
+import hashlib
 import json
 import re
 from typing import Any
@@ -39,8 +41,29 @@ def schema_for(ref: str) -> dict[str, Any]:
     return {"$schema": "https://json-schema.org/draft/2020-12/schema", "$ref": ref, "components": OPENAPI["components"]}
 
 
+@functools.cache
+def validator_for(ref: str) -> jsonschema.Draft202012Validator:
+    """Each schema's validator is built once (TEST-006 §5.4); the OpenAPI document is fixed for the run."""
+    return jsonschema.Draft202012Validator(schema_for(ref))
+
+
+# TEST-006 §5.4: the (schema reference, SHA-256 of the exact response bytes) pairs that have passed validation in this
+# process. Validation is a pure function of the schema and the body, and equal bytes parse to equal bodies, so a repeat
+# can only give the same answer. Added to only after ``validate`` returns: a failure is never recorded.
+VALIDATED: set[tuple[str, bytes]] = set()
+
+
+def validate_response(ref: str, content: bytes, body: Any) -> None:
+    """Check ``body`` (parsed from ``content``) against the schema ``ref``, unless these exact bytes already passed."""
+    key = (ref, hashlib.sha256(content).digest())
+    if key in VALIDATED:
+        return
+    validator_for(ref).validate(body)
+    VALIDATED.add(key)
+
+
 def conforms(component: str, value: Any) -> None:
-    jsonschema.Draft202012Validator(schema_for(f"#/components/schemas/{component}")).validate(value)
+    validator_for(f"#/components/schemas/{component}").validate(value)
 
 
 def _operation(method: str, path: str) -> dict[str, Any]:
@@ -83,7 +106,7 @@ class Api:
             assert "content" not in spec and response.content == b"", response.content
             return response
         body = response.json()
-        jsonschema.Draft202012Validator(schema_for(spec["content"]["application/json"]["schema"]["$ref"])).validate(body)
+        validate_response(spec["content"]["application/json"]["schema"]["$ref"], response.content, body)
         if response.status_code >= 400:
             assert body["error"]["request_id"] == request_id
         return response
