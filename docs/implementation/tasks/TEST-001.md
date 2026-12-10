@@ -156,15 +156,22 @@ Any failing example Hypothesis finds is added as an explicit regression test.
 
 > **Amended (2026-11-20, by the product owner):** the workflow no longer runs on pushes to `main`. `main` only moves by fast-forward to a commit whose pull request passed (AGENTS.md, "CI before `main` moves"), so that run tested identical code a second time. A ruleset on `main` that requires the four checks replaces it as the guard against unchecked commits.
 
+> **Amended (2026-12-09, TEST-006, approved by the product owner):** the backend tests run in five jobs at the same time, and `backend` is now the gate over them, so the ruleset still requires the same four names. `e2e` no longer waits for `backend` and `frontend`: it starts its own API server and uses nothing they produce. `scripts/check.sh` runs four of the groups side by side, then the budgets alone ([TEST-006](TEST-006.md) §5–§6).
+
 | Job | Runs on | Needs |
 |---|---|---|
-| `backend` | ubuntu-latest | PostgreSQL 18 service container; uv with the pinned Python 3.12 |
+| `backend-sequences` | ubuntu-latest: `tests/integration/test_sequences.py` | uv with the pinned Python 3.12 (memory store only) |
+| `backend-proposals` | ubuntu-latest: `tests/integration/test_proposal_sequences.py`, `tests/integration/test_reference_house.py` | PostgreSQL 18 service container; uv |
+| `backend-budgets` | ubuntu-latest: `tests/test_budgets.py`, on a runner of their own | uv (memory store only) |
+| `backend-services` | ubuntu-latest: `tests/test_proposals.py`, `tests/test_impact.py`, `tests/test_proposal_api.py` | PostgreSQL 18 service container; uv |
+| `backend-tests` | ubuntu-latest: every other test file (`--ignore=` each file named above), then `schema_export`, `fixture`, and `ui_fixtures --check`; on a docs-only pull request, only `check-docs.sh` (D127) | PostgreSQL 18 service container; uv |
+| `backend` | ubuntu-latest, after the five jobs above, always (`if: always()`) | the gate: fails unless each of the five succeeded; a failed, cancelled, or skipped job fails it |
 | `vectors` | ubuntu-latest | Node 22 |
 | `frontend` | ubuntu-latest | Node 22, with an npm cache |
-| `e2e` | ubuntu-latest, after `backend` and `frontend` | uv, Node 22, `playwright install --with-deps chromium`; Playwright traces uploaded as an artifact on failure |
+| `e2e` | ubuntu-latest, beside the others | uv, Node 22, `playwright install --with-deps chromium`; Playwright traces uploaded as an artifact on failure |
 
 - **Pinned actions:** third-party actions are pinned to full commit SHAs, with the version in a comment, so the workflow cannot change underneath us.
-- **Postgres in CI:** the backend job sets `HOMEDESIGN_TEST_DATABASE_URL` to the service container. The existing name guard (`homedesign_test`) applies unchanged.
+- **Postgres in CI:** each backend job that uses PostgreSQL sets `HOMEDESIGN_TEST_DATABASE_URL` to the service container. The existing name guard (`homedesign_test`) applies unchanged.
 - **No secrets** are needed. The preview key and development tokens in tests are test-only values, already in the test configuration.
 - **Nothing runs on GitHub until a pull request is opened.** Requiring the checks on `main` (a ruleset) is a repository setting for the owner.
 

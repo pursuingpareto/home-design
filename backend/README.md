@@ -73,6 +73,20 @@ uv run python tests/evaluation/run.py --engine scripted --repeat 1 --out /tmp/tr
 HOMEDESIGN_AI_ENGINE=anthropic HOMEDESIGN_AI_API_KEY=... uv run python tests/evaluation/run.py --repeat 3   # the evaluation run (D103, D124; never in CI)
 ```
 
+**How the full run is split (TEST-006).** CI runs the backend tests in five jobs at once, and `../scripts/check.sh` runs the same groups. Each group can be run by hand from here:
+
+| Group (CI job) | Command | Database |
+|---|---|---|
+| `backend-sequences` | `uv run pytest tests/integration/test_sequences.py` | none (memory store) |
+| `backend-proposals` | `uv run pytest tests/integration/test_proposal_sequences.py tests/integration/test_reference_house.py` | `homedesign_test_proposals` |
+| `backend-services` | `uv run pytest tests/test_proposals.py tests/test_impact.py tests/test_proposal_api.py` | `homedesign_test_services` |
+| `backend-tests` | `uv run pytest` with `--ignore=` each file above and `tests/test_budgets.py` | `homedesign_test_rest` |
+| `backend-budgets` | `uv run pytest tests/test_budgets.py` | none (memory store) |
+
+`check.sh` starts the first four as background processes, each with its log in `.check/<group>.log` (ignored by git) and, if it uses PostgreSQL, its own database (the column above, on the server of `HOMEDESIGN_TEST_DATABASE_URL`; `homedesign_test` itself is left alone). When all four finish, it runs the budgets alone, so their times are not taken on a busy machine. If a group fails, `check.sh` prints its log and names it. The jobs, the gate `backend` that the ruleset requires, and `check.sh`'s groups must agree; `tests/test_ci_workflow.py` checks that. A new test file needs nothing: it runs in `backend-tests`. A file that makes `backend-tests` the slowest job moves to another group, in CI and in `check.sh` together.
+
+`tests/api_support.py` checks every response against the OpenAPI document, but validates a given schema and exact response bytes only once per process (TEST-006 §5.4): repeats can only give the same answer. A response that fails is never recorded, so it fails every time, and the request-ID checks run on every call.
+
 The golden scenario (`tests/integration/scenario.py`) runs every command over HTTP, `SetFrameParameters`, `SetConnectionType`, and the four wall commands included, with a rejection of each (TEST-001 §5, TEST-002 §6, TEST-003 §6). `check_transition` also checks, at every accepted step, that walls and wall framing keep their IDs and that no opening moves, appears, or disappears silently (TEST-003 §7.3). Under the default `ci` profile, `test_sequences.py` also gates what its 40 sequences reach: every command accepted, every command with out-of-bounds draws rejected, the narrow impacts of TEST-002 §7 and TEST-003 §7.4, and fit rejections of both opening commands and of a frame command. The sequences draw without Hypothesis's local constants (literals it finds in loaded modules), so the file draws the same alone as inside the full suite (TEST-003 §17); `--hypothesis-seed` has no effect under the derandomized `ci` profile. A change to the draw, or to the test function's source (it seeds the derandomized run), can change what they reach; the gate then names what is missing.
 
 Since TEST-004 the golden scenario's app runs the scripted engine, and steps 7n–7v create, preview, reject, apply, and undo proposals; its replay reads `ApplyProposal`'s steps from a source holding the stored records (TEST-004 §6). `test_proposal_sequences.py` creates random proposals of 1 to 20 steps through the API with a fake engine (drawn from `test_sequences.draw_command`), checks the record against `run_steps`, the twin (the steps one at a time) against the committed snapshot, the commit against its preview, exact impact, and `check_transition(..., steps=)`; its own `ci` gate requires each outcome of TEST-004 §7.2. The evaluation set (`tests/evaluation/cases.py`, D124) and its runner (`run.py`) are test tooling; `test_evaluation.py` tests them with a fake engine, and the run itself needs the product owner's opt-in key (D103) and is recorded under `../tests/evaluation/runs/`.
