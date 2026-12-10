@@ -247,6 +247,35 @@
         "title": "AiStatus",
         "type": "object"
       },
+      "AnalysisTable": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "table": {
+            "title": "Table",
+            "type": "string"
+          },
+          "test_values": {
+            "title": "Test Values",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "version",
+          "test_values",
+          "source"
+        ],
+        "title": "AnalysisTable",
+        "type": "object"
+      },
       "ApplyProposal": {
         "additionalProperties": false,
         "properties": {
@@ -368,7 +397,8 @@
               "mesh3d",
               "timber_schedule",
               "assembly_schedule",
-              "preliminary_estimate"
+              "preliminary_estimate",
+              "structural_checks"
             ],
             "title": "Artifact Type",
             "type": "string"
@@ -1262,6 +1292,405 @@
         "title": "CatalogType",
         "type": "object"
       },
+      "ChecksBasis": {
+        "additionalProperties": false,
+        "properties": {
+          "dead_loads": {
+            "items": {
+              "$ref": "#/components/schemas/DeadLoadUsed"
+            },
+            "title": "Dead Loads",
+            "type": "array"
+          },
+          "design": {
+            "const": "ASD",
+            "title": "Design",
+            "type": "string"
+          },
+          "design_value_rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Design Value Rows",
+            "type": "array"
+          },
+          "eave_overhang_m": {
+            "title": "Eave Overhang M",
+            "type": "number"
+          },
+          "factors": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Factors",
+            "type": "object"
+          },
+          "live_loads": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Live Loads",
+            "type": "object"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "pitch_rad": {
+            "title": "Pitch Rad",
+            "type": "number"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChecksSite"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnowBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "standards": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Standards",
+            "type": "array"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisTable"
+            },
+            "title": "Tables",
+            "type": "array"
+          },
+          "walls": {
+            "items": {
+              "$ref": "#/components/schemas/WallBasis"
+            },
+            "title": "Walls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "standards",
+          "method",
+          "design",
+          "pitch_rad",
+          "eave_overhang_m",
+          "walls",
+          "site",
+          "snow",
+          "live_loads",
+          "tables",
+          "design_value_rows",
+          "factors",
+          "dead_loads"
+        ],
+        "title": "ChecksBasis",
+        "type": "object"
+      },
+      "ChecksReported": {
+        "additionalProperties": false,
+        "properties": {
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "unit"
+        ],
+        "title": "ChecksReported",
+        "type": "object"
+      },
+      "ChecksSite": {
+        "additionalProperties": false,
+        "properties": {
+          "elevation": {
+            "$ref": "#/components/schemas/ChecksSiteElevation"
+          },
+          "snow": {
+            "$ref": "#/components/schemas/ChecksSiteSnow"
+          }
+        },
+        "required": [
+          "snow",
+          "elevation"
+        ],
+        "title": "ChecksSite",
+        "type": "object"
+      },
+      "ChecksSiteElevation": {
+        "additionalProperties": false,
+        "properties": {
+          "elevation_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation M"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reported": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChecksReported"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/ChecksSource"
+          },
+          "status": {
+            "enum": [
+              "found",
+              "not_available"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "elevation_m",
+          "reported",
+          "source"
+        ],
+        "title": "ChecksSiteElevation",
+        "type": "object"
+      },
+      "ChecksSiteSnow": {
+        "additionalProperties": false,
+        "properties": {
+          "ground_snow_load_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ground Snow Load Kpa"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reported": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChecksReported"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retrieved_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved On"
+          },
+          "risk_category": {
+            "title": "Risk Category",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ChecksSource"
+          },
+          "standard": {
+            "title": "Standard",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "found",
+              "unsupported",
+              "not_available"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "standard",
+          "risk_category",
+          "ground_snow_load_kpa",
+          "reported",
+          "source",
+          "retrieved_on"
+        ],
+        "title": "ChecksSiteSnow",
+        "type": "object"
+      },
+      "ChecksSource": {
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "test_values": {
+            "title": "Test Values",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "version",
+          "test_values"
+        ],
+        "title": "ChecksSource",
+        "type": "object"
+      },
+      "ChecksSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "checked": {
+            "title": "Checked",
+            "type": "integer"
+          },
+          "connections_not_checked": {
+            "title": "Connections Not Checked",
+            "type": "integer"
+          },
+          "members": {
+            "title": "Members",
+            "type": "integer"
+          },
+          "missing_information": {
+            "title": "Missing Information",
+            "type": "integer"
+          },
+          "not_checked": {
+            "title": "Not Checked",
+            "type": "integer"
+          },
+          "over_capacity": {
+            "title": "Over Capacity",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "within_estimated_loads": {
+            "title": "Within Estimated Loads",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "members",
+          "checked",
+          "within_estimated_loads",
+          "over_capacity",
+          "not_checked",
+          "missing_information",
+          "connections_not_checked",
+          "text"
+        ],
+        "title": "ChecksSummary",
+        "type": "object"
+      },
+      "ChecksUnits": {
+        "additionalProperties": false,
+        "properties": {
+          "force": {
+            "const": "kN",
+            "default": "kN",
+            "title": "Force",
+            "type": "string"
+          },
+          "length": {
+            "const": "m",
+            "default": "m",
+            "title": "Length",
+            "type": "string"
+          },
+          "moment": {
+            "const": "kN·m",
+            "default": "kN·m",
+            "title": "Moment",
+            "type": "string"
+          },
+          "pressure": {
+            "const": "kPa",
+            "default": "kPa",
+            "title": "Pressure",
+            "type": "string"
+          },
+          "stress": {
+            "const": "MPa",
+            "default": "MPa",
+            "title": "Stress",
+            "type": "string"
+          }
+        },
+        "title": "ChecksUnits",
+        "type": "object"
+      },
       "Claims": {
         "additionalProperties": false,
         "properties": {
@@ -1902,6 +2331,76 @@
           "args"
         ],
         "title": "CreateReferenceProject",
+        "type": "object"
+      },
+      "DeadLoadUsed": {
+        "additionalProperties": false,
+        "properties": {
+          "cite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cite"
+          },
+          "kind": {
+            "enum": [
+              "density",
+              "buildup"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "material": {
+            "title": "Material",
+            "type": "string"
+          },
+          "per": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per"
+          },
+          "source": {
+            "enum": [
+              "table",
+              "design"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "kg/m3",
+              "kPa"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "material",
+          "kind",
+          "value",
+          "unit",
+          "per",
+          "source",
+          "cite"
+        ],
+        "title": "DeadLoadUsed",
         "type": "object"
       },
       "DeclaredValue": {
@@ -2784,6 +3283,64 @@
         "title": "GableRoofGeometry",
         "type": "object"
       },
+      "GoverningCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "enum": [
+              "bending",
+              "shear",
+              "compression",
+              "bending_compression",
+              "tension_bending",
+              "deflection_live",
+              "deflection_total"
+            ],
+            "title": "Check",
+            "type": "string"
+          },
+          "combination": {
+            "title": "Combination",
+            "type": "string"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ratio"
+          },
+          "snow_case": {
+            "anyOf": [
+              {
+                "enum": [
+                  "balanced",
+                  "unbalanced-wind-from-south",
+                  "unbalanced-wind-from-north",
+                  "minimum"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snow Case"
+          }
+        },
+        "required": [
+          "check",
+          "combination"
+        ],
+        "title": "GoverningCheck",
+        "type": "object"
+      },
       "GridLineArg": {
         "additionalProperties": false,
         "description": "Either ``{\"id\", \"fraction\"}`` (keep an existing line) or ``{\"fraction\"}`` (new line).",
@@ -3167,6 +3724,92 @@
         "title": "Material",
         "type": "object"
       },
+      "MemberCalculation": {
+        "additionalProperties": false,
+        "description": "Everything an engineer needs to redo the member's checks (D134). The span is the axis length, a rafter's\nhorizontal projection (its length is ``le1_m``), or a post's story height.",
+        "properties": {
+          "b_m": {
+            "title": "B M",
+            "type": "number"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/MemberCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "d_m": {
+            "title": "D M",
+            "type": "number"
+          },
+          "design_value_row": {
+            "title": "Design Value Row",
+            "type": "integer"
+          },
+          "factors": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Factors",
+            "type": "object"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "string"
+          },
+          "grade_assumed": {
+            "title": "Grade Assumed",
+            "type": "boolean"
+          },
+          "loads": {
+            "items": {
+              "$ref": "#/components/schemas/MemberLoad"
+            },
+            "title": "Loads",
+            "type": "array"
+          },
+          "size_class": {
+            "enum": [
+              "dimension",
+              "beams-and-stringers",
+              "posts-and-timbers"
+            ],
+            "title": "Size Class",
+            "type": "string"
+          },
+          "span_m": {
+            "title": "Span M",
+            "type": "number"
+          },
+          "tributary_width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tributary Width M"
+          }
+        },
+        "required": [
+          "span_m",
+          "b_m",
+          "d_m",
+          "size_class",
+          "grade",
+          "grade_assumed",
+          "design_value_row",
+          "factors",
+          "loads",
+          "checks"
+        ],
+        "title": "MemberCalculation",
+        "type": "object"
+      },
       "MemberChanges": {
         "additionalProperties": false,
         "properties": {
@@ -3198,6 +3841,310 @@
           "updated"
         ],
         "title": "MemberChanges",
+        "type": "object"
+      },
+      "MemberCheck": {
+        "additionalProperties": false,
+        "description": "The governing combination of one kind of check: its demand, its adjusted capacity, and the ratio.\n\nDemands are forces, moments, and deflections; the stresses follow from them and ``b_m`` × ``d_m``. CD is the\ncombination's load duration factor (absent for deflection), CP the column stability factor where it applies.",
+        "properties": {
+          "CD": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cd"
+          },
+          "capacity": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Capacity",
+            "type": "object"
+          },
+          "check": {
+            "enum": [
+              "bending",
+              "shear",
+              "compression",
+              "bending_compression",
+              "tension_bending",
+              "deflection_live",
+              "deflection_total"
+            ],
+            "title": "Check",
+            "type": "string"
+          },
+          "combination": {
+            "title": "Combination",
+            "type": "string"
+          },
+          "demand": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Demand",
+            "type": "object"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ratio"
+          },
+          "snow_case": {
+            "anyOf": [
+              {
+                "enum": [
+                  "balanced",
+                  "unbalanced-wind-from-south",
+                  "unbalanced-wind-from-north",
+                  "minimum"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snow Case"
+          }
+        },
+        "required": [
+          "check",
+          "combination",
+          "demand",
+          "capacity"
+        ],
+        "title": "MemberCheck",
+        "type": "object"
+      },
+      "MemberCheckResult": {
+        "additionalProperties": false,
+        "properties": {
+          "advice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Advice"
+          },
+          "calculation": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Calculation"
+          },
+          "generation_key": {
+            "title": "Generation Key",
+            "type": "string"
+          },
+          "governing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GoverningCheck"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Inputs"
+          },
+          "member_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Missing"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          },
+          "result": {
+            "enum": [
+              "within_estimated_loads",
+              "over_capacity",
+              "not_checked",
+              "missing_information"
+            ],
+            "title": "Result",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "POST",
+              "BEAM",
+              "SILL",
+              "FLOOR_JOIST",
+              "PRINCIPAL_RAFTER",
+              "PURLIN",
+              "KNEE_BRACE"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_id",
+          "generation_key",
+          "role",
+          "result"
+        ],
+        "title": "MemberCheckResult",
+        "type": "object"
+      },
+      "MemberLoad": {
+        "additionalProperties": false,
+        "description": "Loads of one type (and snow case) on the member: transverse loads along its span, or an axial force.\n\nRafters' transverse loads are on the horizontal projection, from the foot. ``uniform``: [from_m, to_m, kN_m];\n``points``: [x_m, kN]; ``axial_kN``: a post's compression or a tie's tension.",
+        "properties": {
+          "axial_kN": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Axial Kn"
+          },
+          "parts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Points"
+          },
+          "snow_case": {
+            "anyOf": [
+              {
+                "enum": [
+                  "balanced",
+                  "unbalanced-wind-from-south",
+                  "unbalanced-wind-from-north",
+                  "minimum"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snow Case"
+          },
+          "type": {
+            "enum": [
+              "D",
+              "L",
+              "Lr",
+              "S"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "uniform": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Uniform"
+          }
+        },
+        "required": [
+          "type",
+          "parts"
+        ],
+        "title": "MemberLoad",
         "type": "object"
       },
       "MemberRef": {
@@ -3625,6 +4572,30 @@
         "additionalProperties": false,
         "properties": {},
         "title": "NoArgs",
+        "type": "object"
+      },
+      "NotCheckedTopic": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "summary",
+          "detail"
+        ],
+        "title": "NotCheckedTopic",
         "type": "object"
       },
       "Opening": {
@@ -4480,7 +5451,8 @@
                 "mesh3d",
                 "timber_schedule",
                 "assembly_schedule",
-                "preliminary_estimate"
+                "preliminary_estimate",
+                "structural_checks"
               ],
               "type": "string"
             },
@@ -6982,6 +7954,87 @@
         "title": "Semantic building snapshot (model schema version 3)",
         "type": "object"
       },
+      "SnowBasis": {
+        "additionalProperties": false,
+        "properties": {
+          "Ce": {
+            "title": "Ce",
+            "type": "number"
+          },
+          "Cs": {
+            "title": "Cs",
+            "type": "number"
+          },
+          "Ct": {
+            "title": "Ct",
+            "type": "number"
+          },
+          "cases": {
+            "items": {
+              "enum": [
+                "balanced",
+                "unbalanced-wind-from-south",
+                "unbalanced-wind-from-north",
+                "minimum"
+              ],
+              "type": "string"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "pf_kpa": {
+            "title": "Pf Kpa",
+            "type": "number"
+          },
+          "pg_kpa": {
+            "title": "Pg Kpa",
+            "type": "number"
+          },
+          "pm_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm Kpa"
+          },
+          "ps_kpa": {
+            "title": "Ps Kpa",
+            "type": "number"
+          },
+          "unbalanced": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnbalancedSnow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unbalanced_note": {
+            "title": "Unbalanced Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Ce",
+          "Ct",
+          "Cs",
+          "pg_kpa",
+          "pf_kpa",
+          "ps_kpa",
+          "pm_kpa",
+          "unbalanced",
+          "unbalanced_note",
+          "cases"
+        ],
+        "title": "SnowBasis",
+        "type": "object"
+      },
       "StepReference": {
         "additionalProperties": false,
         "description": "D101: \"the record that step ``created_by_step`` created\", in place of a UUID argument.",
@@ -7049,6 +8102,65 @@
           "story_heights_m"
         ],
         "title": "StoryHeightsArgs",
+        "type": "object"
+      },
+      "StructuralChecksPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "assurance": {
+            "const": "automated-preliminary",
+            "title": "Assurance",
+            "type": "string"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/ChecksBasis"
+          },
+          "calculations": {
+            "items": {
+              "$ref": "#/components/schemas/MemberCalculation"
+            },
+            "title": "Calculations",
+            "type": "array"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MemberCheckResult"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "not_checked": {
+            "items": {
+              "$ref": "#/components/schemas/NotCheckedTopic"
+            },
+            "title": "Not Checked",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ChecksSummary"
+          },
+          "units": {
+            "$ref": "#/components/schemas/ChecksUnits"
+          }
+        },
+        "required": [
+          "units",
+          "assurance",
+          "summary",
+          "members",
+          "calculations",
+          "not_checked",
+          "basis",
+          "assumptions"
+        ],
+        "title": "structural_checks payload (artifacts.md §8A)",
         "type": "object"
       },
       "StudFraming": {
@@ -7618,6 +8730,40 @@
         "title": "Totals",
         "type": "object"
       },
+      "UnbalancedSnow": {
+        "additionalProperties": false,
+        "properties": {
+          "W2": {
+            "title": "W2",
+            "type": "number"
+          },
+          "extent_m": {
+            "title": "Extent M",
+            "type": "number"
+          },
+          "gamma_kn_m3": {
+            "title": "Gamma Kn M3",
+            "type": "number"
+          },
+          "hd_m": {
+            "title": "Hd M",
+            "type": "number"
+          },
+          "surcharge_kpa": {
+            "title": "Surcharge Kpa",
+            "type": "number"
+          }
+        },
+        "required": [
+          "W2",
+          "gamma_kn_m3",
+          "hd_m",
+          "surcharge_kpa",
+          "extent_m"
+        ],
+        "title": "UnbalancedSnow",
+        "type": "object"
+      },
       "UndoArgs": {
         "additionalProperties": false,
         "properties": {
@@ -7765,6 +8911,46 @@
         "title": "WallAssemblyArgs",
         "type": "object"
       },
+      "WallBasis": {
+        "additionalProperties": false,
+        "properties": {
+          "framing": {
+            "items": {
+              "$ref": "#/components/schemas/WallFraming"
+            },
+            "title": "Framing",
+            "type": "array"
+          },
+          "generation_key": {
+            "title": "Generation Key",
+            "type": "string"
+          },
+          "height_m": {
+            "title": "Height M",
+            "type": "number"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/WallLayer"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "length_m": {
+            "title": "Length M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "generation_key",
+          "length_m",
+          "height_m",
+          "layers",
+          "framing"
+        ],
+        "title": "WallBasis",
+        "type": "object"
+      },
       "WallChanges": {
         "additionalProperties": false,
         "description": "Generated walls the commit adds, removes, or changes (MODEL-006 §8.6), shaped like `members`.",
@@ -7797,6 +8983,25 @@
           "updated"
         ],
         "title": "WallChanges",
+        "type": "object"
+      },
+      "WallFraming": {
+        "additionalProperties": false,
+        "properties": {
+          "material": {
+            "title": "Material",
+            "type": "string"
+          },
+          "volume_m3": {
+            "title": "Volume M3",
+            "type": "number"
+          }
+        },
+        "required": [
+          "material",
+          "volume_m3"
+        ],
+        "title": "WallFraming",
         "type": "object"
       },
       "WallFramingChanges": {
@@ -8147,6 +9352,25 @@
           "length_m"
         ],
         "title": "WallFramingRow",
+        "type": "object"
+      },
+      "WallLayer": {
+        "additionalProperties": false,
+        "properties": {
+          "material": {
+            "title": "Material",
+            "type": "string"
+          },
+          "thickness_m": {
+            "title": "Thickness M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "material",
+          "thickness_m"
+        ],
+        "title": "WallLayer",
         "type": "object"
       },
       "WallLayerSpan": {

@@ -48,7 +48,8 @@ def api(store) -> Api:
 def test_vs01_flow(api):
     pid = api.create()
     statuses = {a["artifact_type"]: a["status"] for a in api.get(f"/api/v1/projects/{pid}/artifacts").json()["artifacts"]}
-    assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "UNAVAILABLE"}
+    assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "UNAVAILABLE",
+                        "structural_checks": "CURRENT"}
 
     command = api.width(pid, 12.192)
     preview = api.preview(pid, command).json()

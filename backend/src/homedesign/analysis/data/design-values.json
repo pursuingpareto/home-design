@@ -1,0 +1,8 @@
+{
+  "table": "nds-2024-design-values",
+  "version": "1",
+  "source": "NDS 2024 Supplement, Design Values for Wood Construction (American Wood Council)",
+  "test_values": false,
+  "note": "No rows until the product owner confirms AWC's permission to embed and display the Supplement's values (D132), and ASCE 7-22's values are confirmed (D155). Every checked member reads \"Missing information\" until then.",
+  "rows": []
+}

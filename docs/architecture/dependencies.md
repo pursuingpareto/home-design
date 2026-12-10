@@ -21,11 +21,15 @@ wall plan positions and extents, opening gaps, wall framing plan positions -> pl
 wall geometry and layers, openings, wall framing axes and section dimensions -> mesh3d (VS-02b)
 wall lengths, heights, and framing face areas, openings, wall framing lengths and sections, definitions in use -> assembly_schedule (VS-02b)
 assembly_schedule (layer aggregates, framing aggregates, assumptions) -> preliminary_estimate (VS-02b)
+frame rule and mode, roof, member axes, sections, and materials (sills: identity only), connection count,
+  Level 1 walls' lines, heights, layers, and framing + the site's derived values + the tables -> structural_checks (VS-04)
 ModelRevision + analysis inputs -> AnalysisResult (future)
 AnalysisResult + reviewed inputs -> ProfessionalApproval (future)
 ```
 
 The grid, story heights, roof pitch, and frame parameters reach the first three only through the generated members and connections (D039, D040, D042).
+
+**VS-04 ([ANL-001](../implementation/tasks/ANL-001.md) §11.3–§12; [analysis.md](analysis.md) §7):** `structural_checks` selects from the snapshot and has two external inputs besides: the site's derived values (`SiteInputs.fingerprint_fragment()` and a found snow load's UTC day) and the two tables' identities (`HOMEDESIGN_ANALYSIS_TABLES`). Like the price book for the estimate, setting, replacing, or deleting the site, or switching tables, creates no revision and stales only `structural_checks`; it is derived again on read.
 
 Edges are registered by module-owned derivation rules with declared input selectors. Impact is computed by comparing each artifact's selection fingerprint between base and candidate, and no edge list is maintained separately. Derived artifact nodes must form an acyclic graph in VS-01. If future iterative solvers require cycles, encapsulate them as a single solver node with explicit convergence criteria; do not allow unbounded recursive propagation.
 
@@ -142,9 +146,15 @@ VS-02b examples ([ART-003](../implementation/tasks/ART-003.md) §8.3, measured o
 - A frame edit that moves no wall piece (on the straw bale house, the brace leg, the eave braces, or a connection type) impacts every artifact but `assembly_schedule`.
 - No wall edit impacts `timber_schedule`.
 
+VS-04 examples ([ANL-001](../implementation/tasks/ANL-001.md) §17 item 7, measured on Reference House 001 v3 with the test tables at D142's test site; `tests/test_impact.py` and `tests/test_analysis.py`):
+
+- `structural_checks` is impacted by every footprint, story, pitch, overhang, grid, frame-parameter, member-section, and wall-assembly edit, and by an opening edit on a Level 1 wall that changes a framing volume (in its last bit too).
+- It is not impacted by `AddSection`, a section change to the same dimensions under another label, `SetConnectionType`, any edit to a Level 0 wall or its openings, or, on the stud infill house, a sill move whose cripples only trade length.
+- Setting, replacing, or deleting the site, or switching tables, stales only `structural_checks`, with no revision.
+
 ## 9. Observability
 
-Record operation ID, project ID, base/new revision, impacted-node count, derivation duration, generator version, cache hit/miss, and failure code. Exclude private project content from routine logs. Since DEP-001, every artifact stored after a commit or on read is logged (`homedesign.dependencies`) as a cache hit (a reused row) or a miss, with project, revision, type, and generator version; a miss also records the derivation's duration, status, and failure code. Since API-002, every proposal request is logged (`homedesign.project.proposals`): one `INFO` line per stored or replayed record with project, proposal ID, outcome, engine and version, step and attempt counts, and duration, and one `WARNING` line per `AI_UNAVAILABLE` with the exception's class; never the request text, explanation, steps, errors, or key ([ai-proposals.md](ai-proposals.md) §11). Since SITE-001, every site set is logged (`homedesign.project`): one `INFO` line with project, each result's status, reason, and provider, whether a provider was called, which results were looked up, and duration; one per delete with project and whether a site existed; one per refused lookup (`SITE_LOOKUP_LIMITED`) with project. A provider failure logs a `WARNING` (`homedesign.site`) with the exception's class or the HTTP status only. Never the coordinates, the looked-up values (they narrow the region), URLs, reply bodies, or the ASCE token; the HTTP clients' own loggers (`httpx2`, `httpcore2`, `httpx`, `httpcore`), which log request URLs at `INFO`, are set to `WARNING` ([analysis.md](analysis.md) §2.8).
+Record operation ID, project ID, base/new revision, impacted-node count, derivation duration, generator version, cache hit/miss, and failure code. Exclude private project content from routine logs. Since DEP-001, every artifact stored after a commit or on read is logged (`homedesign.dependencies`) as a cache hit (a reused row) or a miss, with project, revision, type, and generator version; a miss also records the derivation's duration, status, and failure code. Since API-002, every proposal request is logged (`homedesign.project.proposals`): one `INFO` line per stored or replayed record with project, proposal ID, outcome, engine and version, step and attempt counts, and duration, and one `WARNING` line per `AI_UNAVAILABLE` with the exception's class; never the request text, explanation, steps, errors, or key ([ai-proposals.md](ai-proposals.md) §11). `analysis` (ANL-001) logs nothing of its own: no looked-up value or load derived from it (they narrow the region). Since SITE-001, every site set is logged (`homedesign.project`): one `INFO` line with project, each result's status, reason, and provider, whether a provider was called, which results were looked up, and duration; one per delete with project and whether a site existed; one per refused lookup (`SITE_LOOKUP_LIMITED`) with project. A provider failure logs a `WARNING` (`homedesign.site`) with the exception's class or the HTTP status only. Never the coordinates, the looked-up values (they narrow the region), URLs, reply bodies, or the ASCE token; the HTTP clients' own loggers (`httpx2`, `httpcore2`, `httpx`, `httpcore`), which log request URLs at `INFO`, are set to `WARNING` ([analysis.md](analysis.md) §2.8).
 
 ## 10. Open issues
 

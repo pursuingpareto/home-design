@@ -1,0 +1,14 @@
+{
+  "table": "dead-loads",
+  "version": "1",
+  "source": "Public-domain sources only (D154), each row cited",
+  "test_values": false,
+  "note": "Rows only where a public-domain source gives a value that could be read and cited (D154). No row for spruce-pine-fir (the Wood Handbook gives no single value for that commercial species group, only its member species), for the wall and roof materials, or for the roof and floor build-ups: the members they load read \"Missing information: the weight of …\".",
+  "rows": [
+    {"material": {"species": "eastern-white-pine"},
+     "density": {"kg_m3": "392"},
+     "basis": "At 12% moisture content: specific gravity 0.35 (ovendry weight, volume at 12% moisture content) × 1,000 kg/m³ (water) × (1 + 12/100), by Equation 4–14.",
+     "cite": "Forest Products Laboratory, Wood Handbook—Wood as an Engineering Material, General Technical Report FPL-GTR-282 (2021), U.S. Department of Agriculture, Forest Service: Table 5–3a, p. 5–7 (Pine, eastern white, 12% moisture content, specific gravity 0.35, footnote b); Chapter 4, Equation 4–14, p. 4–12, and the density of water, p. 4–11.",
+     "read_on": "2026-12-09"}
+  ]
+}

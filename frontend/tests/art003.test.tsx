@@ -24,7 +24,8 @@ const byKey = (key: string) => lines.find((li) => li.key === key)!;
 describe("ART-003 §10: the fifth artifact type", () => {
   it("labels assembly_schedule", () => {
     expect(ARTIFACT_LABEL.assembly_schedule).toBe("Assembly schedule");
-    expect(fixture.manifest.artifacts.map((a) => a.artifact_type)).toEqual(["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate"]);
+    // ANL-001 appends structural_checks; its panel is UI-006's.
+    expect(fixture.manifest.artifacts.map((a) => a.artifact_type)).toEqual(["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks"]);
   });
 });
 

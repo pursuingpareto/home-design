@@ -243,13 +243,20 @@ def test_set_read_replace(store):
 
 
 def model_state(api, pid: str) -> Any:
+    """Everything a site change must leave alone; `structural_checks`, which reads the site, is test_analysis.py's."""
     svc = api.service
     revisions = svc.list_revisions(pid)
     with svc.store.transaction() as tx:
         rows = [tx.get_artifacts(r["revision_id"], kind) for r in revisions
                 for kind in ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate")]
-    return (svc.get_project(pid), revisions, [o.operation_id for o in svc.list_operations(pid)], svc.artifacts.manifest(pid),
+    manifest = svc.artifacts.manifest(pid)
+    manifest["artifacts"] = [e for e in manifest["artifacts"] if e["artifact_type"] != "structural_checks"]
+    return (svc.get_project(pid), revisions, [o.operation_id for o in svc.list_operations(pid)], manifest,
             [[(r.input_fingerprint, r.generated_at) for r in group] for group in rows])
+
+
+def checks_status(api, pid: str) -> str:
+    return next(e["status"] for e in api.service.artifacts.manifest(pid)["artifacts"] if e["artifact_type"] == "structural_checks")
 
 
 def test_setting_replacing_and_deleting_create_no_revision(store):
@@ -259,12 +266,14 @@ def test_setting_replacing_and_deleting_create_no_revision(store):
     for kind in ("plan2d", "timber_schedule", "preliminary_estimate"):
         api.get(f"/api/v1/projects/{pid}/artifacts/{kind}")
     before = model_state(api, pid)
+    assert checks_status(api, pid) == "CURRENT"
     api.put(site_path(pid), TEST_POINT)
-    assert model_state(api, pid) == before
+    assert model_state(api, pid) == before and checks_status(api, pid) == "STALE"  # only the checks read the site (ANL-001 §12)
     api.put(site_path(pid), {"latitude": 1, "longitude": 2})
     assert model_state(api, pid) == before
     assert api.delete(site_path(pid)).status_code == 204
     assert model_state(api, pid) == before
+    assert checks_status(api, pid) == "CURRENT"  # back to the no-site inputs, whose row is still stored
 
 
 def test_delete(store):
@@ -650,7 +659,9 @@ def test_fragment():
 
 LAT, LON = 43.123457, -71.987654
 LAT2, LON2 = 43.765432, -71.234567
-SENTINELS = ("43.123457", "71.987654", "43.765432", "71.234567", "97.5319", "864.2071")
+COORDINATES = ("43.123457", "71.987654", "43.765432", "71.234567")
+VALUES = ("73.1234567", "864.2071")  # the looked-up snow load and elevation: recorded in structural_checks only (ANL-001 §13)
+SENTINELS = (*COORDINATES, *VALUES)
 
 
 class SentinelAsce(httpx2.MockTransport):
@@ -664,7 +675,7 @@ class SentinelAsce(httpx2.MockTransport):
         if request.url.host == "api-hazard.asce.org":
             if request.url.params["lat"] == repr(LAT2):
                 return httpx2.Response(401, json={"code": 401, "message": f"Token {TOKEN} not recognized for {request.url}"})
-            body = {"requestInfo": {"url": str(request.url)}, "snow": {"snowResults": [{"key": "riskCategory2", "value": "97.5319"}]}}
+            body = {"requestInfo": {"url": str(request.url)}, "snow": {"snowResults": [{"key": "riskCategory2", "value": "73.1234567"}]}}
             return httpx2.Response(200, json=body)
         if request.url.params["y"] == repr(LAT2):
             raise httpx2.ConnectError(f"Could not reach {request.url}")
@@ -676,15 +687,18 @@ def sentinel_lookup() -> SiteLookup:
     return build_lookup(settings, limiter=NeverLimits(), transport=SentinelAsce())
 
 
-def store_text(store) -> str:
-    """Everything the store holds except the site table, as text."""
+def store_text(store, without_checks: bool = False) -> str:
+    """Everything the store holds except the site table, as text; ``without_checks`` also leaves out structural_checks rows."""
     if isinstance(store, MemoryStore):
         parts = {name: value for name, value in vars(store).items() if name not in ("sites", "_lock")}
+        if without_checks:
+            parts["artifacts"] = {k: v for k, v in parts["artifacts"].items() if v.artifact_type != "structural_checks"}
         return repr(parts) + json.dumps({k: repr(v) for k, v in parts.items()})
     with psycopg.connect(store.conninfo) as conn:
         tables = [r[0] for r in conn.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'sites'")]
         assert {"projects", "revisions", "operations", "artifacts", "proposals", "proposal_events", "price_books"} <= set(tables)
-        return "\n".join(str(conn.execute(f"SELECT coalesce(json_agg(t)::text, '') FROM {t} t").fetchone()[0]) for t in tables)
+        where = lambda t: " WHERE artifact_type <> 'structural_checks'" if without_checks and t == "artifacts" else ""  # noqa: E731
+        return "\n".join(str(conn.execute(f"SELECT coalesce(json_agg(t)::text, '') FROM {t} t{where(t)}").fetchone()[0]) for t in tables)
 
 
 def log_text(caplog) -> str:
@@ -706,7 +720,7 @@ def test_coordinates_values_and_token_appear_nowhere_else(store, caplog):
     api.call = recording
     pid = api.create()
     set_body = api.put(site_path(pid), {"latitude": LAT, "longitude": LON}).json()["site"]
-    assert set_body["snow"]["reported"]["value"] == "97.5319" and set_body["elevation"]["reported"]["value"] == "864.2071"
+    assert set_body["snow"]["reported"]["value"] == "73.1234567" and set_body["elevation"]["reported"]["value"] == "864.2071"
     api.commit(pid, api.routine(pid, 0.7))
     api.preview(pid, api.width(pid, 12.0))
     created = api.post(f"/api/v1/projects/{pid}/proposals", {"request_key": str(uuid.uuid4()), "request_text": "use 10x10 posts"})
@@ -714,8 +728,10 @@ def test_coordinates_values_and_token_appear_nowhere_else(store, caplog):
     proposal_id = created.json()["proposal_id"]
     api.get(f"/api/v1/projects/{pid}/proposals/{proposal_id}/views?command_id={uuid.uuid4()}")
     api.preview_commit(pid, api.command(pid, "ApplyProposal", {"proposal_id": proposal_id}))
-    for kind in ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate"):
+    for kind in ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks"):
         api.get(f"/api/v1/projects/{pid}/artifacts/{kind}")
+    checks = api.get(f"/api/v1/projects/{pid}/artifacts/structural_checks").json()
+    assert checks["payload"]["basis"]["site"]["snow"]["reported"]["value"] == "73.1234567"  # recorded where it was used (§13)
     api.get(f"/api/v1/projects/{pid}/artifacts")
     for path in ("", "/revisions", "/proposals", "/price-book"):
         api.get(f"/api/v1/projects/{pid}{path}")
@@ -729,13 +745,16 @@ def test_coordinates_values_and_token_appear_nowhere_else(store, caplog):
     api.commit(pid, api.routine(pid, 0.8))
 
     site_routes = {site_path(pid)}
+    checks_route = f"/api/v1/projects/{pid}/artifacts/structural_checks"
     for path, content in bodies:
         text = content.decode()
         assert TOKEN not in text, path
         if path not in site_routes:
-            assert not [s for s in SENTINELS if s in text], path
+            assert not [s for s in (COORDINATES if path == checks_route else SENTINELS) if s in text], path
     held = store_text(api.service.store)
-    assert not [s for s in (*SENTINELS, TOKEN) if s in held]
+    assert not [s for s in (*COORDINATES, TOKEN) if s in held]
+    assert "73.1234567" in held  # the structural_checks row
+    assert not [s for s in VALUES if s in store_text(api.service.store, without_checks=True)]
     logged = log_text(caplog)
     assert not [s for s in (*SENTINELS, TOKEN) if s in logged]
     assert "Site set: project=" in logged and "ConnectError" in logged and "HTTP 401" in logged  # the lines exist, without content
@@ -758,9 +777,9 @@ def test_the_ai_context_holds_no_site():
     svc = ProjectService(MemoryStore(), token_key=KEY, site=sentinel_lookup())
     pid = create(svc).project_id
     svc.set_site(pid, {"latitude": LAT, "longitude": LON}, actor_id=ACTOR, now=T0)
-    assert svc.site_inputs(pid).snow.reported.value == "97.5319"
+    assert svc.site_inputs(pid).snow.reported.value == "73.1234567"
     text = canonical_json(build_context(head(svc, pid)).to_dict()).decode()
-    kpa = repr(psf_to_kpa("97.5319"))
+    kpa = repr(psf_to_kpa("73.1234567"))
     assert not [s for s in (*SENTINELS, kpa, "ASCE", "asce-hazard-tool", "usgs") if s in text]
     assert list(inspect.signature(build_context).parameters) == ["head"]
 

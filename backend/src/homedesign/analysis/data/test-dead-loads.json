@@ -1,0 +1,20 @@
+{
+  "table": "test-dead-loads",
+  "version": "1",
+  "source": "Test values, not real data",
+  "test_values": true,
+  "note": "Round numbers that are plainly not real, for the hand calculations and tests (ANL-001 §9.3, §14; D142).",
+  "rows": [
+    {"material": {"species": "eastern-white-pine"}, "density": {"kg_m3": "400"}, "cite": "Test value"},
+    {"material": {"species": "spruce-pine-fir"}, "density": {"kg_m3": "450"}, "cite": "Test value"},
+    {"material": {"name": "Straw"}, "density": {"kg_m3": "100"}, "cite": "Test value"},
+    {"material": {"name": "Lime plaster"}, "density": {"kg_m3": "1600"}, "cite": "Test value"},
+    {"material": {"name": "Clay plaster"}, "density": {"kg_m3": "1500"}, "cite": "Test value"},
+    {"material": {"name": "Wood siding"}, "density": {"kg_m3": "500"}, "cite": "Test value"},
+    {"material": {"name": "Sheathing"}, "density": {"kg_m3": "500"}, "cite": "Test value"},
+    {"material": {"name": "Dense-pack cellulose"}, "density": {"kg_m3": "50"}, "cite": "Test value"},
+    {"material": {"name": "Gypsum board"}, "density": {"kg_m3": "800"}, "cite": "Test value"},
+    {"buildup": "roof", "load": {"kPa": "0.5"}, "per": "sloped area", "cite": "Test value"},
+    {"buildup": "floor", "load": {"kPa": "0.5"}, "per": "floor area", "cite": "Test value"}
+  ]
+}

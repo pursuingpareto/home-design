@@ -19,15 +19,29 @@ from homedesign.project import MemoryStore, ProjectService
 from test_project import ACTOR, KEY, T0, at, create, envelope, head
 
 FT = 0.3048
-ALL = ["assembly_schedule", "mesh3d", "plan2d", "preliminary_estimate", "timber_schedule"]
+ALL = ["assembly_schedule", "mesh3d", "plan2d", "preliminary_estimate", "structural_checks", "timber_schedule"]
 FRAME = ["mesh3d", "plan2d", "preliminary_estimate", "timber_schedule"]  # a frame edit that moves no wall piece
 WALLS = ["assembly_schedule", "mesh3d", "plan2d", "preliminary_estimate"]  # a wall edit: never the timber schedule
-TYPES = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate")
+CHECKS = "structural_checks"  # ANL-001: impacted by every change to what its loads or members read, never by a type or an unused section
+
+
+def plus(kinds: list[str]) -> list[str]:
+    return sorted([*kinds, CHECKS])
+
+
+TYPES = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks")
 
 
 def house(store):
-    svc = ProjectService(store, token_key=KEY)
+    # ANL-001 §17 item 7: the checks with the test tables at D142's test site, so every member is checked and any
+    # change to what they read changes their payload.
+    from homedesign.analysis import AnalysisSettings
+    from homedesign.dependencies.registry import default_registry
+    from test_site import standin_lookup
+
+    svc = ProjectService(store, token_key=KEY, registry=default_registry(AnalysisSettings("test")), site=standin_lookup())
     created = create(svc)
+    svc.set_site(created.project_id, {"latitude": 44.2622, "longitude": -72.5809}, actor_id=ACTOR, now=T0)
     svc.set_price_book(created.project_id, book(**FULL_PRICES), actor_id=ACTOR, now=T0)
     for kind in TYPES:  # the estimate is re-derived under the book, at T0
         svc.artifacts.get_artifact(created.project_id, kind, now=T0)
@@ -119,23 +133,23 @@ CASES = [
     ("depth 26'", width(d=26 * FT), ALL),
     ("story 0 only", stories(h0=11 * FT), ALL),
     ("story 1 only", stories(h1=10 * FT), ALL),
-    *((f"pitch only {p:.4f}", pitch(p), ["mesh3d", "preliminary_estimate", "timber_schedule"])
+    *((f"pitch only {p:.4f}", pitch(p), ["mesh3d", "preliminary_estimate", CHECKS, "timber_schedule"])
       for p in (math.atan(10 / 12), math.atan(6 / 12), math.atan(12 / 12), 0.5)),
-    ("overhang only 1'", overhang(1 * FT), ["mesh3d", "plan2d"]),
-    ("overhang only 0", overhang(0.0), ["mesh3d", "plan2d"]),
+    ("overhang only 1'", overhang(1 * FT), ["mesh3d", "plan2d", CHECKS]),  # the eave and gable strips
+    ("overhang only 0", overhang(0.0), ["mesh3d", "plan2d", CHECKS]),
     # MODEL-006 §10: 0.3 (a 7'-2⅖" bay) is no longer a case: no 3'-0" window fits it (test below).
     *((f"move y1 to {f}", move("y", 1, f), ALL) for f in (0.4, 0.45, 0.55, 0.6)),
     *((f"move x1 to {f}", move("x", 1, f), ALL) for f in (0.3, 0.32, 0.35)),
     # Wall keys name their grid lines (D080): the eight walls on y1 are replaced, and their windows removed with them (MODEL-006 §8.5).
     ("re-identify y1", reidentify("y", 1), ALL),
     ("re-identify x1", reidentify("x", 1), ALL),  # the purlin total moves in its last bit (C6)
-    *((f"joist spacing {s}", frame_args(joist_spacing_m=s), ["mesh3d", "plan2d"]) for s in (0.62, 0.65, 0.70)),
-    ("joist spacing 0.5", frame_args(joist_spacing_m=0.5), FRAME),
-    ("brace leg 2'-6\"", frame_args(knee_brace_leg_m=2.5 * FT), FRAME),
-    ("3 purlins", frame_args(purlins_per_slope=3), FRAME),
-    ("eave braces off", frame_args(knee_braces_eave=False), FRAME),
+    *((f"joist spacing {s}", frame_args(joist_spacing_m=s), ["mesh3d", "plan2d", CHECKS]) for s in (0.62, 0.65, 0.70)),
+    ("joist spacing 0.5", frame_args(joist_spacing_m=0.5), plus(FRAME)),
+    ("brace leg 2'-6\"", frame_args(knee_brace_leg_m=2.5 * FT), plus(FRAME)),  # the braces' weight on the posts
+    ("3 purlins", frame_args(purlins_per_slope=3), plus(FRAME)),
+    ("eave braces off", frame_args(knee_braces_eave=False), plus(FRAME)),
     ("add section", lambda svc, pid: ("AddSection", {"nominal_label": "10x12", "actual_width_m": 0.2413, "actual_depth_m": 0.2921}), []),
-    ("beam to a new 10x12", member_section("10x12", 0.2413, 0.2921), ["mesh3d", "preliminary_estimate", "timber_schedule"]),
+    ("beam to a new 10x12", member_section("10x12", 0.2413, 0.2921), ["mesh3d", "preliminary_estimate", CHECKS, "timber_schedule"]),
     ("beam to 8x12's dimensions, another label", member_section("8x12b"), ["preliminary_estimate", "timber_schedule"]),
     ("joist-beam to JOIST_HANGER", connection("joist-beam", "JOIST_HANGER"), FRAME),
     ("post-beam to STEEL_KNIFE_PLATE", connection("post-beam", "STEEL_KNIFE_PLATE"), FRAME),
@@ -193,19 +207,21 @@ HEIGHT = ["assembly_schedule", "mesh3d", "preliminary_estimate"]
 OFFSET = ["assembly_schedule", "mesh3d", "plan2d"]
 ROOF = ["mesh3d", "preliminary_estimate", "timber_schedule"]
 FAMILY_CASES = [
-    ("AddOpening", add_window, WALLS, WALLS),
-    ("RemoveOpening", remove_window, WALLS, WALLS),
-    ("SetOpening, width 6in narrower", set_window(lambda o: {"width_m": o.width_m - 6 * IN}), WALLS, WALLS),
-    ("SetOpening, height 6in lower", set_window(lambda o: {"height_m": o.height_m - 6 * IN}), HEIGHT, HEIGHT),
-    ("SetOpening, offset only, 2in", set_window(lambda o: {"offset_m": o.offset_m + 2 * IN}), OFFSET, OFFSET),
-    ("SetOpening, sill only, up 2in", set_window(lambda o: {"sill_height_m": o.sill_height_m + 2 * IN}), SILL, HEIGHT),  # stud infill: cripples
-    ("SetOpening, sill only, down 2in", set_window(lambda o: {"sill_height_m": o.sill_height_m - 2 * IN}), SILL, SILL),
-    ("SetOpening, sill only, up 1ft", set_window(lambda o: {"sill_height_m": o.sill_height_m + 12 * IN}), SILL, SILL),
-    ("SetWallAssembly, to the other family", other_assembly, WALLS, WALLS),
+    # The checks read each Level 1 wall's framing volume per material: impacted when a volume changes (in its last bit too),
+    # not when cripples only trade length (stud infill, sill 2in up or down).
+    ("AddOpening", add_window, plus(WALLS), plus(WALLS)),
+    ("RemoveOpening", remove_window, plus(WALLS), plus(WALLS)),
+    ("SetOpening, width 6in narrower", set_window(lambda o: {"width_m": o.width_m - 6 * IN}), plus(WALLS), plus(WALLS)),
+    ("SetOpening, height 6in lower", set_window(lambda o: {"height_m": o.height_m - 6 * IN}), plus(HEIGHT), plus(HEIGHT)),
+    ("SetOpening, offset only, 2in", set_window(lambda o: {"offset_m": o.offset_m + 2 * IN}), plus(OFFSET), plus(OFFSET)),
+    ("SetOpening, sill only, up 2in", set_window(lambda o: {"sill_height_m": o.sill_height_m + 2 * IN}), plus(SILL), HEIGHT),  # stud infill: cripples
+    ("SetOpening, sill only, down 2in", set_window(lambda o: {"sill_height_m": o.sill_height_m - 2 * IN}), plus(SILL), SILL),
+    ("SetOpening, sill only, up 1ft", set_window(lambda o: {"sill_height_m": o.sill_height_m + 12 * IN}), plus(SILL), plus(SILL)),
+    ("SetWallAssembly, to the other family", other_assembly, plus(WALLS), plus(WALLS)),
     ("width 40ft", width(w=40 * FT), ALL, ALL),
-    ("brace leg 2ft 6in", frame_args(knee_brace_leg_m=2.5 * FT), FRAME, ALL),  # no buck reaches a brace; studs under one do
-    ("eave braces off", frame_args(knee_braces_eave=False), FRAME, ALL),
-    ("pitch only 0.5", pitch(0.5), ROOF, ROOF),
+    ("brace leg 2ft 6in", frame_args(knee_brace_leg_m=2.5 * FT), plus(FRAME), ALL),  # no buck reaches a brace; studs under one do
+    ("eave braces off", frame_args(knee_braces_eave=False), plus(FRAME), ALL),
+    ("pitch only 0.5", pitch(0.5), plus(ROOF), plus(ROOF)),
     ("post-beam to STEEL_KNIFE_PLATE", connection("post-beam", "STEEL_KNIFE_PLATE"), FRAME, FRAME),
 ]
 
@@ -301,7 +317,8 @@ def test_price_book_change_makes_only_the_head_estimate_stale(store):
     svc, pid = house(store)
     rev = svc.get_project(pid)["head_revision_id"]
     svc.set_price_book(pid, book(**{**FULL_PRICES, "timber.POST.8x8": 3200}), actor_id=ACTOR, now=at(1))
-    assert svc.artifacts.statuses(pid, rev) == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "STALE"}
+    assert svc.artifacts.statuses(pid, rev) == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "STALE",
+                                            "structural_checks": "CURRENT"}
     assert svc.artifacts.get_artifact(pid, "preliminary_estimate", now=at(2))["payload"]["price_book"]["price_book_version"] == 2
 
 

@@ -24,7 +24,7 @@ from homedesign.model.schema import Snapshot
 from homedesign.timber.schedule import build_schedule, select_schedule
 
 EPS = 1e-6
-ARTIFACTS = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate")
+ARTIFACTS = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks")  # ANL-001 §17 item 7
 PLAN_ARRAYS = ("posts", "beams", "sills", "joists", "braces", "rafters", "purlins")
 
 
@@ -54,6 +54,11 @@ def read_revision(api, pid: str, rev: str) -> RevisionView:
     assert response.status_code == 200, response.text
     envelopes = {}
     for kind in ARTIFACTS:
+        if kind == "structural_checks":
+            # In-process, the route's own call: the golden scenario mints request IDs and the price book's ID from one
+            # sequence, so one more request per revision would move the estimate's recorded fingerprints (ANL-001 §17 item 13).
+            envelopes[kind] = api.service.artifacts.get_artifact(pid, kind, rev, now=api.clock())
+            continue
         r = api.get(f"/api/v1/projects/{pid}/artifacts/{kind}?revision_id={rev}")
         assert r.status_code == 200, (kind, r.status_code, r.text)
         envelopes[kind] = r.json()

@@ -13,6 +13,7 @@ export type Mesh3dPayload = S["Mesh3dPayload"];
 export type TimberSchedulePayload = S["TimberSchedulePayload"];
 export type AssemblySchedulePayload = S["AssemblySchedulePayload"];
 export type EstimatePayload = S["PreliminaryEstimatePayload"];
+export type StructuralChecksPayload = S["StructuralChecksPayload"];
 export type ProjectSummary = S["ProjectSummary"];
 export type ProjectResponse = S["ProjectResponse"];
 export type RevisionSummary = S["RevisionSummary"];
@@ -56,6 +57,8 @@ export interface PayloadByType {
   timber_schedule: TimberSchedulePayload;
   assembly_schedule: AssemblySchedulePayload;
   preliminary_estimate: EstimatePayload;
+  structural_checks: StructuralChecksPayload;
 }
 
+/** The artifacts the workspace shows today. `structural_checks` (ANL-001) gets its panel in UI-006. */
 export const ARTIFACT_TYPES: readonly ArtifactType[] = ["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate"];

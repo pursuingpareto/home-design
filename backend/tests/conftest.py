@@ -19,6 +19,10 @@ hypothesis_settings.register_profile("ci", derandomize=True, max_examples=40, pr
 hypothesis_settings.register_profile("thorough", derandomize=False, max_examples=500, print_blob=True, deadline=None)
 hypothesis_settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "ci"))
 
+# ANL-001 §9.3: the structural checks read the test tables in tests, as in CI and scripts/dev.sh. A test of the real
+# tables passes its settings explicitly.
+os.environ.setdefault("HOMEDESIGN_ANALYSIS_TABLES", "test")
+
 from homedesign.model.limits import RECORD_SCHEMA_VERSIONS
 from homedesign.model.schema import Snapshot
 from homedesign.timber import get_rule

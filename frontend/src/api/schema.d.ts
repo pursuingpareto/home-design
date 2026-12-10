@@ -382,6 +382,17 @@ export interface components {
             /** Requests Per Hour */
             requests_per_hour: number | null;
         };
+        /** AnalysisTable */
+        AnalysisTable: {
+            /** Source */
+            source: string;
+            /** Table */
+            table: string;
+            /** Test Values */
+            test_values: boolean;
+            /** Version */
+            version: string;
+        };
         /** ApplyProposal */
         ApplyProposal: {
             args: components["schemas"]["ApplyProposalArgs"];
@@ -427,7 +438,7 @@ export interface components {
              * Artifact Type
              * @enum {string}
              */
-            artifact_type: "plan2d" | "mesh3d" | "timber_schedule" | "assembly_schedule" | "preliminary_estimate";
+            artifact_type: "plan2d" | "mesh3d" | "timber_schedule" | "assembly_schedule" | "preliminary_estimate" | "structural_checks";
             /**
              * @default {
              *       "construction_approved": false,
@@ -793,6 +804,149 @@ export interface components {
              */
             family: "traditional" | "engineered";
         };
+        /** ChecksBasis */
+        ChecksBasis: {
+            /** Dead Loads */
+            dead_loads: components["schemas"]["DeadLoadUsed"][];
+            /**
+             * Design
+             * @constant
+             */
+            design: "ASD";
+            /** Design Value Rows */
+            design_value_rows: {
+                [key: string]: unknown;
+            }[];
+            /** Eave Overhang M */
+            eave_overhang_m: number;
+            /** Factors */
+            factors: {
+                [key: string]: number;
+            };
+            /** Live Loads */
+            live_loads: {
+                [key: string]: number | string;
+            };
+            /** Method */
+            method: string;
+            /** Pitch Rad */
+            pitch_rad: number;
+            site: components["schemas"]["ChecksSite"] | null;
+            snow: components["schemas"]["SnowBasis"] | null;
+            /** Standards */
+            standards: string[];
+            /** Tables */
+            tables: components["schemas"]["AnalysisTable"][];
+            /** Walls */
+            walls: components["schemas"]["WallBasis"][];
+        };
+        /** ChecksReported */
+        ChecksReported: {
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+        };
+        /** ChecksSite */
+        ChecksSite: {
+            elevation: components["schemas"]["ChecksSiteElevation"];
+            snow: components["schemas"]["ChecksSiteSnow"];
+        };
+        /** ChecksSiteElevation */
+        ChecksSiteElevation: {
+            /** Elevation M */
+            elevation_m: number | null;
+            /** Reason */
+            reason: string | null;
+            reported: components["schemas"]["ChecksReported"] | null;
+            source: components["schemas"]["ChecksSource"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "not_available";
+        };
+        /** ChecksSiteSnow */
+        ChecksSiteSnow: {
+            /** Ground Snow Load Kpa */
+            ground_snow_load_kpa: number | null;
+            /** Reason */
+            reason: string | null;
+            reported: components["schemas"]["ChecksReported"] | null;
+            /** Retrieved On */
+            retrieved_on: string | null;
+            /** Risk Category */
+            risk_category: number;
+            source: components["schemas"]["ChecksSource"];
+            /** Standard */
+            standard: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "unsupported" | "not_available";
+        };
+        /** ChecksSource */
+        ChecksSource: {
+            /** Provider */
+            provider: string;
+            /** Test Values */
+            test_values: boolean;
+            /** Version */
+            version: string;
+        };
+        /** ChecksSummary */
+        ChecksSummary: {
+            /** Checked */
+            checked: number;
+            /** Connections Not Checked */
+            connections_not_checked: number;
+            /** Members */
+            members: number;
+            /** Missing Information */
+            missing_information: number;
+            /** Not Checked */
+            not_checked: number;
+            /** Over Capacity */
+            over_capacity: number;
+            /** Text */
+            text: string;
+            /** Within Estimated Loads */
+            within_estimated_loads: number;
+        };
+        /** ChecksUnits */
+        ChecksUnits: {
+            /**
+             * Force
+             * @default kN
+             * @constant
+             */
+            force: "kN";
+            /**
+             * Length
+             * @default m
+             * @constant
+             */
+            length: "m";
+            /**
+             * Moment
+             * @default kN·m
+             * @constant
+             */
+            moment: "kN·m";
+            /**
+             * Pressure
+             * @default kPa
+             * @constant
+             */
+            pressure: "kPa";
+            /**
+             * Stress
+             * @default MPa
+             * @constant
+             */
+            stress: "MPa";
+        };
         /** Claims */
         Claims: {
             /**
@@ -1016,6 +1170,32 @@ export interface components {
              * @enum {string}
              */
             type: "CreateReferenceProject";
+        };
+        /** DeadLoadUsed */
+        DeadLoadUsed: {
+            /** Cite */
+            cite: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "density" | "buildup";
+            /** Material */
+            material: string;
+            /** Per */
+            per: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "table" | "design";
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "kg/m3" | "kPa";
+            /** Value */
+            value: number;
         };
         /**
          * DeclaredValue
@@ -1338,6 +1518,26 @@ export interface components {
             /** Surfaces */
             surfaces: components["schemas"]["RoofSurface"][];
         };
+        /** GoverningCheck */
+        GoverningCheck: {
+            /**
+             * Check
+             * @enum {string}
+             */
+            check: "bending" | "shear" | "compression" | "bending_compression" | "tension_bending" | "deflection_live" | "deflection_total";
+            /** Combination */
+            combination: string;
+            /**
+             * Ratio
+             * @default null
+             */
+            ratio: number | null;
+            /**
+             * Snow Case
+             * @default null
+             */
+            snow_case: ("balanced" | "unbalanced-wind-from-south" | "unbalanced-wind-from-north" | "minimum") | null;
+        };
         /**
          * GridLineArg
          * @description Either ``{"id", "fraction"}`` (keep an existing line) or ``{"fraction"}`` (new line).
@@ -1463,6 +1663,43 @@ export interface components {
             /** Species */
             species: string | null;
         };
+        /**
+         * MemberCalculation
+         * @description Everything an engineer needs to redo the member's checks (D134). The span is the axis length, a rafter's
+         *     horizontal projection (its length is ``le1_m``), or a post's story height.
+         */
+        MemberCalculation: {
+            /** B M */
+            b_m: number;
+            /** Checks */
+            checks: components["schemas"]["MemberCheck"][];
+            /** D M */
+            d_m: number;
+            /** Design Value Row */
+            design_value_row: number;
+            /** Factors */
+            factors: {
+                [key: string]: number;
+            };
+            /** Grade */
+            grade: string;
+            /** Grade Assumed */
+            grade_assumed: boolean;
+            /** Loads */
+            loads: components["schemas"]["MemberLoad"][];
+            /**
+             * Size Class
+             * @enum {string}
+             */
+            size_class: "dimension" | "beams-and-stringers" | "posts-and-timbers";
+            /** Span M */
+            span_m: number;
+            /**
+             * Tributary Width M
+             * @default null
+             */
+            tributary_width_m: number | null;
+        };
         /** MemberChanges */
         MemberChanges: {
             /** Added */
@@ -1471,6 +1708,127 @@ export interface components {
             removed: components["schemas"]["MemberRef"][];
             /** Updated */
             updated: string[];
+        };
+        /**
+         * MemberCheck
+         * @description The governing combination of one kind of check: its demand, its adjusted capacity, and the ratio.
+         *
+         *     Demands are forces, moments, and deflections; the stresses follow from them and ``b_m`` × ``d_m``. CD is the
+         *     combination's load duration factor (absent for deflection), CP the column stability factor where it applies.
+         */
+        MemberCheck: {
+            /**
+             * Cd
+             * @default null
+             */
+            CD: number | null;
+            /** Capacity */
+            capacity: {
+                [key: string]: number;
+            };
+            /**
+             * Check
+             * @enum {string}
+             */
+            check: "bending" | "shear" | "compression" | "bending_compression" | "tension_bending" | "deflection_live" | "deflection_total";
+            /** Combination */
+            combination: string;
+            /** Demand */
+            demand: {
+                [key: string]: number;
+            };
+            /**
+             * Ratio
+             * @default null
+             */
+            ratio: number | null;
+            /**
+             * Snow Case
+             * @default null
+             */
+            snow_case: ("balanced" | "unbalanced-wind-from-south" | "unbalanced-wind-from-north" | "minimum") | null;
+        };
+        /** MemberCheckResult */
+        MemberCheckResult: {
+            /**
+             * Advice
+             * @default null
+             */
+            advice: string | null;
+            /**
+             * Calculation
+             * @default null
+             */
+            calculation: number | null;
+            /** Generation Key */
+            generation_key: string;
+            /** @default null */
+            governing: components["schemas"]["GoverningCheck"] | null;
+            /**
+             * Inputs
+             * @default null
+             */
+            inputs: {
+                [key: string]: number;
+            } | null;
+            /** Member Id */
+            member_id: string;
+            /**
+             * Missing
+             * @default null
+             */
+            missing: string[] | null;
+            /**
+             * Reason
+             * @default null
+             */
+            reason: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "within_estimated_loads" | "over_capacity" | "not_checked" | "missing_information";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "POST" | "BEAM" | "SILL" | "FLOOR_JOIST" | "PRINCIPAL_RAFTER" | "PURLIN" | "KNEE_BRACE";
+        };
+        /**
+         * MemberLoad
+         * @description Loads of one type (and snow case) on the member: transverse loads along its span, or an axial force.
+         *
+         *     Rafters' transverse loads are on the horizontal projection, from the foot. ``uniform``: [from_m, to_m, kN_m];
+         *     ``points``: [x_m, kN]; ``axial_kN``: a post's compression or a tie's tension.
+         */
+        MemberLoad: {
+            /**
+             * Axial Kn
+             * @default null
+             */
+            axial_kN: number | null;
+            /** Parts */
+            parts: string[];
+            /**
+             * Points
+             * @default null
+             */
+            points: number[][] | null;
+            /**
+             * Snow Case
+             * @default null
+             */
+            snow_case: ("balanced" | "unbalanced-wind-from-south" | "unbalanced-wind-from-north" | "minimum") | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "D" | "L" | "Lr" | "S";
+            /**
+             * Uniform
+             * @default null
+             */
+            uniform: number[][] | null;
         };
         /** MemberRef */
         MemberRef: {
@@ -1625,6 +1983,15 @@ export interface components {
         };
         /** NoArgs */
         NoArgs: Record<string, never>;
+        /** NotCheckedTopic */
+        NotCheckedTopic: {
+            /** Detail */
+            detail: string;
+            /** Summary */
+            summary: string;
+            /** Topic */
+            topic: string;
+        };
         /**
          * Opening
          * @description A user-authored rough opening, a void, not a product (D069; MODEL-006 §4.6).
@@ -1899,7 +2266,7 @@ export interface components {
              * Impacted Artifacts
              * @description Exactly the artifact types whose payload for the new revision differs from the base's, sorted; possibly empty (interfaces.md §3, DEP-001 §6). The others are reused unchanged.
              */
-            impacted_artifacts: ("plan2d" | "mesh3d" | "timber_schedule" | "assembly_schedule" | "preliminary_estimate")[];
+            impacted_artifacts: ("plan2d" | "mesh3d" | "timber_schedule" | "assembly_schedule" | "preliminary_estimate" | "structural_checks")[];
             /** Is Noop */
             is_noop: boolean;
             members: components["schemas"]["MemberChanges"];
@@ -2816,6 +3183,28 @@ export interface components {
             /** Revision Id */
             revision_id: string;
         };
+        /** SnowBasis */
+        SnowBasis: {
+            /** Ce */
+            Ce: number;
+            /** Cs */
+            Cs: number;
+            /** Ct */
+            Ct: number;
+            /** Cases */
+            cases: ("balanced" | "unbalanced-wind-from-south" | "unbalanced-wind-from-north" | "minimum")[];
+            /** Pf Kpa */
+            pf_kpa: number;
+            /** Pg Kpa */
+            pg_kpa: number;
+            /** Pm Kpa */
+            pm_kpa: number | null;
+            /** Ps Kpa */
+            ps_kpa: number;
+            unbalanced: components["schemas"]["UnbalancedSnow"] | null;
+            /** Unbalanced Note */
+            unbalanced_note: string;
+        };
         /**
          * StepReference
          * @description D101: "the record that step ``created_by_step`` created", in place of a UUID argument.
@@ -2840,6 +3229,25 @@ export interface components {
         StoryHeightsArgs: {
             /** Story Heights M */
             story_heights_m: number[];
+        };
+        /** structural_checks payload (artifacts.md §8A) */
+        StructuralChecksPayload: {
+            /** Assumptions */
+            assumptions: components["schemas"]["Assumption"][];
+            /**
+             * Assurance
+             * @constant
+             */
+            assurance: "automated-preliminary";
+            basis: components["schemas"]["ChecksBasis"];
+            /** Calculations */
+            calculations: components["schemas"]["MemberCalculation"][];
+            /** Members */
+            members: components["schemas"]["MemberCheckResult"][];
+            /** Not Checked */
+            not_checked: components["schemas"]["NotCheckedTopic"][];
+            summary: components["schemas"]["ChecksSummary"];
+            units: components["schemas"]["ChecksUnits"];
         };
         /**
          * StudFraming
@@ -3041,6 +3449,19 @@ export interface components {
             /** Unpriced Line Count */
             unpriced_line_count: number;
         };
+        /** UnbalancedSnow */
+        UnbalancedSnow: {
+            /** W2 */
+            W2: number;
+            /** Extent M */
+            extent_m: number;
+            /** Gamma Kn M3 */
+            gamma_kn_m3: number;
+            /** Hd M */
+            hd_m: number;
+            /** Surcharge Kpa */
+            surcharge_kpa: number;
+        };
         /** UndoArgs */
         UndoArgs: {
             /** Target Revision Id */
@@ -3101,6 +3522,19 @@ export interface components {
             /** Assembly Definition Id */
             assembly_definition_id: string;
         };
+        /** WallBasis */
+        WallBasis: {
+            /** Framing */
+            framing: components["schemas"]["WallFraming"][];
+            /** Generation Key */
+            generation_key: string;
+            /** Height M */
+            height_m: number;
+            /** Layers */
+            layers: components["schemas"]["WallLayer"][];
+            /** Length M */
+            length_m: number;
+        };
         /**
          * WallChanges
          * @description Generated walls the commit adds, removes, or changes (MODEL-006 §8.6), shaped like `members`.
@@ -3112,6 +3546,13 @@ export interface components {
             removed: components["schemas"]["WallRef"][];
             /** Updated */
             updated: string[];
+        };
+        /** WallFraming */
+        WallFraming: {
+            /** Material */
+            material: string;
+            /** Volume M3 */
+            volume_m3: number;
         };
         /**
          * WallFramingChanges
@@ -3235,6 +3676,13 @@ export interface components {
             species: string | null;
             /** Wall Id */
             wall_id: string;
+        };
+        /** WallLayer */
+        WallLayer: {
+            /** Material */
+            material: string;
+            /** Thickness M */
+            thickness_m: number;
         };
         /**
          * WallLayerSpan

@@ -31,6 +31,8 @@ export default defineConfig({
         // UI-005 §14: the scripted engine, with a limit the whole run never meets (the 429 display is a Vitest case).
         HOMEDESIGN_AI_ENGINE: "scripted",
         HOMEDESIGN_AI_REQUESTS_PER_HOUR: "1000",
+        // ANL-001 §9.3: the structural checks' test tables, as in scripts/dev.sh and CI.
+        HOMEDESIGN_ANALYSIS_TABLES: "test",
       },
     },
     {

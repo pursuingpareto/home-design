@@ -55,6 +55,7 @@ export function statusOf(data: RevisionData, type: ArtifactType): ArtifactStatus
     timber_schedule: data.schedule,
     assembly_schedule: data.assemblies,
     preliminary_estimate: data.estimate,
+    structural_checks: null, // not loaded by the workspace yet (UI-006): its status comes from the manifest
   }[type];
   if (envelope) return envelope.status;
   const entry = data.manifest?.artifacts.find((a) => a.artifact_type === type);

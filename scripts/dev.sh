@@ -19,6 +19,9 @@
 #                            (default standin: test values, offline; set HOMEDESIGN_SITE_ELEVATION=usgs to
 #                             send the site to USGS, or HOMEDESIGN_SITE_SNOW=asce with
 #                             HOMEDESIGN_SITE_ASCE_TOKEN once licensed; none turns a lookup off)
+#   HOMEDESIGN_ANALYSIS_TABLES
+#                            (default test: the structural checks' test tables, "Test values, not real data";
+#                             set real for the repository's real tables, which have no design values yet)
 #
 # The preview-signing key is generated once and kept in .dev/preview-key (git-ignored), so open
 # previews survive restarts. Development only: never use these tokens or this key in production.
@@ -37,7 +40,7 @@ for arg in "$@"; do
     --memory) STORE=memory ;;
     --open) OPEN=true ;;
     --reset) RESET=true ;;
-    -h | --help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -121,6 +124,8 @@ export HOMEDESIGN_AI_ENGINE="${HOMEDESIGN_AI_ENGINE:-scripted}"
 # SITE-001 §7.6 (D132): the site lookup uses the offline stand-ins unless told otherwise.
 export HOMEDESIGN_SITE_SNOW="${HOMEDESIGN_SITE_SNOW:-standin}"
 export HOMEDESIGN_SITE_ELEVATION="${HOMEDESIGN_SITE_ELEVATION:-standin}"
+# ANL-001 §9.3 (D142): the structural checks read the test tables unless told otherwise.
+export HOMEDESIGN_ANALYSIS_TABLES="${HOMEDESIGN_ANALYSIS_TABLES:-test}"
 
 # --- store ------------------------------------------------------------------------------------------
 if [ "$STORE" = memory ]; then

@@ -435,7 +435,8 @@ def test_book_change_makes_only_the_estimate_stale(store):
     assert (first["version"], second["version"]) == (1, 2) and first["price_book_id"] == second["price_book_id"]
     assert svc.get_project(pid)["head_revision_id"] == head_id  # not a model command: no revision
     statuses = svc.artifacts.statuses(pid, head_id)
-    assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "STALE"}
+    assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "STALE",
+                        "structural_checks": "CURRENT"}
     refreshed = estimate(svc, pid, at(3))
     assert refreshed["status"] == "CURRENT" and refreshed["payload"]["price_book"]["price_book_version"] == 2
     assert refreshed["input_fingerprint"] != before["preliminary_estimate"]["input_fingerprint"]

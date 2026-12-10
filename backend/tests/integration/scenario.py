@@ -186,7 +186,7 @@ class Scenario:
         frame_edit = sorted(kind for kind in view.envelopes if kind != "assembly_schedule")
         parameters = view.one("FrameSystem")["parameters"]
         view = self.consequential("frame-joists-0.62", "SetFrameParameters", {**parameters, "joist_spacing_m": 0.62})
-        assert sorted(self.impacts[-1][2]) == ["mesh3d", "plan2d"]
+        assert sorted(self.impacts[-1][2]) == ["mesh3d", "plan2d", "structural_checks"]  # the joists' tributaries move (ANL-001)
 
         # 7b. Eave braces off: their members and connections are retired; survivors keep their IDs (check_transition).
         view = self.consequential("frame-eave-braces-off", "SetFrameParameters", {**parameters, "joist_spacing_m": 0.62, "knee_braces_eave": False})
@@ -195,7 +195,7 @@ class Scenario:
 
         # 7c. Joist hangers on the joist-beam class: a new, unpriced line, so the estimate stays partial with no total, never 0 (AC2-06).
         view = self.consequential("joist-beam-hanger", "SetConnectionType", {"junction_class": "joist-beam", "connection_type": "JOIST_HANGER"})
-        assert sorted(self.impacts[-1][2]) == frame_edit
+        assert sorted(self.impacts[-1][2]) == [k for k in frame_edit if k != "structural_checks"]  # a type is no load (ANL-001 §11.3)
         estimate = view.envelopes["preliminary_estimate"]["payload"]
         hanger = next(line for line in estimate["line_items"] if line["key"] == "connection.JOIST_HANGER")
         assert (hanger["quantity_value"], hanger["quantity_unit"], hanger["priced"], hanger["amount_minor"]) == (144, "each", False, None)
@@ -247,6 +247,7 @@ class Scenario:
         opening_in = lambda key: next(o for o in self.head_view.entities("Opening") if o["wall_id"] == wall(key)["id"])  # noqa: E731
         stud_infill = next(d["id"] for d in view.entities("AssemblyDefinition") if d["label"] == "stud-infill")
         not_timber = sorted(kind for kind in view.envelopes if kind != "timber_schedule")
+        level_0 = [kind for kind in not_timber if kind != "structural_checks"]  # the checks read no Level 0 wall (ANL-001 §11.3)
         counts = lambda v: Counter(p["piece_kind"] for p in v.entities("WallFramingPiece"))  # noqa: E731
 
         def single_detail(error: dict[str, Any], code: str, path_end: str, related_first: str | None = None) -> dict[str, Any]:
@@ -260,7 +261,7 @@ class Scenario:
         near_brace = "wall/axis-x/y0/x4-x3/level-0"
         window = {"wall_id": wall(near_brace)["id"], "opening_kind": "WINDOW", "width_m": 3 * FT, "height_m": 4 * FT, "sill_height_m": 3 * FT, "offset_m": 0.5 * FT}
         view = self.routine("add-window-near-brace", "AddOpening", window)
-        assert sorted(self.impacts[-1][2]) == not_timber
+        assert sorted(self.impacts[-1][2]) == level_0
         added = next(o for o in view.entities("Opening") if o["wall_id"] == window["wall_id"])
         assert (len(view.entities("Opening")), len(view.entities("WallFramingPiece"))) == (17, 67)
 
@@ -271,7 +272,7 @@ class Scenario:
         # 7h. Centering it moves it along its wall. A buck sill total changes in its last bit (15.240000000000004 -> 15.24 m),
         # so the estimate is impacted too: exact under D056 (DEP2b-3).
         view = self.routine("center-window", "SetOpening", {"opening_id": added["id"], **{k: window[k] for k in ("width_m", "height_m", "sill_height_m")}, "offset_m": 8 * FT})
-        assert sorted(self.impacts[-1][2]) == not_timber
+        assert sorted(self.impacts[-1][2]) == level_0
 
         # 7i. SetWallAssembly to stud infill: every wall and its framing, never a member or connection (D068, AC2b-03).
         view = self.consequential("assembly-stud-infill", "SetWallAssembly", {"assembly_definition_id": stud_infill})
@@ -412,7 +413,7 @@ class Scenario:
         command = self.apply_command("apply-posts-10x10", posts)
         preview = self.last_preview = self.preview_proposal("apply-posts-10x10", command, entry=False)
         assert classes(preview) == [("AddSection", "routine"), ("SetMemberSection", "consequential")], preview["steps"]
-        assert sorted(preview["impacted_artifacts"]) == ["mesh3d", "preliminary_estimate", "timber_schedule"]
+        assert sorted(preview["impacted_artifacts"]) == ["mesh3d", "preliminary_estimate", "structural_checks", "timber_schedule"]
         assert len(preview["members"]["updated"]) == 30, preview["members"]
         commit = api.commit(pid, command, preview["preview_token"])
         view = self.accepted("apply-posts-10x10", commit, preview["impacted_artifacts"], steps=posts["steps"])

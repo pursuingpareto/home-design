@@ -257,7 +257,7 @@ class ArtifactService:
         return memo[kind]
 
     def manifest(self, project_id: str, revision_id: str | None = None) -> dict[str, Any]:
-        """Read-only manifest of all five types (artifacts.md §3). Never derives or copies."""
+        """Read-only manifest of every type (artifacts.md §3). Never derives or copies."""
         with self.store.transaction() as tx:
             snapshot, head = self._resolve(tx, project_id, revision_id)
             memo: dict = {}

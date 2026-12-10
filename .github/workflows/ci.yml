@@ -35,6 +35,8 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       HOMEDESIGN_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/homedesign_test
+      # ANL-001 §9.3: the structural checks' test tables (tests/conftest.py also defaults to them).
+      HOMEDESIGN_ANALYSIS_TABLES: test
     defaults:
       run:
         working-directory: backend

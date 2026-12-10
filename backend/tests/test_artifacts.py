@@ -68,7 +68,9 @@ def service(store, reg=None):
     return ProjectService(store, token_key=KEY, registry=reg if reg is not None else registry())
 
 
-EXPECTED = {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "UNAVAILABLE"}
+# The stub registry registers no structural_checks derivation (ANL-001), so that type is always MISSING here.
+EXPECTED = {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "UNAVAILABLE",
+            "structural_checks": "MISSING"}
 
 
 # 1. every revision has artifacts ---------------------------------------------------------
@@ -171,7 +173,8 @@ def test_missing_artifacts_are_derived_on_read(store):
     # Reading the estimate derives its dependency first.
     assert svc.artifacts.get_artifact(created.project_id, "preliminary_estimate", now=at(2))["status"] == "UNAVAILABLE"
     statuses = svc.artifacts.statuses(created.project_id, created.revision_id)
-    assert statuses == {"plan2d": "MISSING", "mesh3d": "MISSING", "timber_schedule": "CURRENT", "assembly_schedule": "MISSING", "preliminary_estimate": "UNAVAILABLE"}
+    assert statuses == {"plan2d": "MISSING", "mesh3d": "MISSING", "timber_schedule": "CURRENT", "assembly_schedule": "MISSING", "preliminary_estimate": "UNAVAILABLE",
+                        "structural_checks": "MISSING"}
 
 
 def test_generator_version_bump_makes_artifacts_stale(store):
@@ -188,7 +191,8 @@ def test_external_input_change_makes_only_that_artifact_stale(store):
     created = create(svc)
     book["value"] = {"currency": "USD", "rows": []}
     statuses = svc.artifacts.statuses(created.project_id, created.revision_id)
-    assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "STALE"}
+    assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "STALE",
+                        "structural_checks": "MISSING"}
     envelope = svc.artifacts.get_artifact(created.project_id, "preliminary_estimate", now=at(4))
     assert envelope["status"] == "CURRENT" and envelope["payload"] == {"coverage": "complete", "members": 193}
     assert envelope["source_revision_id"] == created.revision_id
@@ -272,6 +276,8 @@ def test_unchanged_artifacts_are_copied_without_deriving(store):
     assert committed.body()["artifact_statuses"] == EXPECTED and sum(CALLS.values()) == 0  # no derivation ran
     base, new = _rows(store, created.revision_id), _rows(store, committed.revision_id)
     for kind in ARTIFACT_TYPES:
+        if kind == "structural_checks":  # not registered in the stub registry
+            continue
         ([old], [copy]) = base[kind], new[kind]
         assert copy.revision_id == committed.revision_id
         assert (copy.input_fingerprint, copy.status, copy.payload, copy.warnings, copy.generated_at) == (
@@ -322,7 +328,8 @@ def test_lazy_recompute_reuses_a_row_of_another_revision(store):
     assert (envelope["status"], envelope["source_revision_id"], envelope["generated_at"]) == (
         "UNAVAILABLE", committed.revision_id, "2026-11-19T12:00:00.000000Z")
     assert svc.artifacts.statuses(created.project_id, committed.revision_id) == {
-        "plan2d": "MISSING", "mesh3d": "MISSING", "timber_schedule": "CURRENT", "assembly_schedule": "MISSING", "preliminary_estimate": "UNAVAILABLE"}
+        "plan2d": "MISSING", "mesh3d": "MISSING", "timber_schedule": "CURRENT", "assembly_schedule": "MISSING", "preliminary_estimate": "UNAVAILABLE",
+        "structural_checks": "MISSING"}
 
 
 def test_selector_errors_fail_the_derivation_only(store):

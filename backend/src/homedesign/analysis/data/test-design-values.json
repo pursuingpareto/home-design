@@ -1,0 +1,24 @@
+{
+  "table": "test-design-values",
+  "version": "1",
+  "source": "Test values, not real data",
+  "test_values": true,
+  "note": "Round numbers that are plainly not real, for the hand calculations and tests (ANL-001 §9.3, §14; D142). They say nothing about real timber.",
+  "rows": [
+    {"species": "eastern-white-pine", "size_class": "dimension", "grade": "No. 3", "lowest": true,
+     "Fb": {"psi": 400, "cite": "Test value"}, "Ft": {"psi": 250, "cite": "Test value"}, "Fv": {"psi": 100, "cite": "Test value"},
+     "Fc_perp": {"psi": 300, "cite": "Test value"}, "Fc": {"psi": 500, "cite": "Test value"},
+     "E": {"psi": 900000, "cite": "Test value"}, "Emin": {"psi": 330000, "cite": "Test value"},
+     "CF": {"Fb": 1.0, "Ft": 1.0, "Fc": 1.0, "cite": "Test value"}},
+    {"species": "eastern-white-pine", "size_class": "beams-and-stringers", "grade": "No. 2", "lowest": true,
+     "Fb": {"psi": 700, "cite": "Test value"}, "Ft": {"psi": 350, "cite": "Test value"}, "Fv": {"psi": 100, "cite": "Test value"},
+     "Fc_perp": {"psi": 300, "cite": "Test value"}, "Fc": {"psi": 450, "cite": "Test value"},
+     "E": {"psi": 900000, "cite": "Test value"}, "Emin": {"psi": 330000, "cite": "Test value"},
+     "CF": null},
+    {"species": "eastern-white-pine", "size_class": "posts-and-timbers", "grade": "No. 2", "lowest": true,
+     "Fb": {"psi": 600, "cite": "Test value"}, "Ft": {"psi": 400, "cite": "Test value"}, "Fv": {"psi": 100, "cite": "Test value"},
+     "Fc_perp": {"psi": 300, "cite": "Test value"}, "Fc": {"psi": 500, "cite": "Test value"},
+     "E": {"psi": 900000, "cite": "Test value"}, "Emin": {"psi": 330000, "cite": "Test value"},
+     "CF": null}
+  ]
+}

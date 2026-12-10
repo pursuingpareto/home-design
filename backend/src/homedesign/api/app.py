@@ -23,6 +23,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from homedesign.ai.limits import RequestLimiter, SlidingWindowLimiter
 from homedesign.ai.settings import AiSettings, build_engine
+from homedesign.analysis import AnalysisSettings
+from homedesign.dependencies.registry import default_registry
 from homedesign.model.validation import Issue
 from homedesign.project import MemoryStore, ProjectService, ProposalService, StoreProposalSource
 from homedesign.project.errors import ProjectError
@@ -152,13 +154,15 @@ def create_app(
     ai_limiter: RequestLimiter | None = None,  # tests: a limiter with its own clock
     site_settings: SiteSettings | None = None,
     site_lookup: SiteLookup | None = None,  # tests: fake providers, a limiter with its own clock
+    analysis_settings: AnalysisSettings | None = None,
 ) -> FastAPI:
     """Build the API. Settings come from the environment unless given; startup fails on invalid ones.
 
     The AI's settings are read once (``AiSettings.from_env()``), and an ``AiConfigError`` propagates, so
     the server refuses to start (API-002 §9.2). One engine and one request limiter serve the process (D104).
     The site lookup's settings are read the same way (``SiteSettings.from_env()``; SITE-001 §7.6), and the
-    HTTP clients' loggers are set to WARNING: they log request URLs, which carry coordinates (§9).
+    HTTP clients' loggers are set to WARNING: they log request URLs, which carry coordinates (§9). The structural
+    checks' tables are chosen the same way (``AnalysisSettings.from_env()``; ANL-001 §9.3) unless a registry is given.
     """
     from .openapi import install_openapi
     from .routes import router
@@ -169,6 +173,8 @@ def create_app(
     limiter = ai_limiter or SlidingWindowLimiter(ai_settings.requests_per_hour)
     quiet_http_loggers()
     site = site_lookup or build_lookup(site_settings or SiteSettings.from_env())
+    if registry is None:
+        registry = default_registry(analysis_settings or AnalysisSettings.from_env())
     if store is None:
         if settings.store == "memory":
             store = MemoryStore()
