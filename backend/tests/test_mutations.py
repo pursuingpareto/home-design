@@ -501,6 +501,8 @@ def test_mutation(case: Case):
 NON_SNAPSHOT_CODES = {
     codes.DUPLICATE_PRICE_KEY: "test_estimating.py::test_invalid_books_are_rejected",
     codes.PRICE_UNIT_MISMATCH: "test_estimating.py::test_invalid_books_are_rejected",
+    codes.DUPLICATE_FACTOR_KEY: "test_embodied_carbon.py::test_invalid_carbon_books_are_rejected_with_code_and_path",
+    codes.FACTOR_UNIT_MISMATCH: "test_embodied_carbon.py::test_invalid_carbon_books_are_rejected_with_code_and_path",
     codes.PROPOSAL_NOT_OPEN: "test_proposals.py::test_closed_proposal",
     codes.PROPOSAL_STEP_COUNT: "test_proposals.py::test_step_count",
     codes.PROPOSAL_STEP_NOT_ALLOWED: "test_proposals.py::test_step_types",

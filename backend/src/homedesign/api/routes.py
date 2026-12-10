@@ -24,6 +24,8 @@ from .models import (
     AiStatus,
     CommitRequest,
     CreateProposalRequest,
+    CarbonBookResponse,
+    CarbonBookSet,
     CommitResponse,
     CreateProjectRequest,
     Command,
@@ -272,6 +274,32 @@ async def set_price_book(request: Request, project_id: str) -> Response:
 async def get_price_book(request: Request, project_id: str) -> Response:
     await _owner(request, project_id)
     return JSONResponse({"price_book": await _run(_service(request).get_price_book, project_id)})
+
+
+@router.put(
+    "/projects/{project_id}/carbon-book",
+    status_code=201,
+    operation_id="setCarbonBook",
+    summary="Set a new carbon-book version: the owner's carbon factors (artifacts.md §8B; ENV-001 §8; D167)",
+    responses={201: {"model": CarbonBookSet, "description": "The new version."}, **_errors(401, 404, 415, 422)},
+    openapi_extra=_body("CarbonBook", "The carbon book, format 1."),
+)
+async def set_carbon_book(request: Request, project_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    book = await read_json(request)
+    result = await _run(_service(request).set_carbon_book, project_id, book, actor_id=actor, now=_now(request))
+    return JSONResponse(result, status_code=201)
+
+
+@router.get(
+    "/projects/{project_id}/carbon-book",
+    operation_id="getCarbonBook",
+    summary="The current carbon book, or null",
+    responses={200: {"model": CarbonBookResponse, "description": "The current version."}, **_errors(401, 404)},
+)
+async def get_carbon_book(request: Request, project_id: str) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse({"carbon_book": await _run(_service(request).get_carbon_book, project_id)})
 
 
 # --- proposals (API-002; ai-proposals.md §8) --------------------------------------------------------------

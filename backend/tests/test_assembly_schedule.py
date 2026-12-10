@@ -352,13 +352,13 @@ def test_envelope_is_preliminary_and_flags_climate_details():
     svc = ProjectService(MemoryStore(), token_key=KEY)
     pid = create(svc).project_id
     env = svc.artifacts.get_artifact(pid, "assembly_schedule", now=T0)
-    assert (env["status"], env["generator_id"], env["generator_version"]) == ("CURRENT", "assembly-schedule-vs02b", "1")
+    assert (env["status"], env["generator_id"], env["generator_version"]) == ("CURRENT", "assembly-schedule-vs02b", "2")
     assert env["suitability"] == "preliminary" and not any(env["claims"].values())
     assert [w["code"] for w in env["warnings"]] == ["PRELIMINARY_UNVERIFIED", "CLIMATE_DETAILS_UNVERIFIED"]
     for name in ("assumptions", "totals", "layer_aggregates", "framing_aggregates", "opening_aggregates", "definition_aggregates"):
         assert env["payload"][name] == STRAW[name], name  # the created house has minted IDs (D041), the same quantities
     assert env["payload"]["definitions"][0]["unverified_climate_details"]
-    assert (ASSEMBLY_SCHEDULE.generator_id, ASSEMBLY_SCHEDULE.generator_version, ASSEMBLY_SCHEDULE.depends_on) == ("assembly-schedule-vs02b", "1", ())
+    assert (ASSEMBLY_SCHEDULE.generator_id, ASSEMBLY_SCHEDULE.generator_version, ASSEMBLY_SCHEDULE.depends_on) == ("assembly-schedule-vs02b", "2", ())
 
 
 def test_climate_warning_is_on_every_envelope_whatever_its_status():

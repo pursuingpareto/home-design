@@ -15,8 +15,9 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 # artifacts.md §1: every manifest lists exactly these, in this order (VS-02b adds `assembly_schedule`, ART-003 §8.2;
-# VS-04 appends `structural_checks`, ANL-001 §11.1).
-ARTIFACT_TYPES: tuple[str, ...] = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks")
+# VS-04 appends `structural_checks`, ANL-001 §11.1, then `embodied_carbon`, ENV-001 §12).
+ARTIFACT_TYPES: tuple[str, ...] = (
+    "plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks", "embodied_carbon")
 
 
 @dataclass(frozen=True)
@@ -99,11 +100,13 @@ def default_registry(analysis: Any = None, estimating: Any = None) -> Registry:
     """Production registry: GEOM-001 views, EST-001 schedule and estimate, ART-003's assembly schedule, and ANL-001's
     structural checks, reading the tables ``analysis`` (an ``AnalysisSettings``) names: the real ones by default. The
     estimate reads the price table ``estimating`` (an ``EstimatingSettings``) names, else the one
-    ``HOMEDESIGN_ESTIMATING_TABLES`` names (EST-002 §6.4): the real one unless it says ``test``."""
+    ``HOMEDESIGN_ESTIMATING_TABLES`` names (EST-002 §6.4): the real one unless it says ``test``; `embodied_carbon`
+    reads the carbon table the same setting names (ENV-001 §6.4)."""
     from homedesign.analysis import structural_checks_derivation  # lazy: these modules import this one
     from homedesign.assemblies.schedule import ASSEMBLY_SCHEDULE
-    from homedesign.estimating import estimate_derivation
+    from homedesign.estimating import carbon_derivation, estimate_derivation
     from homedesign.geometry import MESH3D, PLAN2D
     from homedesign.timber.schedule import SCHEDULE
 
-    return registry_of([PLAN2D, MESH3D, SCHEDULE, ASSEMBLY_SCHEDULE, estimate_derivation(estimating), structural_checks_derivation(analysis)])
+    return registry_of([PLAN2D, MESH3D, SCHEDULE, ASSEMBLY_SCHEDULE, estimate_derivation(estimating), structural_checks_derivation(analysis),
+                        carbon_derivation(estimating)])

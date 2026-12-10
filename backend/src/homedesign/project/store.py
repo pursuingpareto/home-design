@@ -150,6 +150,8 @@ class StoreTx(Protocol):
     def delete_artifacts(self, revision_id: str) -> None: ...  # derived data may be discarded
     def get_price_book(self, project_id: str) -> dict | None: ...  # latest version, or None
     def insert_price_book(self, row: dict) -> None: ...  # append-only versions
+    def get_carbon_book(self, project_id: str) -> dict | None: ...  # ENV-001 §8 (D167): latest version, or None
+    def insert_carbon_book(self, row: dict) -> None: ...  # append-only versions
     # API-002 §4.4: proposal records and events, append-only.
     def insert_proposal(self, row: ProposalRow) -> None: ...  # a taken key or thread position raises DuplicateProposal
     def get_proposal(self, project_id: str, proposal_id: str) -> ProposalRow | None: ...  # another project's is None
@@ -231,6 +233,7 @@ class _MemoryTx:
         self.operations = list(store.operations)
         self.artifacts = dict(store.artifacts)
         self.price_books = dict(store.price_books)
+        self.carbon_books = dict(store.carbon_books)
         self.proposals = dict(store.proposals)  # proposal_id -> row, in append order
         self.proposal_events = dict(store.proposal_events)  # proposal_id -> row
         self.sites = dict(store.sites)  # project_id -> row; in the copy, so a rollback drops a write
@@ -326,6 +329,19 @@ class _MemoryTx:
             raise ValueError("price books are append-only")
         self.price_books[key] = copy.deepcopy(row)
 
+    def get_carbon_book(self, project_id):
+        versions = [v for (pid, _), v in self.carbon_books.items() if pid == project_id]
+        return copy.deepcopy(max(versions, key=lambda r: r["version"])) if versions else None
+
+    def insert_carbon_book(self, row):
+        _check_storable(row)
+        if row["project_id"] not in self.projects:
+            raise ValueError("a carbon book belongs to an existing project")  # PostgreSQL: the foreign key
+        key = (row["project_id"], row["version"])
+        if key in self.carbon_books:
+            raise ValueError("carbon books are append-only")
+        self.carbon_books[key] = copy.deepcopy(row)
+
     # --- proposals (API-002 §4) ---
 
     def insert_proposal(self, row):
@@ -395,6 +411,7 @@ class MemoryStore:
         self.operations: list[OperationRow] = []
         self.artifacts: dict[tuple[str, str, str], ArtifactRow] = {}
         self.price_books: dict[tuple[str, int], dict] = {}
+        self.carbon_books: dict[tuple[str, int], dict] = {}
         self.proposals: dict[str, ProposalRow] = {}
         self.proposal_events: dict[str, ProposalEventRow] = {}
         self.sites: dict[str, SiteRow] = {}
@@ -407,6 +424,7 @@ class MemoryStore:
             self.projects, self.revisions, self.operations = tx.projects, tx.revisions, tx.operations
             self.artifacts = tx.artifacts
             self.price_books = tx.price_books
+            self.carbon_books = tx.carbon_books
             self.proposals, self.proposal_events = tx.proposals, tx.proposal_events
             self.sites = tx.sites
 

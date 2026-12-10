@@ -49,7 +49,7 @@ def test_vs01_flow(api):
     pid = api.create()
     statuses = {a["artifact_type"]: a["status"] for a in api.get(f"/api/v1/projects/{pid}/artifacts").json()["artifacts"]}
     assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "CURRENT",
-                        "structural_checks": "CURRENT"}  # the estimate is partial on the test price table (EST-002 §15.1)
+                        "structural_checks": "CURRENT", "embodied_carbon": "CURRENT"}  # the estimate is partial on the test price table (EST-002 §15.1)
 
     command = api.width(pid, 12.192)
     preview = api.preview(pid, command).json()
@@ -200,6 +200,8 @@ def _project_routes(api, pid):
         ("GET", f"/api/v1/projects/{pid}/artifacts/plan2d?revision_id={rev}", None),
         ("PUT", f"/api/v1/projects/{pid}/price-book", book(**{POST_KEY: 3150})),
         ("GET", f"/api/v1/projects/{pid}/price-book", None),
+        ("PUT", f"/api/v1/projects/{pid}/carbon-book", {"format": 1, "as_of": "2026-12-01", "source": "Owner's factors"}),
+        ("GET", f"/api/v1/projects/{pid}/carbon-book", None),
     ]
 
 
@@ -222,6 +224,7 @@ def test_6_other_actors_get_404_and_anonymous_callers_401(api):
     # Nothing was written by the rejected calls.
     assert api.get(f"/api/v1/projects/{pid}").json()["head_sequence"] == 1
     assert api.get(f"/api/v1/projects/{pid}/price-book").json() == {"price_book": None}
+    assert api.get(f"/api/v1/projects/{pid}/carbon-book").json() == {"carbon_book": None}
 
 
 def test_7_plan_mesh_schedule_share_source_revision(api):

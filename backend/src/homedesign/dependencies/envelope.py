@@ -53,7 +53,7 @@ class ArtifactEnvelope(_Strict):
 
     model_config = ConfigDict(title="VS-01 artifact envelope (artifacts.md §2)")
 
-    artifact_type: Literal["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks"]
+    artifact_type: Literal["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks", "embodied_carbon"]
     schema_version: Literal[1] = 1
     project_id: Uuid
     source_revision_id: Uuid

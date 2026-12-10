@@ -452,8 +452,18 @@ def select_estimate(upstream: Mapping[str, Outcome]) -> dict[str, Any]:
         if schedule is None or schedule.status != "CURRENT" or schedule.payload is None:
             selection[kind] = None
         else:
-            selection[kind] = {key: schedule.payload[key] for key in lists}
+            selection[kind] = {key: _projected(key, schedule.payload[key]) for key in lists}
     return selection
+
+
+# ENV-001 (D165) added `material_name` and `volume_m3` to these aggregates for `embodied_carbon`. The estimate does not read
+# them, so it does not select them (D061): a volume that moves in its last bit must not stale an estimate that is unchanged.
+_NOT_READ = {"aggregates": ("material_name", "volume_m3"), "framing_aggregates": ("material_name", "volume_m3")}
+
+
+def _projected(key: str, rows: Any) -> Any:
+    drop = _NOT_READ.get(key)
+    return rows if drop is None else [{k: v for k, v in row.items() if k not in drop} for row in rows]
 
 
 def external_inputs(row: dict[str, Any] | None, table: PriceTable) -> dict[str, Any]:

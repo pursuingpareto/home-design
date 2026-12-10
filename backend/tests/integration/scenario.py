@@ -421,7 +421,7 @@ class Scenario:
         command = self.apply_command("apply-posts-10x10", posts)
         preview = self.last_preview = self.preview_proposal("apply-posts-10x10", command, entry=False)
         assert classes(preview) == [("AddSection", "routine"), ("SetMemberSection", "consequential")], preview["steps"]
-        assert sorted(preview["impacted_artifacts"]) == ["mesh3d", "preliminary_estimate", "structural_checks", "timber_schedule"]
+        assert sorted(preview["impacted_artifacts"]) == ["embodied_carbon", "mesh3d", "preliminary_estimate", "structural_checks", "timber_schedule"]
         assert len(preview["members"]["updated"]) == 30, preview["members"]
         commit = api.commit(pid, command, preview["preview_token"])
         view = self.accepted("apply-posts-10x10", commit, preview["impacted_artifacts"], steps=posts["steps"])

@@ -98,6 +98,9 @@ class _Empty:
     def price_table(self):
         return EMPTY_PRICES
 
+    def carbon_table(self):  # ENV-001: the carbon table stays the test one; only the estimate is unpriced here
+        return TEST_PRICES.carbon_table()
+
 
 def _created(project_id: str = PROJECT_ID, *, proposals: bool = False, prices: Any = TEST_PRICES) -> tuple[ProjectService, str]:
     extra = {"proposals": StoreProposalSource()} if proposals else {}

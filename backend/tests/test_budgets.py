@@ -160,7 +160,7 @@ def test_reference_house_preview_time(capsys):
     svc = ProjectService(MemoryStore(), token_key=KEY)
     pid = create(svc).project_id
     command = _width_edit(svc, pid)
-    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 6  # warm-up, not timed
+    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 7  # warm-up, not timed (ENV-001: embodied_carbon too)
     median, times = _median_seconds(lambda i: svc.preview(pid, command, actor_id=ACTOR, now=at(2 + i)))
     _report(capsys, "preview, Reference House 001 v3, width edit", 1.0, median, times)
 
@@ -173,8 +173,8 @@ def test_reference_house_set_opening_preview_time(capsys):
     args = {"opening_id": opening.id, "width_m": opening.width_m + 0.0254, "height_m": opening.height_m, "sill_height_m": opening.sill_height_m, "offset_m": opening.offset_m}
     command = envelope(svc, pid, "SetOpening", args)
     # Warm-up, not timed. The opening's ID, and so which one sorts first, follows the random project ID: on a Level 1 wall
-    # the structural checks are impacted too (ANL-001: they read no Level 0 wall).
-    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) in (4, 5)
+    # the structural checks are impacted too (ANL-001: they read no Level 0 wall); a wider opening changes a carbon volume (ENV-001).
+    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) in (5, 6)
     median, times = _median_seconds(lambda i: svc.preview(pid, command, actor_id=ACTOR, now=at(2 + i)))
     _report(capsys, "preview, Reference House 001 v3, SetOpening", 1.0, median, times)
 
@@ -192,7 +192,7 @@ def test_largest_case_preview_time(case, source, gated, capsys):
     svc = ProjectService(MemoryStore(), token_key=KEY)
     pid = _seeded(svc, source())
     command = _width_edit(svc, pid)
-    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 6  # warm-up, not timed
+    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 7  # warm-up, not timed (ENV-001: embodied_carbon too)
     median, times = _median_seconds(lambda i: svc.preview(pid, command, actor_id=ACTOR, now=at(2 + i)))
     _report(capsys, f"preview, {case}, width edit", 5.0, median, times, gated=gated)
 
@@ -204,7 +204,7 @@ def test_largest_wall_case_set_wall_assembly_preview_time(capsys):
     snapshot = head(svc, pid)
     straw_bale = next(e.id for e in snapshot.entities if e.kind == "AssemblyDefinition" and e.label == "straw-bale")
     command = envelope(svc, pid, "SetWallAssembly", {"assembly_definition_id": straw_bale})
-    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 5  # warm-up, not timed
+    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 6  # warm-up, not timed (ENV-001: embodied_carbon too)
     median, times = _median_seconds(lambda i: svc.preview(pid, command, actor_id=ACTOR, now=at(2 + i)))
     _report(capsys, "preview, named largest wall case, SetWallAssembly to straw bale", 5.0, median, times)
 
@@ -447,7 +447,7 @@ def test_proposal_times(phase, capsys):
     if phase in ("preview", "views"):
         record = house.ask("twenty")
         command = house.apply(record)
-        assert len(house.preview(command).impacted_artifacts) == 4  # warm-up, not timed: lower heads leave the plan unchanged
+        assert len(house.preview(command).impacted_artifacts) == 5  # warm-up, not timed: lower heads leave the plan unchanged; the volumes change (ENV-001)
         if phase == "preview":
             median, times = _median_seconds(lambda i: house.preview(command, 3 + i))
         else:

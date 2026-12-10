@@ -11,11 +11,12 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from homedesign.dependencies.envelope import ArtifactEnvelope
+from homedesign.estimating.carbonbook import CarbonBook
 from homedesign.estimating.pricebook import LegacyPriceBook, PriceBook
 from homedesign.model.commands.envelope import AnyCommand, CreateReferenceProject, ProposalStep
 
 ArtifactStatus = Literal["CURRENT", "STALE", "MISSING", "UNAVAILABLE", "FAILED"]
-ArtifactType = Literal["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks"]  # artifacts.md §1
+ArtifactType = Literal["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks", "embodied_carbon"]  # artifacts.md §1
 
 
 class _Strict(BaseModel):
@@ -239,6 +240,24 @@ class StoredPriceBook(_Strict):
 
 class PriceBookResponse(_Strict):
     price_book: StoredPriceBook | None
+
+
+class CarbonBookSet(_Strict):
+    carbon_book_id: str
+    version: int
+    set_at: str
+
+
+class StoredCarbonBook(_Strict):
+    carbon_book_id: str
+    version: int
+    book: CarbonBook
+    set_by: str
+    set_at: str
+
+
+class CarbonBookResponse(_Strict):
+    carbon_book: StoredCarbonBook | None
 
 
 # --- proposals (API-002; ai-proposals.md §8–§12) -------------------------------------------------------

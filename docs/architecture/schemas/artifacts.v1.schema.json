@@ -213,7 +213,8 @@
             "timber_schedule",
             "assembly_schedule",
             "preliminary_estimate",
-            "structural_checks"
+            "structural_checks",
+            "embodied_carbon"
           ],
           "title": "Artifact Type",
           "type": "string"
@@ -355,77 +356,6 @@
         "error"
       ],
       "title": "VS-01 artifact envelope (artifacts.md §2)",
-      "type": "object"
-    },
-    "AssemblyLine": {
-      "additionalProperties": false,
-      "description": "One line per definition and layer in use, the framing layer's fill included (D070, D082; ART-003 §7.1).",
-      "properties": {
-        "assembly_label": {
-          "title": "Assembly Label",
-          "type": "string"
-        },
-        "key": {
-          "title": "Key",
-          "type": "string"
-        },
-        "kind": {
-          "const": "assembly",
-          "title": "Kind",
-          "type": "string"
-        },
-        "labor": {
-          "$ref": "#/$defs/Part"
-        },
-        "layer": {
-          "title": "Layer",
-          "type": "string"
-        },
-        "layer_function": {
-          "enum": [
-            "FINISH",
-            "SHEATHING",
-            "INSULATION",
-            "FRAMING"
-          ],
-          "title": "Layer Function",
-          "type": "string"
-        },
-        "material": {
-          "$ref": "#/$defs/Part"
-        },
-        "material_name": {
-          "title": "Material Name",
-          "type": "string"
-        },
-        "priced": {
-          "title": "Priced",
-          "type": "boolean"
-        },
-        "quantity_unit": {
-          "const": "m2",
-          "title": "Quantity Unit",
-          "type": "string"
-        },
-        "quantity_value": {
-          "title": "Quantity Value",
-          "type": "number"
-        }
-      },
-      "required": [
-        "key",
-        "material",
-        "labor",
-        "priced",
-        "kind",
-        "assembly_label",
-        "layer",
-        "layer_function",
-        "material_name",
-        "quantity_value",
-        "quantity_unit"
-      ],
-      "title": "AssemblyLine",
       "type": "object"
     },
     "AssemblyOpeningRow": {
@@ -828,6 +758,35 @@
       "title": "Assumption",
       "type": "object"
     },
+    "Boundary": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "const": "Materials' manufacture (A1–A3, cradle to gate)",
+          "title": "Label",
+          "type": "string"
+        },
+        "not_included": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Included",
+          "type": "array"
+        },
+        "stages": {
+          "const": "A1-A3",
+          "title": "Stages",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stages",
+        "label",
+        "not_included"
+      ],
+      "title": "Boundary",
+      "type": "object"
+    },
     "BuckFramingSummary": {
       "additionalProperties": false,
       "properties": {
@@ -875,6 +834,120 @@
         "girt_count"
       ],
       "title": "BuckFramingSummary",
+      "type": "object"
+    },
+    "CarbonBook": {
+      "additionalProperties": false,
+      "description": "A project's carbon book as submitted: the owner's carbon factors (artifacts.md §8B; ENV-001 §8; D167).",
+      "properties": {
+        "as_of": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "As Of",
+          "type": "string"
+        },
+        "connections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ConnectionFactor"
+          },
+          "title": "Connections",
+          "type": "array"
+        },
+        "format": {
+          "const": 1,
+          "title": "Format",
+          "type": "integer"
+        },
+        "materials": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MaterialFactor"
+          },
+          "title": "Materials",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format",
+        "as_of",
+        "source"
+      ],
+      "title": "Carbon book (artifacts.md §8B)",
+      "type": "object"
+    },
+    "CarbonBookInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "as_of": {
+          "title": "As Of",
+          "type": "string"
+        },
+        "carbon_book_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Carbon Book Id",
+          "type": "string"
+        },
+        "carbon_book_version": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "Carbon Book Version",
+          "type": "integer"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "carbon_book_id",
+        "carbon_book_version",
+        "as_of",
+        "source"
+      ],
+      "title": "CarbonBookInfo",
+      "type": "object"
+    },
+    "CarbonTableInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "as_of": {
+          "title": "As Of",
+          "type": "string"
+        },
+        "region": {
+          "title": "Region",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "table": {
+          "title": "Table",
+          "type": "string"
+        },
+        "test_values": {
+          "title": "Test Values",
+          "type": "boolean"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "table",
+        "version",
+        "test_values",
+        "region",
+        "source",
+        "as_of"
+      ],
+      "title": "CarbonTableInfo",
       "type": "object"
     },
     "CatalogType": {
@@ -1565,7 +1638,98 @@
       "title": "ConnectionCatalog",
       "type": "object"
     },
-    "ConnectionLine": {
+    "ConnectionFactor": {
+      "additionalProperties": false,
+      "description": "A connection type's factors, per ``each``.",
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "As Of"
+        },
+        "biogenic": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FactorRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "connection_type": {
+          "enum": [
+            "PEGGED_MORTISE_TENON",
+            "BRIDLE",
+            "HOUSED_DOVETAIL",
+            "STEEL_KNIFE_PLATE",
+            "JOIST_HANGER"
+          ],
+          "title": "Connection Type",
+          "type": "string"
+        },
+        "fossil": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FactorRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "unit": {
+          "enum": [
+            "m3",
+            "kg",
+            "each"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "connection_type",
+        "unit"
+      ],
+      "title": "ConnectionFactor",
+      "type": "object"
+    },
+    "ConnectionSummary": {
       "additionalProperties": false,
       "properties": {
         "connection_type": {
@@ -1579,48 +1743,26 @@
           "title": "Connection Type",
           "type": "string"
         },
-        "key": {
-          "title": "Key",
-          "type": "string"
-        },
-        "kind": {
-          "const": "connection",
-          "title": "Kind",
-          "type": "string"
-        },
-        "labor": {
-          "$ref": "#/$defs/Part"
-        },
-        "material": {
-          "$ref": "#/$defs/Part"
-        },
-        "priced": {
-          "title": "Priced",
-          "type": "boolean"
-        },
-        "quantity_unit": {
-          "const": "each",
-          "title": "Quantity Unit",
-          "type": "string"
-        },
-        "quantity_value": {
+        "count": {
           "ge": 1,
           "le": 9007199254740991,
-          "title": "Quantity Value",
+          "title": "Count",
           "type": "integer"
+        },
+        "fossil": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        },
+        "stored": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
         }
       },
       "required": [
-        "key",
-        "material",
-        "labor",
-        "priced",
-        "kind",
         "connection_type",
-        "quantity_value",
-        "quantity_unit"
+        "count",
+        "fossil",
+        "stored"
       ],
-      "title": "ConnectionLine",
+      "title": "ConnectionSummary",
       "type": "object"
     },
     "ContingencyOverride": {
@@ -2010,6 +2152,141 @@
       "title": "Dimension",
       "type": "object"
     },
+    "EmbodiedCarbonPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "assumptions": {
+          "items": {
+            "$ref": "#/$defs/Assumption"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "boundary": {
+          "$ref": "#/$defs/Boundary"
+        },
+        "carbon_book": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CarbonBookInfo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "carbon_table": {
+          "$ref": "#/$defs/CarbonTableInfo"
+        },
+        "connections": {
+          "items": {
+            "$ref": "#/$defs/ConnectionSummary"
+          },
+          "title": "Connections",
+          "type": "array"
+        },
+        "coverage": {
+          "enum": [
+            "none",
+            "partial",
+            "complete"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "line_items": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "assembly": "#/$defs/homedesign__estimating__carbon__AssemblyLine",
+                "connection": "#/$defs/homedesign__estimating__carbon__ConnectionLine",
+                "timber": "#/$defs/homedesign__estimating__carbon__TimberLine",
+                "wallframing": "#/$defs/homedesign__estimating__carbon__WallFramingLine"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/homedesign__estimating__carbon__TimberLine"
+              },
+              {
+                "$ref": "#/$defs/homedesign__estimating__carbon__ConnectionLine"
+              },
+              {
+                "$ref": "#/$defs/homedesign__estimating__carbon__AssemblyLine"
+              },
+              {
+                "$ref": "#/$defs/homedesign__estimating__carbon__WallFramingLine"
+              }
+            ]
+          },
+          "title": "Line Items",
+          "type": "array"
+        },
+        "materials": {
+          "items": {
+            "$ref": "#/$defs/MaterialSummary"
+          },
+          "title": "Materials",
+          "type": "array"
+        },
+        "missing": {
+          "items": {
+            "$ref": "#/$defs/homedesign__estimating__carbon__MissingItem"
+          },
+          "title": "Missing",
+          "type": "array"
+        },
+        "not_computed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Computed",
+          "type": "array"
+        },
+        "scope": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Scope"
+        },
+        "stored": {
+          "$ref": "#/$defs/Stored"
+        },
+        "subtotals": {
+          "items": {
+            "$ref": "#/$defs/Subtotal"
+          },
+          "title": "Subtotals",
+          "type": "array"
+        },
+        "totals": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/homedesign__estimating__carbon__Range"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "boundary",
+        "scope",
+        "not_computed",
+        "coverage",
+        "carbon_table",
+        "carbon_book",
+        "line_items",
+        "materials",
+        "connections",
+        "subtotals",
+        "totals",
+        "stored",
+        "missing",
+        "assumptions"
+      ],
+      "title": "embodied_carbon payload (artifacts.md §8B)",
+      "type": "object"
+    },
     "Envelope3d": {
       "additionalProperties": false,
       "properties": {
@@ -2053,6 +2330,30 @@
       "title": "Envelope3d",
       "type": "object"
     },
+    "FactorRange": {
+      "additionalProperties": false,
+      "description": "Grams CO2e per unit, ``low_g <= high_g``; a point value is a range of zero width (§6.1).",
+      "properties": {
+        "high_g": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "High G",
+          "type": "integer"
+        },
+        "low_g": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "Low G",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "low_g",
+        "high_g"
+      ],
+      "title": "FactorRange",
+      "type": "object"
+    },
     "FramingAggregate": {
       "additionalProperties": false,
       "properties": {
@@ -2061,6 +2362,10 @@
           "le": 9007199254740991,
           "title": "Count",
           "type": "integer"
+        },
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
         },
         "nominal_section": {
           "title": "Nominal Section",
@@ -2085,13 +2390,19 @@
         "total_length_m": {
           "title": "Total Length M",
           "type": "number"
+        },
+        "volume_m3": {
+          "title": "Volume M3",
+          "type": "number"
         }
       },
       "required": [
         "piece_kind",
         "nominal_section",
         "count",
-        "total_length_m"
+        "total_length_m",
+        "material_name",
+        "volume_m3"
       ],
       "title": "FramingAggregate",
       "type": "object"
@@ -2208,6 +2519,53 @@
         "combination"
       ],
       "title": "GoverningCheck",
+      "type": "object"
+    },
+    "GroupRange": {
+      "additionalProperties": false,
+      "description": "``complete``: every line's part in the group is known, and the sums; ``missing``: low and high null.",
+      "properties": {
+        "high_kg": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "High Kg"
+        },
+        "low_kg": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Low Kg"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "missing"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "low_kg",
+        "high_kg"
+      ],
+      "title": "GroupRange",
       "type": "object"
     },
     "LaborExcluded": {
@@ -2436,6 +2794,140 @@
         "input_fingerprint"
       ],
       "title": "ManifestEntry",
+      "type": "object"
+    },
+    "MaterialFactor": {
+      "additionalProperties": false,
+      "description": "A material's factors, by the model's material name exactly; per ``m3``, or per ``kg`` with its density.",
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "As Of"
+        },
+        "biogenic": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FactorRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "density_kg_m3": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Density Kg M3"
+        },
+        "fossil": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FactorRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "material": {
+          "title": "Material",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "unit": {
+          "enum": [
+            "m3",
+            "kg",
+            "each"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "material",
+        "unit"
+      ],
+      "title": "MaterialFactor",
+      "type": "object"
+    },
+    "MaterialSummary": {
+      "additionalProperties": false,
+      "description": "A material's lines summed (§7.1): its total volume, its factor once, and the sums of its lines' amounts.",
+      "properties": {
+        "fossil": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        },
+        "line_keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Line Keys",
+          "type": "array"
+        },
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "stored": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        },
+        "volume_m3": {
+          "title": "Volume M3",
+          "type": "number"
+        }
+      },
+      "required": [
+        "material_name",
+        "volume_m3",
+        "line_keys",
+        "fossil",
+        "stored"
+      ],
+      "title": "MaterialSummary",
       "type": "object"
     },
     "MemberCalculation": {
@@ -3201,62 +3693,6 @@
       "title": "MissingInput",
       "type": "object"
     },
-    "MissingItem": {
-      "additionalProperties": false,
-      "description": "One missing item, for ALT-001's data readiness list and the browser's words (§10.3).",
-      "properties": {
-        "category": {
-          "enum": [
-            "materials",
-            "labor",
-            "subcontractors",
-            "site_work",
-            "permits",
-            "contingency"
-          ],
-          "title": "Category",
-          "type": "string"
-        },
-        "key": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Key"
-        },
-        "part": {
-          "anyOf": [
-            {
-              "enum": [
-                "material",
-                "labor"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Part"
-        },
-        "text": {
-          "title": "Text",
-          "type": "string"
-        }
-      },
-      "required": [
-        "category",
-        "key",
-        "part",
-        "text"
-      ],
-      "title": "MissingItem",
-      "type": "object"
-    },
     "MoneyRange": {
       "additionalProperties": false,
       "description": "USD cents per unit, ``low_minor <= high_minor``; a point price is a range of zero width (D136).",
@@ -3426,147 +3862,6 @@
         "unit"
       ],
       "title": "OverrideRow",
-      "type": "object"
-    },
-    "Part": {
-      "additionalProperties": false,
-      "description": "A line's material or labor (§7.1): ``priced`` with its unit and amount ranges; ``included`` (labor in the\nmaterial price); ``excluded`` (labor, D160, with the reason); or ``missing`` (every other field null, never 0).",
-      "properties": {
-        "as_of": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "As Of"
-        },
-        "from": {
-          "anyOf": [
-            {
-              "enum": [
-                "override",
-                "table"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "From"
-        },
-        "high_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "High Minor"
-        },
-        "low_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Low Minor"
-        },
-        "reason": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Reason"
-        },
-        "region": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Region"
-        },
-        "source": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Source"
-        },
-        "status": {
-          "enum": [
-            "priced",
-            "included",
-            "excluded",
-            "missing"
-          ],
-          "title": "Status",
-          "type": "string"
-        },
-        "unit_high_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Unit High Minor"
-        },
-        "unit_low_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Unit Low Minor"
-        }
-      },
-      "required": [
-        "status",
-        "from",
-        "unit_low_minor",
-        "unit_high_minor",
-        "low_minor",
-        "high_minor",
-        "source",
-        "as_of",
-        "region",
-        "reason"
-      ],
-      "title": "Part",
       "type": "object"
     },
     "PathFigure": {
@@ -4234,25 +4529,25 @@
           "items": {
             "discriminator": {
               "mapping": {
-                "assembly": "#/$defs/AssemblyLine",
-                "connection": "#/$defs/ConnectionLine",
-                "timber": "#/$defs/TimberLine",
-                "wallframing": "#/$defs/WallFramingLine"
+                "assembly": "#/$defs/homedesign__estimating__estimate__AssemblyLine",
+                "connection": "#/$defs/homedesign__estimating__estimate__ConnectionLine",
+                "timber": "#/$defs/homedesign__estimating__estimate__TimberLine",
+                "wallframing": "#/$defs/homedesign__estimating__estimate__WallFramingLine"
               },
               "propertyName": "kind"
             },
             "oneOf": [
               {
-                "$ref": "#/$defs/TimberLine"
+                "$ref": "#/$defs/homedesign__estimating__estimate__TimberLine"
               },
               {
-                "$ref": "#/$defs/ConnectionLine"
+                "$ref": "#/$defs/homedesign__estimating__estimate__ConnectionLine"
               },
               {
-                "$ref": "#/$defs/AssemblyLine"
+                "$ref": "#/$defs/homedesign__estimating__estimate__AssemblyLine"
               },
               {
-                "$ref": "#/$defs/WallFramingLine"
+                "$ref": "#/$defs/homedesign__estimating__estimate__WallFramingLine"
               }
             ]
           },
@@ -4261,7 +4556,7 @@
         },
         "missing": {
           "items": {
-            "$ref": "#/$defs/MissingItem"
+            "$ref": "#/$defs/homedesign__estimating__estimate__MissingItem"
           },
           "title": "Missing",
           "type": "array"
@@ -4280,12 +4575,12 @@
           "$ref": "#/$defs/PriceTableInfo"
         },
         "scope": {
-          "$ref": "#/$defs/Scope"
+          "$ref": "#/$defs/homedesign__estimating__estimate__Scope"
         },
         "totals": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "$ref": "#/$defs/homedesign__estimating__estimate__Range"
             },
             {
               "type": "null"
@@ -4467,29 +4762,6 @@
       "title": "PriceTableInfo",
       "type": "object"
     },
-    "Range": {
-      "additionalProperties": false,
-      "properties": {
-        "high_minor": {
-          "ge": -9007199254740991,
-          "le": 9007199254740991,
-          "title": "High Minor",
-          "type": "integer"
-        },
-        "low_minor": {
-          "ge": -9007199254740991,
-          "le": 9007199254740991,
-          "title": "Low Minor",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "low_minor",
-        "high_minor"
-      ],
-      "title": "Range",
-      "type": "object"
-    },
     "RoofPlan": {
       "additionalProperties": false,
       "properties": {
@@ -4558,6 +4830,10 @@
           "title": "Count",
           "type": "integer"
         },
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
         "nominal_section": {
           "title": "Nominal Section",
           "type": "string"
@@ -4578,13 +4854,19 @@
         "total_length_m": {
           "title": "Total Length M",
           "type": "number"
+        },
+        "volume_m3": {
+          "title": "Volume M3",
+          "type": "number"
         }
       },
       "required": [
         "role",
         "nominal_section",
         "count",
-        "total_length_m"
+        "total_length_m",
+        "material_name",
+        "volume_m3"
       ],
       "title": "ScheduleAggregate",
       "type": "object"
@@ -4757,29 +5039,6 @@
       "title": "ScheduleUnits",
       "type": "object"
     },
-    "Scope": {
-      "additionalProperties": false,
-      "properties": {
-        "label": {
-          "const": "Frame and walls only: not the cost of a whole house",
-          "title": "Label",
-          "type": "string"
-        },
-        "not_included": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Not Included",
-          "type": "array"
-        }
-      },
-      "required": [
-        "label",
-        "not_included"
-      ],
-      "title": "Scope",
-      "type": "object"
-    },
     "SnowBasis": {
       "additionalProperties": false,
       "properties": {
@@ -4859,6 +5118,37 @@
         "cases"
       ],
       "title": "SnowBasis",
+      "type": "object"
+    },
+    "Stored": {
+      "additionalProperties": false,
+      "description": "Carbon stored in straw and timber, gated on its own (§10.2), never netted with the fossil total.",
+      "properties": {
+        "coverage": {
+          "enum": [
+            "none",
+            "partial",
+            "complete"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/homedesign__estimating__carbon__Range"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "coverage",
+        "total"
+      ],
+      "title": "Stored",
       "type": "object"
     },
     "StructuralChecksPayload": {
@@ -4996,6 +5286,33 @@
       "title": "StudFramingSummary",
       "type": "object"
     },
+    "Subtotal": {
+      "additionalProperties": false,
+      "properties": {
+        "fossil": {
+          "$ref": "#/$defs/GroupRange"
+        },
+        "group": {
+          "enum": [
+            "frame",
+            "walls",
+            "connections"
+          ],
+          "title": "Group",
+          "type": "string"
+        },
+        "stored": {
+          "$ref": "#/$defs/GroupRange"
+        }
+      },
+      "required": [
+        "group",
+        "fossil",
+        "stored"
+      ],
+      "title": "Subtotal",
+      "type": "object"
+    },
     "ThermalDefinition": {
       "additionalProperties": false,
       "properties": {
@@ -5068,69 +5385,6 @@
         "notes"
       ],
       "title": "ThermalMethod",
-      "type": "object"
-    },
-    "TimberLine": {
-      "additionalProperties": false,
-      "properties": {
-        "key": {
-          "title": "Key",
-          "type": "string"
-        },
-        "kind": {
-          "const": "timber",
-          "title": "Kind",
-          "type": "string"
-        },
-        "labor": {
-          "$ref": "#/$defs/Part"
-        },
-        "material": {
-          "$ref": "#/$defs/Part"
-        },
-        "nominal_section": {
-          "title": "Nominal Section",
-          "type": "string"
-        },
-        "priced": {
-          "title": "Priced",
-          "type": "boolean"
-        },
-        "quantity_unit": {
-          "const": "m",
-          "title": "Quantity Unit",
-          "type": "string"
-        },
-        "quantity_value": {
-          "title": "Quantity Value",
-          "type": "number"
-        },
-        "role": {
-          "enum": [
-            "POST",
-            "BEAM",
-            "SILL",
-            "FLOOR_JOIST",
-            "PRINCIPAL_RAFTER",
-            "PURLIN",
-            "KNEE_BRACE"
-          ],
-          "title": "Role",
-          "type": "string"
-        }
-      },
-      "required": [
-        "key",
-        "material",
-        "labor",
-        "priced",
-        "kind",
-        "role",
-        "nominal_section",
-        "quantity_value",
-        "quantity_unit"
-      ],
-      "title": "TimberLine",
       "type": "object"
     },
     "TimberSchedulePayload": {
@@ -5290,80 +5544,6 @@
         "volume_m3"
       ],
       "title": "WallFraming",
-      "type": "object"
-    },
-    "WallFramingLine": {
-      "additionalProperties": false,
-      "description": "One line per wall framing kind and section in use, priced per meter, with its count beside (D070).",
-      "properties": {
-        "count": {
-          "ge": 1,
-          "le": 9007199254740991,
-          "title": "Count",
-          "type": "integer"
-        },
-        "key": {
-          "title": "Key",
-          "type": "string"
-        },
-        "kind": {
-          "const": "wallframing",
-          "title": "Kind",
-          "type": "string"
-        },
-        "labor": {
-          "$ref": "#/$defs/Part"
-        },
-        "material": {
-          "$ref": "#/$defs/Part"
-        },
-        "nominal_section": {
-          "title": "Nominal Section",
-          "type": "string"
-        },
-        "piece_kind": {
-          "enum": [
-            "STUD",
-            "GIRT",
-            "KING",
-            "JACK",
-            "HEADER",
-            "ROUGH_SILL",
-            "CRIPPLE",
-            "BUCK_JAMB",
-            "BUCK_HEAD",
-            "BUCK_SILL"
-          ],
-          "title": "Piece Kind",
-          "type": "string"
-        },
-        "priced": {
-          "title": "Priced",
-          "type": "boolean"
-        },
-        "quantity_unit": {
-          "const": "m",
-          "title": "Quantity Unit",
-          "type": "string"
-        },
-        "quantity_value": {
-          "title": "Quantity Value",
-          "type": "number"
-        }
-      },
-      "required": [
-        "key",
-        "material",
-        "labor",
-        "priced",
-        "kind",
-        "piece_kind",
-        "nominal_section",
-        "count",
-        "quantity_value",
-        "quantity_unit"
-      ],
-      "title": "WallFramingLine",
       "type": "object"
     },
     "WallFramingRow": {
@@ -5573,9 +5753,1010 @@
       ],
       "title": "WallVoid",
       "type": "object"
+    },
+    "homedesign__estimating__carbon__AssemblyLine": {
+      "additionalProperties": false,
+      "properties": {
+        "assembly_label": {
+          "title": "Assembly Label",
+          "type": "string"
+        },
+        "fossil": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "assembly",
+          "title": "Kind",
+          "type": "string"
+        },
+        "layer": {
+          "title": "Layer",
+          "type": "string"
+        },
+        "layer_function": {
+          "enum": [
+            "FINISH",
+            "SHEATHING",
+            "INSULATION",
+            "FRAMING"
+          ],
+          "title": "Layer Function",
+          "type": "string"
+        },
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "quantity_unit": {
+          "const": "m3",
+          "title": "Quantity Unit",
+          "type": "string"
+        },
+        "quantity_value": {
+          "title": "Quantity Value",
+          "type": "number"
+        },
+        "stored": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        }
+      },
+      "required": [
+        "key",
+        "fossil",
+        "stored",
+        "kind",
+        "assembly_label",
+        "layer",
+        "layer_function",
+        "material_name",
+        "quantity_value",
+        "quantity_unit"
+      ],
+      "title": "AssemblyLine",
+      "type": "object"
+    },
+    "homedesign__estimating__carbon__ConnectionLine": {
+      "additionalProperties": false,
+      "properties": {
+        "connection_type": {
+          "enum": [
+            "PEGGED_MORTISE_TENON",
+            "BRIDLE",
+            "HOUSED_DOVETAIL",
+            "STEEL_KNIFE_PLATE",
+            "JOIST_HANGER"
+          ],
+          "title": "Connection Type",
+          "type": "string"
+        },
+        "fossil": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "connection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "quantity_unit": {
+          "const": "each",
+          "title": "Quantity Unit",
+          "type": "string"
+        },
+        "quantity_value": {
+          "ge": 1,
+          "le": 9007199254740991,
+          "title": "Quantity Value",
+          "type": "integer"
+        },
+        "stored": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        }
+      },
+      "required": [
+        "key",
+        "fossil",
+        "stored",
+        "kind",
+        "connection_type",
+        "quantity_value",
+        "quantity_unit"
+      ],
+      "title": "ConnectionLine",
+      "type": "object"
+    },
+    "homedesign__estimating__carbon__MissingItem": {
+      "additionalProperties": false,
+      "description": "One missing factor per material or connection type and part, for ALT-001's data readiness list (§10.3).",
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "part": {
+          "enum": [
+            "fossil",
+            "stored"
+          ],
+          "title": "Part",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "part",
+        "text"
+      ],
+      "title": "MissingItem",
+      "type": "object"
+    },
+    "homedesign__estimating__carbon__Part": {
+      "additionalProperties": false,
+      "description": "One part of a line or summary (§7.2): ``known`` with where its factor came from, its unit, its density and\nmass when per ``kg``, the factor range in grams per unit, and the amount range in whole kilograms; or ``missing``,\nevery other field null (never 0, D075). ``region`` is the table row's; the owner's book states none.",
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "As Of"
+        },
+        "density_kg_m3": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Density Kg M3"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "enum": [
+                "override",
+                "table"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From"
+        },
+        "high_g": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "High G"
+        },
+        "high_kg": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "High Kg"
+        },
+        "low_g": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Low G"
+        },
+        "low_kg": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Low Kg"
+        },
+        "mass_kg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mass Kg"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Region"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source"
+        },
+        "status": {
+          "enum": [
+            "known",
+            "missing"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "enum": [
+                "m3",
+                "kg",
+                "each"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "status",
+        "from",
+        "unit",
+        "density_kg_m3",
+        "mass_kg",
+        "low_g",
+        "high_g",
+        "low_kg",
+        "high_kg",
+        "source",
+        "as_of",
+        "region"
+      ],
+      "title": "Part",
+      "type": "object"
+    },
+    "homedesign__estimating__carbon__Range": {
+      "additionalProperties": false,
+      "properties": {
+        "high_kg": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "High Kg",
+          "type": "integer"
+        },
+        "low_kg": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "Low Kg",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "low_kg",
+        "high_kg"
+      ],
+      "title": "Range",
+      "type": "object"
+    },
+    "homedesign__estimating__carbon__Scope": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "const": "Frame and walls only: not the carbon of a whole house",
+          "title": "Label",
+          "type": "string"
+        },
+        "not_included": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Included",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "not_included"
+      ],
+      "title": "Scope",
+      "type": "object"
+    },
+    "homedesign__estimating__carbon__TimberLine": {
+      "additionalProperties": false,
+      "properties": {
+        "fossil": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "timber",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "nominal_section": {
+          "title": "Nominal Section",
+          "type": "string"
+        },
+        "quantity_unit": {
+          "const": "m3",
+          "title": "Quantity Unit",
+          "type": "string"
+        },
+        "quantity_value": {
+          "title": "Quantity Value",
+          "type": "number"
+        },
+        "role": {
+          "enum": [
+            "POST",
+            "BEAM",
+            "SILL",
+            "FLOOR_JOIST",
+            "PRINCIPAL_RAFTER",
+            "PURLIN",
+            "KNEE_BRACE"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "stored": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        }
+      },
+      "required": [
+        "key",
+        "fossil",
+        "stored",
+        "kind",
+        "role",
+        "nominal_section",
+        "material_name",
+        "quantity_value",
+        "quantity_unit"
+      ],
+      "title": "TimberLine",
+      "type": "object"
+    },
+    "homedesign__estimating__carbon__WallFramingLine": {
+      "additionalProperties": false,
+      "properties": {
+        "fossil": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "wallframing",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "nominal_section": {
+          "title": "Nominal Section",
+          "type": "string"
+        },
+        "piece_kind": {
+          "enum": [
+            "STUD",
+            "GIRT",
+            "KING",
+            "JACK",
+            "HEADER",
+            "ROUGH_SILL",
+            "CRIPPLE",
+            "BUCK_JAMB",
+            "BUCK_HEAD",
+            "BUCK_SILL"
+          ],
+          "title": "Piece Kind",
+          "type": "string"
+        },
+        "quantity_unit": {
+          "const": "m3",
+          "title": "Quantity Unit",
+          "type": "string"
+        },
+        "quantity_value": {
+          "title": "Quantity Value",
+          "type": "number"
+        },
+        "stored": {
+          "$ref": "#/$defs/homedesign__estimating__carbon__Part"
+        }
+      },
+      "required": [
+        "key",
+        "fossil",
+        "stored",
+        "kind",
+        "piece_kind",
+        "nominal_section",
+        "material_name",
+        "quantity_value",
+        "quantity_unit"
+      ],
+      "title": "WallFramingLine",
+      "type": "object"
+    },
+    "homedesign__estimating__estimate__AssemblyLine": {
+      "additionalProperties": false,
+      "description": "One line per definition and layer in use, the framing layer's fill included (D070, D082; ART-003 §7.1).",
+      "properties": {
+        "assembly_label": {
+          "title": "Assembly Label",
+          "type": "string"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "assembly",
+          "title": "Kind",
+          "type": "string"
+        },
+        "labor": {
+          "$ref": "#/$defs/homedesign__estimating__estimate__Part"
+        },
+        "layer": {
+          "title": "Layer",
+          "type": "string"
+        },
+        "layer_function": {
+          "enum": [
+            "FINISH",
+            "SHEATHING",
+            "INSULATION",
+            "FRAMING"
+          ],
+          "title": "Layer Function",
+          "type": "string"
+        },
+        "material": {
+          "$ref": "#/$defs/homedesign__estimating__estimate__Part"
+        },
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "priced": {
+          "title": "Priced",
+          "type": "boolean"
+        },
+        "quantity_unit": {
+          "const": "m2",
+          "title": "Quantity Unit",
+          "type": "string"
+        },
+        "quantity_value": {
+          "title": "Quantity Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "key",
+        "material",
+        "labor",
+        "priced",
+        "kind",
+        "assembly_label",
+        "layer",
+        "layer_function",
+        "material_name",
+        "quantity_value",
+        "quantity_unit"
+      ],
+      "title": "AssemblyLine",
+      "type": "object"
+    },
+    "homedesign__estimating__estimate__ConnectionLine": {
+      "additionalProperties": false,
+      "properties": {
+        "connection_type": {
+          "enum": [
+            "PEGGED_MORTISE_TENON",
+            "BRIDLE",
+            "HOUSED_DOVETAIL",
+            "STEEL_KNIFE_PLATE",
+            "JOIST_HANGER"
+          ],
+          "title": "Connection Type",
+          "type": "string"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "connection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "labor": {
+          "$ref": "#/$defs/homedesign__estimating__estimate__Part"
+        },
+        "material": {
+          "$ref": "#/$defs/homedesign__estimating__estimate__Part"
+        },
+        "priced": {
+          "title": "Priced",
+          "type": "boolean"
+        },
+        "quantity_unit": {
+          "const": "each",
+          "title": "Quantity Unit",
+          "type": "string"
+        },
+        "quantity_value": {
+          "ge": 1,
+          "le": 9007199254740991,
+          "title": "Quantity Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "material",
+        "labor",
+        "priced",
+        "kind",
+        "connection_type",
+        "quantity_value",
+        "quantity_unit"
+      ],
+      "title": "ConnectionLine",
+      "type": "object"
+    },
+    "homedesign__estimating__estimate__MissingItem": {
+      "additionalProperties": false,
+      "description": "One missing item, for ALT-001's data readiness list and the browser's words (§10.3).",
+      "properties": {
+        "category": {
+          "enum": [
+            "materials",
+            "labor",
+            "subcontractors",
+            "site_work",
+            "permits",
+            "contingency"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key"
+        },
+        "part": {
+          "anyOf": [
+            {
+              "enum": [
+                "material",
+                "labor"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Part"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "key",
+        "part",
+        "text"
+      ],
+      "title": "MissingItem",
+      "type": "object"
+    },
+    "homedesign__estimating__estimate__Part": {
+      "additionalProperties": false,
+      "description": "A line's material or labor (§7.1): ``priced`` with its unit and amount ranges; ``included`` (labor in the\nmaterial price); ``excluded`` (labor, D160, with the reason); or ``missing`` (every other field null, never 0).",
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "As Of"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "enum": [
+                "override",
+                "table"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From"
+        },
+        "high_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "High Minor"
+        },
+        "low_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Low Minor"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Region"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source"
+        },
+        "status": {
+          "enum": [
+            "priced",
+            "included",
+            "excluded",
+            "missing"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "unit_high_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unit High Minor"
+        },
+        "unit_low_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unit Low Minor"
+        }
+      },
+      "required": [
+        "status",
+        "from",
+        "unit_low_minor",
+        "unit_high_minor",
+        "low_minor",
+        "high_minor",
+        "source",
+        "as_of",
+        "region",
+        "reason"
+      ],
+      "title": "Part",
+      "type": "object"
+    },
+    "homedesign__estimating__estimate__Range": {
+      "additionalProperties": false,
+      "properties": {
+        "high_minor": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "High Minor",
+          "type": "integer"
+        },
+        "low_minor": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "Low Minor",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "low_minor",
+        "high_minor"
+      ],
+      "title": "Range",
+      "type": "object"
+    },
+    "homedesign__estimating__estimate__Scope": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "const": "Frame and walls only: not the cost of a whole house",
+          "title": "Label",
+          "type": "string"
+        },
+        "not_included": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Included",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "not_included"
+      ],
+      "title": "Scope",
+      "type": "object"
+    },
+    "homedesign__estimating__estimate__TimberLine": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "timber",
+          "title": "Kind",
+          "type": "string"
+        },
+        "labor": {
+          "$ref": "#/$defs/homedesign__estimating__estimate__Part"
+        },
+        "material": {
+          "$ref": "#/$defs/homedesign__estimating__estimate__Part"
+        },
+        "nominal_section": {
+          "title": "Nominal Section",
+          "type": "string"
+        },
+        "priced": {
+          "title": "Priced",
+          "type": "boolean"
+        },
+        "quantity_unit": {
+          "const": "m",
+          "title": "Quantity Unit",
+          "type": "string"
+        },
+        "quantity_value": {
+          "title": "Quantity Value",
+          "type": "number"
+        },
+        "role": {
+          "enum": [
+            "POST",
+            "BEAM",
+            "SILL",
+            "FLOOR_JOIST",
+            "PRINCIPAL_RAFTER",
+            "PURLIN",
+            "KNEE_BRACE"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "material",
+        "labor",
+        "priced",
+        "kind",
+        "role",
+        "nominal_section",
+        "quantity_value",
+        "quantity_unit"
+      ],
+      "title": "TimberLine",
+      "type": "object"
+    },
+    "homedesign__estimating__estimate__WallFramingLine": {
+      "additionalProperties": false,
+      "description": "One line per wall framing kind and section in use, priced per meter, with its count beside (D070).",
+      "properties": {
+        "count": {
+          "ge": 1,
+          "le": 9007199254740991,
+          "title": "Count",
+          "type": "integer"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "wallframing",
+          "title": "Kind",
+          "type": "string"
+        },
+        "labor": {
+          "$ref": "#/$defs/homedesign__estimating__estimate__Part"
+        },
+        "material": {
+          "$ref": "#/$defs/homedesign__estimating__estimate__Part"
+        },
+        "nominal_section": {
+          "title": "Nominal Section",
+          "type": "string"
+        },
+        "piece_kind": {
+          "enum": [
+            "STUD",
+            "GIRT",
+            "KING",
+            "JACK",
+            "HEADER",
+            "ROUGH_SILL",
+            "CRIPPLE",
+            "BUCK_JAMB",
+            "BUCK_HEAD",
+            "BUCK_SILL"
+          ],
+          "title": "Piece Kind",
+          "type": "string"
+        },
+        "priced": {
+          "title": "Priced",
+          "type": "boolean"
+        },
+        "quantity_unit": {
+          "const": "m",
+          "title": "Quantity Unit",
+          "type": "string"
+        },
+        "quantity_value": {
+          "title": "Quantity Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "key",
+        "material",
+        "labor",
+        "priced",
+        "kind",
+        "piece_kind",
+        "nominal_section",
+        "count",
+        "quantity_value",
+        "quantity_unit"
+      ],
+      "title": "WallFramingLine",
+      "type": "object"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Definitions for artifacts.md §2-3, generated from backend/src/homedesign/dependencies/envelope.py; do not edit by hand. Validate an envelope against #/$defs/ArtifactEnvelope, a manifest against #/$defs/Manifest, payloads against #/$defs/Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, and StructuralChecksPayload, and price books against #/$defs/PriceBook (a stored VS-01 book against #/$defs/LegacyPriceBook).",
+  "description": "Definitions for artifacts.md §2-3, generated from backend/src/homedesign/dependencies/envelope.py; do not edit by hand. Validate an envelope against #/$defs/ArtifactEnvelope, a manifest against #/$defs/Manifest, payloads against #/$defs/Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, StructuralChecksPayload, and EmbodiedCarbonPayload, price books against #/$defs/PriceBook (a stored VS-01 book against #/$defs/LegacyPriceBook), and carbon books against #/$defs/CarbonBook.",
   "title": "VS-01 artifact envelope and manifest (ART-001)"
 }

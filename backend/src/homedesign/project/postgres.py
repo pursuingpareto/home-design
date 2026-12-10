@@ -220,6 +220,19 @@ class _PostgresTx:
             (row["project_id"], row["version"], row["price_book_id"], Jsonb(row["book"]), row["set_by"], row["set_at"]),
         )
 
+    def get_carbon_book(self, project_id):
+        row = self._one("SELECT * FROM carbon_books WHERE project_id = %s ORDER BY version DESC LIMIT 1", (project_id,))
+        if row is None:
+            return None
+        return {"project_id": _s(row["project_id"]), "version": row["version"], "carbon_book_id": _s(row["carbon_book_id"]),
+                "book": row["book"], "set_by": _s(row["set_by"]), "set_at": row["set_at"]}
+
+    def insert_carbon_book(self, row):
+        self.conn.execute(
+            "INSERT INTO carbon_books (project_id, version, carbon_book_id, book, set_by, set_at) VALUES (%s, %s, %s, %s, %s, %s)",
+            (row["project_id"], row["version"], row["carbon_book_id"], Jsonb(row["book"]), row["set_by"], row["set_at"]),
+        )
+
     # --- proposals (API-002 §4) ---
 
     def insert_proposal(self, row):

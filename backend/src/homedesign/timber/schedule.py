@@ -2,7 +2,8 @@
 
 One row per stored member; lengths are reference-axis lengths computed as
 sqrt(dx*dx + dy*dy + dz*dz) exactly as written (artifacts.md §7); one aggregate per
-(role, nominal_section), unique by D049, summed in generation_key order (C6).
+(role, nominal_section), unique by D049, summed in generation_key order (C6). Version 3 (ENV-001, D165)
+gives each aggregate its material's name and its volume, and fails on two materials in one aggregate.
 One row per stored connection, without its location; one count per (junction_class,
 connection_type) pair in use; and the catalog entries of the types in use (D054).
 """
@@ -60,6 +61,8 @@ class ScheduleAggregate(_Strict):
     nominal_section: str
     count: int
     total_length_m: float
+    material_name: str  # D165: every member of an aggregate has one material, else the schedule fails
+    volume_m3: float  # D165: sum of actual_width_m × actual_depth_m × length_m, in generation_key order
 
 
 class ScheduleConnectionRow(_Strict):
@@ -127,8 +130,11 @@ def select_schedule(snapshot: Snapshot) -> dict[str, Any]:
             "section_id": section.id,
             "nominal_label": section.nominal_label,
             "material_id": material.id,
+            "material_name": material.name,
             "species": material.species,
             "grade": material.grade,
+            "actual_width_m": section.actual_width_m,
+            "actual_depth_m": section.actual_depth_m,
         })
     connections = [
         {"id": c.id, "generation_key": c.generation_key, "junction_class": c.junction_class, "connection_type": c.connection_type,
@@ -156,12 +162,15 @@ def build_schedule(selection: dict[str, Any]) -> dict[str, Any]:
             "length_m": length,
             "quantity": 1,
         })
-        entry = totals.setdefault((member["role"], member["nominal_label"]), [0, 0.0])
+        entry = totals.setdefault((member["role"], member["nominal_label"]), [0, 0.0, member["material_name"], 0.0])
+        if entry[2] != member["material_name"]:  # D165: never guess between two materials
+            raise ValueError(f"aggregate {member['role']} {member['nominal_label']} has two materials")
         entry[0] += 1
         entry[1] += length  # summed in generation_key order (C6)
+        entry[3] += member["actual_width_m"] * member["actual_depth_m"] * length  # D165, in the same order
     aggregates = [
-        {"role": role, "nominal_section": label, "count": count, "total_length_m": total}
-        for (role, label), (count, total) in sorted(totals.items(), key=lambda kv: (_utf16(kv[0][0]), _utf16(kv[0][1])))
+        {"role": role, "nominal_section": label, "count": count, "total_length_m": total, "material_name": material, "volume_m3": volume}
+        for (role, label), (count, total, material, volume) in sorted(totals.items(), key=lambda kv: (_utf16(kv[0][0]), _utf16(kv[0][1])))
     ]
     connection_rows = []
     counts: dict[tuple[str, str], int] = {}
@@ -199,4 +208,4 @@ def _derive(context: DerivationContext) -> Outcome:
     return Outcome("CURRENT", build_schedule(context.selection))
 
 
-SCHEDULE = Derivation("timber_schedule", "schedule-vs01", "2", select_schedule, _derive)
+SCHEDULE = Derivation("timber_schedule", "schedule-vs01", "3", select_schedule, _derive)

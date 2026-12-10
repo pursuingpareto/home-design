@@ -352,6 +352,42 @@ class ProjectService:
         return {"price_book_id": row["price_book_id"], "version": row["version"], "book": row["book"],
                 "set_by": row["set_by"], "set_at": format_timestamp(row["set_at"])}
 
+    # --- carbon books (ENV-001 §8; D167; artifacts.md §8B) ----------------------------
+
+    def set_carbon_book(self, project_id: str, book: Any, *, actor_id: str, now: datetime) -> dict[str, Any]:
+        """Store a new carbon-book version. Not a model command: creates no revision or operation.
+
+        Only the head's `embodied_carbon` becomes STALE, through its fingerprint, and is derived again on read.
+        """
+        from homedesign.estimating import validate_carbon_book
+
+        _check_actor(actor_id)
+        validated, error = validate_carbon_book(book)
+        if error is not None:
+            raise CommandRejected(error)
+        with self.store.transaction() as tx:
+            _project(tx, project_id, lock=True)  # serializes concurrent version numbering
+            latest = tx.get_carbon_book(project_id)
+            row = {
+                "project_id": project_id,
+                "version": 1 if latest is None else latest["version"] + 1,
+                "carbon_book_id": str(uuid.uuid4()) if latest is None else latest["carbon_book_id"],
+                "book": validated.model_dump(mode="json"),
+                "set_by": actor_id,
+                "set_at": now,
+            }
+            tx.insert_carbon_book(row)
+        return {"carbon_book_id": row["carbon_book_id"], "version": row["version"], "set_at": format_timestamp(now)}
+
+    def get_carbon_book(self, project_id: str) -> dict[str, Any] | None:
+        with self.store.transaction() as tx:
+            _project(tx, project_id, lock=False)
+            row = tx.get_carbon_book(project_id)
+        if row is None:
+            return None
+        return {"carbon_book_id": row["carbon_book_id"], "version": row["version"], "book": row["book"],
+                "set_by": row["set_by"], "set_at": format_timestamp(row["set_at"])}
+
     # --- the private site (SITE-001 §6, §8; D131, D143, D145) -------------------------------
 
     def set_site(self, project_id: str, body: Any, *, actor_id: str, now: datetime) -> dict[str, Any]:
