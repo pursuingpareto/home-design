@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D158. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D168. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -164,6 +164,10 @@
 - D162: [VS-04 stored VS-01 price books are read as material prices](D162-vs04-vs01-price-books-as-material-prices.md) — a VS-01 row is a zero-width material override, labor from the table; the route accepts only the new shape (approved from EST-002 proposal 4, 2026-12-10).
 - D163: [VS-04 one price region, stated beside every price](D163-vs04-one-stated-price-region.md) — one table region for every project, named beside each price; the estimate reads nothing of the site; a derived region later, never coordinates (approved from EST-002 proposal 5, 2026-12-10).
 - D164: [VS-04 real prices from cited public sources now; labor waits for quotes](D164-vs04-real-prices-from-cited-public-sources.md) — the implementation fills the real table with posted supplier material prices (ranges, each cited and dated) and a federal-guide contingency; labor "Missing information" until the product owner's quotes; no row without a source (decided as EST-002 proposal 6, revised for the product owner's direction, 2026-12-10).
+- D165: [VS-04 volumes and materials on the schedules' aggregates](D165-vs04-volumes-on-the-schedules.md) — `timber_schedule` and `assembly_schedule` framing aggregates gain `material_name` and `volume_m3` (new generator versions); `embodied_carbon` depends on the schedules (ENV-001 proposal 1).
+- D166: [VS-04 carbon lines on the estimate's keys, with a summary per material](D166-vs04-carbon-lines-on-estimate-keys.md) — lines pair with the cost lines; factors stay keyed by material and connection type (ENV-001 proposal 2).
+- D167: [VS-04 the owner's carbon overrides in a carbon book of their own](D167-vs04-separate-carbon-book.md) — migration `0008_carbon_books`, `…/carbon-book` routes; each book stales only its own artifact (ENV-001 proposal 3).
+- D168: [VS-04 real carbon factors from cited public sources now; no licensed datasets](D168-vs04-real-carbon-factors-from-cited-public-sources.md) — U.S. government publications and individual cited EPD and study values; not ICE, EC3, or CLF's dataset; no row without a source (ENV-001 proposal 4).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
