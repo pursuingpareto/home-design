@@ -137,8 +137,10 @@ test.describe("9. UI-004 end to end", () => {
     await expect(page.getByTestId("assembly-definition")).toContainText("Stud infill");
     await expect(page.getByTestId("assembly-framing-aggregates").locator('tr[data-piece-kind="STUD"]')).toContainText("76");
     const studLine = page.getByTestId("estimate").locator('tr[data-key^="assembly.stud-infill."]').first();
-    await expect(studLine).toContainText("Not priced");
-    await expect(page.getByTestId("estimate").locator('tr[data-key^="wallframing.STUD."]')).toContainText("Not priced");
+    // No price of your own: the test price table's rows (EST-002 §6.3), never "your price".
+    await expect(studLine).toContainText("$10.00–$20.00/m²");
+    await expect(studLine).not.toContainText("your price");
+    await expect(page.getByTestId("estimate").locator('tr[data-key^="wallframing.STUD."]')).toContainText("$5.00–$10.00/m");
     await expect(page.getByTestId("schedule-members")).toContainText("Members (193)");
     await expect(page.getByTestId("schedule-connections")).toContainText("Connections (312)");
     await page.getByTestId("wall-pricing-note").getByRole("button", { name: "Set unit prices" }).click();

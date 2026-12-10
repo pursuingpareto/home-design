@@ -22,6 +22,9 @@
 #   HOMEDESIGN_ANALYSIS_TABLES
 #                            (default test: the structural checks' test tables, "Test values, not real data";
 #                             set real for the repository's real tables, which have no design values yet)
+#   HOMEDESIGN_ESTIMATING_TABLES
+#                            (default test: the estimate's test price table, "Test values, not real data";
+#                             set real for the repository's cited material prices, with labor still missing)
 #
 # The preview-signing key is generated once and kept in .dev/preview-key (git-ignored), so open
 # previews survive restarts. Development only: never use these tokens or this key in production.
@@ -126,6 +129,8 @@ export HOMEDESIGN_SITE_SNOW="${HOMEDESIGN_SITE_SNOW:-standin}"
 export HOMEDESIGN_SITE_ELEVATION="${HOMEDESIGN_SITE_ELEVATION:-standin}"
 # ANL-001 §9.3 (D142): the structural checks read the test tables unless told otherwise.
 export HOMEDESIGN_ANALYSIS_TABLES="${HOMEDESIGN_ANALYSIS_TABLES:-test}"
+# EST-002 §6.4 (D142): the estimate reads the test price table unless told otherwise.
+export HOMEDESIGN_ESTIMATING_TABLES="${HOMEDESIGN_ESTIMATING_TABLES:-test}"
 
 # --- store ------------------------------------------------------------------------------------------
 if [ "$STORE" = memory ]; then

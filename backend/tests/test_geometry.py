@@ -12,7 +12,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from conftest import FIXTURE, REPO_ROOT, STUD_INFILL, VECTORS_PATH, fresh_fixture
-from homedesign.estimating import ESTIMATE
+from homedesign.estimating import estimate_derivation
 from homedesign.geometry import MESH3D, PLAN2D, build_mesh3d, build_plan2d, select_mesh3d, select_plan2d
 from homedesign.geometry.views import plan_slot
 from homedesign.model import validate_value
@@ -305,7 +305,7 @@ def test_zero_cases_through_the_service(store):
     parameters = {**frame.parameters.model_dump(mode="json"), "knee_braces_level_1": False, "knee_braces_eave": False, "purlins_per_slope": 0}
     preview_commit(svc, pid, envelope(svc, pid, "SetFrameParameters", parameters), now=at(1))
     envelopes = {t: svc.artifacts.get_artifact(pid, t, now=at(1)) for t in ARTIFACTS}
-    assert [envelopes[t]["status"] for t in ARTIFACTS] == ["CURRENT", "CURRENT", "CURRENT", "CURRENT", "UNAVAILABLE"]
+    assert [envelopes[t]["status"] for t in ARTIFACTS] == ["CURRENT", "CURRENT", "CURRENT", "CURRENT", "CURRENT"]  # the estimate partial (EST-002)
     plan = envelopes["plan2d"]["payload"]
     assert all(p["braces"] == [] and p["purlins"] == [] for p in plan["planes"])
     classes = {c["junction_class"] for p in plan["planes"] for c in p["connections"]}
@@ -318,12 +318,14 @@ def test_zero_cases_through_the_service(store):
 
 
 def test_generator_versions():
-    """ART-003 §9.1: the views and the estimate move to version 3; the timber schedule stays at 2; IDs unchanged."""
+    """ART-003 §9.1: the views move to version 3; the timber schedule stays at 2; EST-002 §12.1 moves the estimate to
+    version 4; IDs unchanged."""
     from homedesign.assemblies.schedule import ASSEMBLY_SCHEDULE
 
+    ESTIMATE = estimate_derivation()
     assert [(d.artifact_type, d.generator_id, d.generator_version) for d in (PLAN2D, MESH3D, SCHEDULE, ASSEMBLY_SCHEDULE, ESTIMATE)] == [
         ("plan2d", "plan2d-vs01", "3"), ("mesh3d", "mesh3d-vs01", "3"), ("timber_schedule", "schedule-vs01", "2"),
-        ("assembly_schedule", "assembly-schedule-vs02b", "1"), ("preliminary_estimate", "estimate-vs01", "3")]
+        ("assembly_schedule", "assembly-schedule-vs02b", "1"), ("preliminary_estimate", "estimate-vs01", "4")]
     assert ESTIMATE.depends_on == ("timber_schedule", "assembly_schedule")
 
 
@@ -364,14 +366,14 @@ def test_no_capacity_size_or_fastener_fields():
     """§13 test 13 (AC2-07), ART-003 §13 test 6 (AC2b-09): the payloads say where connections are and what type,
     nothing more, and no payload carries a compliance, capacity, or performance field."""
     from homedesign.assemblies.schedule import build_assembly_schedule, select_assembly_schedule
-    from homedesign.estimating import build_estimate
+    from homedesign.estimating import build_estimate, price_table
     from homedesign.timber.schedule import build_schedule, select_schedule
 
     for snapshot in (FIXTURE_SNAPSHOT, Snapshot.model_validate(STUD_INFILL)):
         schedule = build_schedule(select_schedule(snapshot))
         assemblies = build_assembly_schedule(select_assembly_schedule(snapshot))
         payloads = (build_plan2d(select_plan2d(snapshot)), build_mesh3d(select_mesh3d(snapshot)), schedule, assemblies,
-                    build_estimate(schedule, assemblies, None)[1])
+                    build_estimate(schedule, assemblies, None, price_table("test"))[1])
         keys = {k for p in payloads for k in _keys(p)}
         forbidden = ("capacity", "fastener", "size", "peg", "plate", "dowel", "load", "complian", "code_check", "approved", "permit", "rating")
         assert not {k for k in keys if any(w in k for w in forbidden)}

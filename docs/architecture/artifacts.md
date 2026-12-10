@@ -13,7 +13,7 @@ Stable `artifact_type` keys, used in URLs, manifests, previews, and dependency n
 | `plan2d` | `geometry` | Plan display geometry and explicit dimensions |
 | `mesh3d` | `geometry` | Display primitives for interactive 3D (not a CAD kernel) |
 | `timber_schedule` | `timber` | Member inventory, reference-axis lengths, aggregates |
-| `preliminary_estimate` | `estimating` | Quantity-based cost only when dated unit prices exist |
+| `preliminary_estimate` | `estimating` | Preliminary cost of the frame and walls by category, as low–high ranges, from the price table and the owner's overrides; a total only when nothing is missing (§8; EST-002) |
 | `assembly_schedule` (VS-02b) | `assemblies` | Walls, openings, wall framing pieces, aggregates, assumptions, and D071's thermal figures (§7A) |
 | `structural_checks` (VS-04) | `analysis` | Site-informed gravity loads and NDS 2024 member checks: one result per member in D134's words, with everything an engineer needs to redo each check (§8A) |
 
@@ -78,6 +78,8 @@ A `FAILED` envelope's `error` is `{code, message}` with code `DERIVATION_FAILED`
 
 **VS-04 (`structural_checks`, [ANL-001](../implementation/tasks/ANL-001.md) §11.1):** every envelope also carries `ANALYSIS_NOT_VERIFIED` after `PRELIMINARY_UNVERIFIED`, with D134's standing notice as its message, and its payload states `assurance: "automated-preliminary"`. A derived envelope adds `TEST_VALUES` ("Test values, not real data: these results say nothing about a real building.") when it read a test table or a site result whose `source.test_values` is true ([analysis.md](analysis.md) §7.1).
 
+**VS-04 (`preliminary_estimate`, [EST-002](../implementation/tasks/EST-002.md) §12.1):** the envelope adds `TEST_VALUES` ("Test values, not real data: these prices say nothing about a real building's cost.") last, when the test price table is in effect (§8.1).
+
 ### 2.3 Fingerprint
 
 `input_fingerprint` is `sha256:` plus lowercase hex of SHA-256 over the canonical input object for that generator ([D056](../product/decisions/D056-dependency-selectors.md), [D061](../product/decisions/D061-vs02-selector-contents.md), [DEP-001](../implementation/tasks/DEP-001.md) §5):
@@ -86,7 +88,7 @@ A `FAILED` envelope's `error` is `{code, message}` with code `DERIVATION_FAILED`
 {"selection": { "…": "§2.5" }, "generator_id": "plan2d-vs01", "generator_version": "2", "model_schema_version": 2}
 ```
 
-- `preliminary_estimate` adds its external inputs: `{ "price_book_id", "price_book_version", "as_of", "currency" }`, or an explicit `"price_book": null`.
+- `preliminary_estimate` adds its external inputs ([EST-002](../implementation/tasks/EST-002.md) §12.4): `"price_table": {table, version, test_values}` and `"overrides": {price_book_id, price_book_version}`, or `"overrides": null` with no book. The rows reach the builder as context (`_table`, `_book`), fixed by the identities: a table version, or a book version, identifies its rows exactly. Setting a book, switching `HOMEDESIGN_ESTIMATING_TABLES`, or a new table version stales only the estimate. (Before version 4 the inputs were `{price_book_id, price_book_version, as_of, currency}`.)
 - **The site** (VS-04, [SITE-001](../implementation/tasks/SITE-001.md) §8.2): an artifact that reads the site adds `SiteInputs.fingerprint_fragment()` as an external input: `{"site": null}` with no site, otherwise `{"site": {"snow": {status, reason, standard, risk_category, ground_snow_load_kpa, reported, source}, "elevation": {status, reason, elevation_m, reported, source}}}`, restricted to exactly the fields its builder reads ([D061](../product/decisions/D061-vs02-selector-contents.md)'s exactness). Never `retrieved_at`, `set_at`, or the coordinates: moving the site to a point with the same results, or repeating a lookup that returns the same values, stales nothing. Setting, replacing, or deleting the site creates no revision; only the artifacts that read it become `STALE`, as with the price book.
 - **`structural_checks`** ([ANL-001](../implementation/tasks/ANL-001.md) §11.4) is the one artifact that reads the site, and holds every field of the fragment, plus `"snow_retrieved_on"`, the UTC day (`YYYY-MM-DD`) of a `found` snow load's `retrieved_at` or null ([D153](../product/decisions/D153-vs04-snow-lookup-date-in-checks.md)), and `"tables": {"design_values": {table, version, test_values}, "dead_loads": {table, version, test_values}}`; the tables' rows reach the builder as `_tables` (context only, fixed by the versions). Switching `HOMEDESIGN_ANALYSIS_TABLES` stales only `structural_checks`.
 - The object holds no `revision_id`, no snapshot, no `project_id`, and no selector version. A selector change changes fingerprints, so stored rows read as `STALE` and are recomputed on read, as after a generator version change.
@@ -516,101 +518,96 @@ And connection aggregates, with the default types:
 
 ## 8. `preliminary_estimate` payload
 
-`generator_id`: `estimate-vs01`. `generator_version`: `3` (version 2: [ART-002](../implementation/tasks/ART-002.md) §7; version 3 adds the wall lines, §8.3).
+`generator_id`: `estimate-vs01`. `generator_version`: `4` (version 2: [ART-002](../implementation/tasks/ART-002.md) §7; version 3 adds the wall lines, §8.3; version 4 is FR-08's cost by category, [EST-002](../implementation/tasks/EST-002.md), [D136](../product/decisions/D136-vs04-cost-by-category.md)). Owner: `estimating`. The Pydantic model is `PreliminaryEstimatePayload` (`estimating/estimate.py`).
 
-VS-01 does **not** introduce a `CostDataset` entity. Optional dated unit prices live in **project estimate configuration**, outside the semantic snapshot. Default for new reference projects: **no price book**.
+The estimate prices the frame and walls: each line's **material** and **labor** as low–high ranges, from the owner's overrides (the project's price book, §8.2), else the system's **price table**, else "Missing information"; three **allowances**; a **contingency** on the subtotal; FR-08's six **categories**; and a total range only when nothing is missing. No `CostDataset` entity: prices live outside the semantic snapshot (the table in the repository, the overrides in project configuration).
 
-### 8.1 Gating
+### 8.0 The price table ([EST-002](../implementation/tasks/EST-002.md) §6; [D135](../product/decisions/D135-vs04-system-supplied-prices-and-factors.md), [D163](../product/decisions/D163-vs04-one-stated-price-region.md), [D164](../product/decisions/D164-vs04-real-prices-from-cited-public-sources.md))
 
-| Price configuration | Envelope `status` | `coverage` | `totals.grand_total_minor` |
+- **Files:** `estimating/data/prices.json` (real) and `test-prices.json` (test, `"source": "Test values, not real data"`, `"region": "Test region"`). **`HOMEDESIGN_ESTIMATING_TABLES`** (`real` by default; `test` in `scripts/dev.sh`, the end-to-end server, CI, and the tests) chooses one; an invalid value refuses to start.
+- **Form:** `{table, version, test_values, currency: "USD", region, source, as_of, note, rows, allowances, contingency}`. A row is `{key, unit, material?, labor?, source, as_of, region, basis?, note?}`, keyed by the line keys exactly (no fallback by family or section); `material` and `labor` are `{low_minor, high_minor}` in USD cents per unit of the key's family, integers, low ≤ high; `labor` may be `"included"`; a part a row omits is missing, never 0. An allowance row is `{category, low_minor, high_minor, source, as_of, region}`; the contingency `{low_bp, high_bp, source, as_of, region}` in basis points (1000 = 10%), 0–10000. Every row cites its source, date, and region. A table's `version` identifies its rows exactly.
+- **The real table** holds only cited public figures (D164): material rows from suppliers' posted prices with every conversion stated in `basis`, a contingency from GSA's P-120, no labor rows, no allowances; a key with no source has no row. The test table covers both wall assemblies and all five connection types, with site work and permits but no subcontractors row (EST-002 §6.3).
+
+### 8.1 Lines, categories, and gating
+
+- **Lines:** today's keys, quantities, kind-specific fields, and order (§8.3, below). Each line has `material` and `labor`, each a part `{status, from, unit_low_minor, unit_high_minor, low_minor, high_minor, source, as_of, region, reason}`: `priced` (`from` `override` or `table`, with its unit range, amount range, and its source, date, and region: an override row's, else the book's, with the book's geography as region; a table row's), `included` (labor in the material price, from either), `excluded` (labor, with the owner's reason: [D160](../product/decisions/D160-vs04-owner-builder-labor-excluded.md); a per-line labor override still wins), or `missing` (every other field null). `priced` is true when the material is priced and the labor priced, included, or excluded.
+- **Categories** (always six, FR-08's order): `materials`, `labor`, `subcontractors`, `site_work`, `permits`, `contingency`, each `{category, status, low_minor, high_minor, reason, description, from, source, as_of, region, low_bp, high_bp}` with `status` `priced`, `excluded`, or `missing`. Materials and labor sum their lines' parts and are priced only when every line's part is (labor: priced, included, or excluded). With labor excluded, labor is `excluded` unless a line's labor override is priced, in which case it sums those lines. The three allowances are the owner's entry or exclusion, else the table's row, else missing, each with its plain-words `description` ([D159](../product/decisions/D159-vs04-allowances-for-the-frame-and-walls.md)). The contingency is the owner's rate, else the table's, applied to the subtotal of the five others (low on low, high on high) only when none of them is missing; otherwise it is missing, carrying its rate if known.
+- **Gating** ([D136](../product/decisions/D136-vs04-cost-by-category.md), [D161](../product/decisions/D161-vs04-no-partial-cost-sum.md)):
+
+| Condition | Envelope `status` | `coverage` | `totals` |
 |---|---|---|---|
-| None | `UNAVAILABLE` | `none` | `null` |
-| Some line items have unit prices, others do not | `CURRENT` | `partial` | `null` (must not imply a complete project cost) |
-| Every emitted line item has a unit price | `CURRENT` | `complete` | integer minor units |
+| No line part priced and no allowance priced | `UNAVAILABLE` | `none` | `null` |
+| A category missing | `CURRENT` | `partial` | `null` |
+| Every category priced or excluded | `CURRENT` | `complete` | `{low_minor, high_minor}`: the priced categories' sums |
 
-Never set a missing total to `0`. Never invent Vermont prices. Open question 6 (dataset licensing) stays open.
+  A partial estimate carries the complete categories' ranges, the lines' ranges, and `missing`, but **no sum across an incomplete set** (no "priced so far"). Unknown is never 0; an entered 0 is a price. Never invent prices; open question 6 (dataset licensing) stays open.
+- **`missing`:** every missing item once, in order: each line's material, each line's labor, then the allowances, then the contingency, as `{category, key, part, text}` (for example `{"category": "labor", "key": "connection.BRIDLE", "part": "labor", "text": "Labor price for bridle joints"}`), for ALT-001's data readiness list and the browser.
+- **Scope** ([D136](../product/decisions/D136-vs04-cost-by-category.md)): `scope: {label: "Frame and walls only: not the cost of a whole house", not_included: [foundation, roofing, floors (decking and finishes), windows and doors, plumbing, electrical, heating, finishes]}`, and the assumption `FRAME_AND_WALLS_ONLY` with the label's words first in `assumptions`, then the timber schedule's list, then the assembly schedule's. The region is stated beside the prices (`price_table.region`, and each part's `region`); the estimate reads nothing of the site (D163).
+- **`price_table`:** `{table, version, test_values, region, source, as_of}`. **`price_book`:** `{price_book_id, price_book_version, format, as_of, source, geography}` (`format` 1 for a stored VS-01 book), or `null`. **`currency`:** `USD`.
+- **Warnings**, after `PRELIMINARY_UNVERIFIED`: `COST_INPUTS_MISSING` (coverage `none` or `partial`), `PRICE_ROWS_UNUSED` (override rows matching no line), `TEST_VALUES` ("Test values, not real data: these prices say nothing about a real building's cost.", when the test table is in effect). The estimate never says "cheapest", "saving", or "guaranteed" about itself.
 
-Money: integer minor units + ISO 4217 code (D026). VS-01 uses `USD` when a book is present; `currency` is `null` when coverage is `none`.
+**Rounding** ([EST-001](../implementation/tasks/EST-001.md) §4, unchanged):
 
-**Rounding** ([EST-001](../implementation/tasks/EST-001.md) §4, approved as §7 item 5):
-
-- **Line amounts:** `amount_minor` is `unit_price_minor × quantity_value`, multiplied **exactly**, using the double's exact binary value in decimal arithmetic. It is then rounded once to an integer with **round-half-even**. For a connection line the quantity is an integer count, so the product is exact and no rounding applies.
-- **Totals:** `priced_amount_minor` and `grand_total_minor` are sums of the rounded line amounts, so totals always equal the visible lines.
-- **Reproducible:** the rule gives the same result in any language with exact decimal or big-integer arithmetic (for example Python `Decimal`, ECMAScript `BigInt`). It never uses binary floating-point rounding.
+- **Line amounts:** each end of each part is `amount_minor(unit_minor, quantity_value)`: the integer price times the double's exact binary value in decimal arithmetic, rounded once, **round-half-even**. For a connection line the quantity is an integer count, so the product is exact.
+- **Contingency:** `subtotal × bp / 10000`, exact in integers, rounded once, half-even.
+- **Totals:** sums of the rounded amounts, so they always equal the visible categories.
+- **Reproducible:** the same result in any language with exact decimal or big-integer arithmetic; never binary floating-point rounding.
 
 Line items are discriminated by `kind` ([D060](../product/decisions/D060-vs02-artifact-payloads.md); ART-002 §7.1):
 
 - **`timber`:** one line per schedule aggregate, `key` `timber.<ROLE>.<nominal_section>`, with `role` and `nominal_section`, and the aggregate's `total_length_m` as `quantity_value` in `m`.
-- **`connection`:** one line per connection type with a non-zero count ([D054](../product/decisions/D054-vs02-connection-catalog.md): "one line per type"), `key` `connection.<TYPE>`, with `connection_type`. `quantity_value` is the integer sum of that type's `connection_aggregates` counts, and `quantity_unit` is `each`. There is no `role` or `nominal_section`.
+- **`connection`:** one line per connection type with a non-zero count ([D054](../product/decisions/D054-vs02-connection-catalog.md)), `key` `connection.<TYPE>`, with `connection_type`; `quantity_value` is the integer sum of that type's counts, `quantity_unit` `each`.
 
-Abridged for Reference House 001 v2 with no book (ten lines: three connection lines, then the seven timber lines of §7):
+Abridged for Reference House 001 v3 on the test table with subcontractors excluded (EST-002 §15.1 case B; 16 lines):
 
 ```json
 {
-  "coverage": "none",
-  "currency": null,
-  "price_book": null,
+  "scope": {"label": "Frame and walls only: not the cost of a whole house", "not_included": ["foundation", "…"]},
+  "coverage": "complete", "currency": "USD",
+  "price_table": {"table": "test-prices", "version": "1", "test_values": true, "region": "Test region", "source": "Test values, not real data", "as_of": "2026-12-10"},
+  "price_book": {"price_book_id": "…", "price_book_version": 1, "format": 2, "as_of": "2026-12-01", "source": "…", "geography": "…"},
   "line_items": [
-    {
-      "kind": "connection",
-      "key": "connection.BRIDLE",
-      "connection_type": "BRIDLE",
-      "quantity_value": 4,
-      "quantity_unit": "each",
-      "unit_price_minor": null,
-      "amount_minor": null,
-      "priced": false
-    },
-    {
-      "kind": "timber",
-      "key": "timber.BEAM.8x12",
-      "role": "BEAM",
-      "nominal_section": "8x12",
-      "quantity_value": 124.35840000000005,
-      "quantity_unit": "m",
-      "unit_price_minor": null,
-      "amount_minor": null,
-      "priced": false
-    }
+    {"kind": "timber", "key": "timber.BEAM.8x12", "role": "BEAM", "nominal_section": "8x12", "quantity_value": 124.35840000000005, "quantity_unit": "m",
+     "material": {"status": "priced", "from": "table", "unit_low_minor": 20000, "unit_high_minor": 30000, "low_minor": 2487168, "high_minor": 3730752,
+                  "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region", "reason": null},
+     "labor": {"status": "priced", "from": "table", "unit_low_minor": 5000, "unit_high_minor": 10000, "low_minor": 621792, "high_minor": 1243584, "…": "…"},
+     "priced": true}
   ],
-  "totals": {
-    "priced_amount_minor": null,
-    "unpriced_line_count": 10,
-    "grand_total_minor": null
-  },
-  "assumptions": ["… the schedule's three lines, copied"]
+  "categories": [
+    {"category": "materials", "status": "priced", "low_minor": 6620650, "high_minor": 10035957, "…": "…"},
+    {"category": "subcontractors", "status": "excluded", "reason": "owner-builder", "description": "Trade work on the frame and walls …", "…": "…"},
+    {"category": "contingency", "status": "priced", "low_bp": 1000, "high_bp": 2000, "from": "table", "low_minor": 1632341, "high_minor": 5880296, "…": "…"}
+  ],
+  "totals": {"low_minor": 17955753, "high_minor": 35281778},
+  "missing": [],
+  "assumptions": [{"code": "FRAME_AND_WALLS_ONLY", "message": "Frame and walls only: not the cost of a whole house"}, "… the schedules' lists, copied"]
 }
 ```
 
-- **Ordering:** line items are sorted by `key` in code-unit order, so connection lines precede timber lines.
-- **Coverage:** the §8.1 rule applies to every emitted line. A book that prices only timber is `partial` once connection lines exist, with `grand_total_minor: null` and `COST_INPUTS_MISSING`. Unpriced lines are never 0 (AC2-06).
-- **Same revision:** quantities come from the timber schedule for the **same** `source_revision_id`. If the schedule is not `CURRENT`, the estimate is `STALE` or `QUEUED`, not a fabricated quantity.
-- **`assumptions`:** a copy of the schedule's list (§7), so the reader of a per-piece total sees that joints without a junction class are not counted (D059).
+- **Ordering:** line items are sorted by `key` in code-unit order (assembly, connection, timber, wallframing).
+- **Same revision:** quantities come from the schedules of the **same** `source_revision_id`; either schedule not `CURRENT` makes the estimate `FAILED` with `UPSTREAM_NOT_CURRENT`.
 - **Large amounts:** an amount outside ±(2⁵³ − 1) fails the payload's validation, and the estimate is `FAILED` with `DERIVATION_FAILED`.
+- **Reference House 001 v3:** 16 lines with straw bale, 21 with stud infill; EST-002 §15 gives every figure on the test table.
 
-### 8.2 Price book
+### 8.2 Price book: the owner's overrides
 
-Approved from [EST-001](../implementation/tasks/EST-001.md) §5, §7 item 4:
+From [EST-001](../implementation/tasks/EST-001.md) §5 and [EST-002](../implementation/tasks/EST-002.md) §7.3 (D136: the price book is the project's overrides):
 
-- **Book-level metadata:** a project's price book carries `currency`, `as_of` (ISO date), `source`, and `geography` once for the whole book. Rows are `{key, unit, unit_price_minor}`, with `key` as `timber.<ROLE>.<nominal_label>` (unique labels, D049) or `connection.<TYPE>`, keys unique, and `unit_price_minor` a non-negative integer within ±(2⁵³ − 1). In VS-01, `currency` must be `USD`.
-- **Units** ([ART-002](../implementation/tasks/ART-002.md) §7.3): `unit` is `m` or `each`. A `timber.` key needs `m` (price per meter) and a `connection.` key needs `each` (price per piece). A mismatch is rejected with `PRICE_UNIT_MISMATCH` at `rows[k].unit`, with `related_paths` `["rows[k].key"]` and the unit as `value`, because it would otherwise misprice a line or silently drop a price. Keys of other families take either unit, and are unused.
-- **In the payload:** the book-level fields, `price_book_id`, and `price_book_version` are copied onto the estimate payload's `price_book`, and the estimate fingerprint includes `price_book_id`, `price_book_version`, `as_of`, and `currency` (§2.3).
-- **Versions:** books are versioned per project and append-only. Setting a book creates version n+1 and keeps a stable `price_book_id`. Clearing a book is not supported in VS-01.
-- **Outside the model:** setting a book is not a model command and creates no revision. It makes only the head's `preliminary_estimate` `STALE`, which is then recomputed on read; the other artifacts are unaffected.
-- **Unused rows:** rows whose key matches no line item are ignored and listed in a `PRICE_ROWS_UNUSED` warning, not rejected. That includes a `connection.` row for a type with no connections, so switching a class's type (`SetConnectionType`) can turn a priced line into an unused row and a new unpriced line.
-- **Validation:** invalid books are rejected with D035 codes and paths relative to the book: shape and type errors first, then `DUPLICATE_PRICE_KEY` for repeated row keys and `PRICE_UNIT_MISMATCH` (both stage 2, reported together), then `OUT_OF_RANGE` for negative prices ([EST-001](../implementation/tasks/EST-001.md) §8).
+- **Shape (`format` 2):** `{format: 2, currency: "USD", as_of, source, geography, rows, allowances, contingency, labor_excluded}`. A row is `{key, unit, material?, labor?, source?, as_of?, note?}`: `material` and `labor` each optional `{low_minor, high_minor}` (a point price is a range of zero width), `labor` may be `"included"`; a row replaces only the parts it gives, and its `source` and `as_of` fall back to the book's. `allowances` has `subcontractors`, `site_work`, and `permits`, each absent or null (the table's row applies), an entered `{low_minor, high_minor, source?}`, or `{"excluded": "<reason>"}`. `contingency` is null or `{low_bp, high_bp, source?}`. `labor_excluded` is null or `{"reason": "…"}` ([D160](../product/decisions/D160-vs04-owner-builder-labor-excluded.md)).
+- **Units** ([ART-002](../implementation/tasks/ART-002.md) §7.3, ART-003 §7.2): `unit` is `m`, `each`, or `m2`; `timber.` and `wallframing.` keys need `m`, `connection.` keys `each`, `assembly.` keys `m2`. A mismatch is `PRICE_UNIT_MISMATCH` at `rows[k].unit`, with `related_paths` `["rows[k].key"]`. Keys of other families take any unit, and are unused.
+- **Validation** (D035 stages, codes and paths relative to the book): shape and type first, including `format` 2 and `USD` (a blank exclusion or labor-exclusion reason is `EMPTY_TEXT`); then `DUPLICATE_PRICE_KEY` and `PRICE_UNIT_MISMATCH` (stage 2, reported together); then `OUT_OF_RANGE` for a negative amount, a low above its high (with the high as related path), or a contingency above 10000 basis points.
+- **Stored VS-01 books** (`{currency, as_of, source, geography, rows: [{key, unit, unit_price_minor}]}`, no `format`; `LegacyPriceBook` in the schemas) are never rewritten. Each row is read as a material price of zero width, `from: "override"`, with the book's source and date, and the labor from the table ([D162](../product/decisions/D162-vs04-vs01-price-books-as-material-prices.md)). `PUT` accepts only `format` 2; `GET` returns the stored version as stored.
+- **Versions:** books are versioned per project and append-only, with a stable `price_book_id`; clearing a book is not supported. Storage is EST-001's `price_books` table (migration `0003`), unchanged.
+- **Outside the model:** setting a book is not a model command and creates no revision. It makes only the head's `preliminary_estimate` `STALE`, recomputed on read; so do switching `HOMEDESIGN_ESTIMATING_TABLES` and a new table version (§2.3).
+- **Unused rows:** rows whose key matches no line item are ignored and listed in `PRICE_ROWS_UNUSED`, not rejected (a `connection.` row for a type with no connections, the other assembly's rows).
 
-If coverage is `none` or `partial`, include warning code `COST_INPUTS_MISSING`.
-
-### 8.3 VS-02b: wall lines and `m2` rows ([ART-003](../implementation/tasks/ART-003.md) §7)
+### 8.3 VS-02b: wall lines ([ART-003](../implementation/tasks/ART-003.md) §7)
 
 Since generator version `3`:
 
 - **`assembly` lines:** one per `layer_aggregates` row of the assembly schedule, fill included (D082), key `assembly.<label>.<layer>`, with `assembly_label`, `layer`, `layer_function`, `material_name`, and the area as `quantity_value` in `m2`.
 - **`wallframing` lines:** one per `framing_aggregates` row, key `wallframing.<piece_kind>.<nominal_section>`, with `piece_kind`, `nominal_section`, `count`, and the total length as `quantity_value` in `m`.
-- **Inputs:** the estimate depends on `timber_schedule` and `assembly_schedule`; either not `CURRENT` makes it `FAILED` with `UPSTREAM_NOT_CURRENT`. Its `assumptions` are the timber schedule's list, then the assembly schedule's.
-- **Price books:** `unit` gains `m2`. `assembly.` keys need `m2` and `wallframing.` keys `m`; a mismatch is `PRICE_UNIT_MISMATCH`, as for the other families. Rows for the family not in use are named in `PRICE_ROWS_UNUSED`.
-- **Reference House 001 v3:** 16 lines with straw bale, 21 with stud infill. Openings are not priced (D070).
+- **Inputs:** the estimate depends on `timber_schedule` and `assembly_schedule`. Openings are not priced (D070).
 
 ## 9. HTTP details
 

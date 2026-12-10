@@ -57,18 +57,18 @@ def artifacts_json_schema() -> dict[str, Any]:
     from homedesign.assemblies.schedule import AssemblySchedulePayload
     from homedesign.dependencies.envelope import ArtifactEnvelope, Manifest
     from homedesign.estimating.estimate import PreliminaryEstimatePayload
-    from homedesign.estimating.pricebook import PriceBook
+    from homedesign.estimating.pricebook import LegacyPriceBook, PriceBook
     from homedesign.geometry.payloads import Mesh3dPayload, Plan2dPayload
     from homedesign.timber.schedule import TimberSchedulePayload
 
     models = (ArtifactEnvelope, Manifest, Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload,
-              StructuralChecksPayload, PriceBook)
+              StructuralChecksPayload, PriceBook, LegacyPriceBook)
     _, schema = models_json_schema([(m, "validation") for m in models])
     schema["$schema"] = JSON_SCHEMA_DIALECT
     schema["title"] = "VS-01 artifact envelope and manifest (ART-001)"
     schema["description"] = (
         "Definitions for artifacts.md §2-3, generated from backend/src/homedesign/dependencies/envelope.py; "
-        "do not edit by hand. Validate an envelope against #/$defs/ArtifactEnvelope, a manifest against #/$defs/Manifest, payloads against #/$defs/Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, and StructuralChecksPayload, and price books against #/$defs/PriceBook."
+        "do not edit by hand. Validate an envelope against #/$defs/ArtifactEnvelope, a manifest against #/$defs/Manifest, payloads against #/$defs/Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, and StructuralChecksPayload, and price books against #/$defs/PriceBook (a stored VS-01 book against #/$defs/LegacyPriceBook)."
     )
     return schema
 

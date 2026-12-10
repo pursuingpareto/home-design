@@ -182,6 +182,21 @@ def make_api(store, registry=None, *, tokens: dict[str, str] | None = None, proj
 
 
 def book(**prices):
+    """A format 2 book (EST-002 §7.3) whose rows give each key a material point price, as the browser's form writes."""
+    return {
+        "format": 2, "currency": "USD", "as_of": "2026-11-01", "source": "Supplier quote #123", "geography": "Chittenden County, VT",
+        "rows": [{"key": key, "unit": unit_for(key), "material": {"low_minor": price, "high_minor": price}} for key, price in prices.items()],
+    }
+
+
+def complete_book(**prices):
+    """``book`` with subcontractors excluded: with the test price table's labor, allowances, and contingency, a book
+    with every line's material makes the estimate complete (EST-002 §6.3, §15.1 case B)."""
+    return book(**prices) | {"allowances": {"subcontractors": {"excluded": "owner-builder"}}}
+
+
+def legacy_book(**prices):
+    """A VS-01 book as stored before EST-002 (no format; D162). The route refuses it; tests store it directly."""
     return {
         "currency": "USD", "as_of": "2026-11-01", "source": "Supplier quote #123", "geography": "Chittenden County, VT",
         "rows": [{"key": key, "unit": unit_for(key), "unit_price_minor": price} for key, price in prices.items()],

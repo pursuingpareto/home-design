@@ -137,8 +137,8 @@ function AssemblySelector({ projectId, snapshot, units, flow, onOpenPrices, labe
       <p className="hint">Every wall uses this assembly. Switching regenerates all wall framing; timber members and connections do not change.</p>
       <p className="hint" data-testid="wall-pricing-note">
         Wall layers are priced per square foot or meter (<code>assembly.&lt;label&gt;.&lt;layer&gt;</code>) and wall framing per foot or meter (
-        <code>wallframing.&lt;kind&gt;.&lt;section&gt;</code>). After switching, the new assembly's lines are unpriced until you price them, and the old assembly's rows become
-        unused.{" "}
+        <code>wallframing.&lt;kind&gt;.&lt;section&gt;</code>). After switching, the new assembly's lines take the price table's prices where it has them and read "Missing
+        information" otherwise, and the old assembly's rows become unused.{" "}
         {onOpenPrices && (
           <button type="button" className="link" onClick={onOpenPrices}>
             Set unit prices

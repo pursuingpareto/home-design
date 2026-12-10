@@ -105,8 +105,8 @@ export function SectionsEditor({ projectId, snapshot, units, flow, onApplied, on
         </p>
       )}
       <p className="hint" data-testid="pricing-note">
-        Prices are keyed by role and section label (for example timber.BEAM.8x12). After a role changes section, its old price no longer applies and the estimate becomes
-        partial until you price the new section.{" "}
+        Prices are keyed by role and section label (for example timber.BEAM.8x12). After a role changes section, its old price no longer applies; the new section takes
+        the price table's row if it has one, and otherwise the estimate is partial until you price it.{" "}
         {onOpenPrices && (
           <button type="button" className="link" onClick={onOpenPrices}>
             Set unit prices

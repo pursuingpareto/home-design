@@ -62,8 +62,11 @@ test("AC-01: Reference House 001 shows the same dimensions in 2D and 3D", async 
   expect(Number(await mesh.getAttribute("data-footprint-width-m"))).toBeCloseTo(10.9728, 9);
   expect(Number(await mesh.getAttribute("data-footprint-depth-m"))).toBeCloseTo(7.3152, 9);
   await expect(page.locator(".mesh3d canvas")).toBeVisible();
-  await expect(page.getByTestId("status-preliminary_estimate")).toHaveText("Estimate: UNAVAILABLE");
-  await expect(page.getByTestId("estimate-unavailable")).toContainText("Costs not configured");
+  // EST-002 §6.4: the e2e server reads the test price table, so the new house's estimate is partial, never 0.
+  await expect(page.getByTestId("status-preliminary_estimate")).toHaveText("Estimate: CURRENT");
+  await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
+  await expect(page.getByTestId("estimate-scope")).toContainText("Frame and walls only: not the cost of a whole house");
+  await expect(page.getByTestId("estimate-total")).toContainText("Subcontractors: enter an amount or mark it excluded");
 });
 
 test("AC-02, AC-07: a width change updates both views and the schedule, never pairing old geometry", async ({ page }) => {
@@ -163,6 +166,7 @@ test("a commit from another tab gives a conflict and a fresh preview", async ({ 
 });
 
 test("price book: complete then partial coverage", async ({ page }) => {
+  // EST-002 §14: on the test price table the estimate stays partial (subcontractors); the flow is unchanged.
   await signIn(page);
   await createProject(page);
   await page.getByRole("button", { name: "Set unit prices" }).click();
@@ -190,19 +194,24 @@ test("price book: complete then partial coverage", async ({ page }) => {
   await form.getByRole("button", { name: "Save prices" }).click();
   await expect(form).toContainText("Saved as version 1.");
   await expect(page.getByTestId("status-preliminary_estimate")).toHaveText("Estimate: CURRENT");
-  await expect(page.getByTestId("estimate-coverage")).toContainText("complete");
-  await expect(page.getByTestId("estimate-total")).toContainText("Total: $");
+  // Subcontractors stay missing (their editor is UI-006's), so the estimate is partial, with no sum (D161).
+  await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
+  await expect(page.getByTestId("estimate-coverage")).toContainText("Your prices: E2E supplier quote");
+  await expect(page.getByTestId("estimate-total")).toContainText("Subcontractors: enter an amount or mark it excluded");
+  await expect(page.getByTestId("estimate-total")).not.toContainText("Priced so far");
   const pegged = page.getByTestId("estimate").locator('tr[data-key="connection.PEGGED_MORTISE_TENON"]');
   await expect(pegged).toContainText("248 each");
   await expect(pegged).toContainText("$45.00 each");
-  await expect(pegged).toContainText("$11,160.00"); // 4500 c × 248
+  await expect(pegged).toContainText("$11,160.00"); // 4500 c × 248, the material
+  await expect(pegged).toContainText("your price");
   await expect(form.getByLabel("Pegged mortise and tenon")).toHaveValue("45.00"); // reloaded from the stored book
 
   await form.getByLabel("Post 8x8").fill("");
   await form.getByRole("button", { name: "Save prices" }).click();
   await expect(form).toContainText("Saved as version 2.");
-  await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
-  await expect(page.getByTestId("estimate-total")).toContainText("No total: 1 line(s) unpriced");
+  const post = page.getByTestId("estimate").locator('tr[data-key="timber.POST.8x8"]');
+  await expect(post).toContainText("$100.00–$150.00/m"); // the test table's material again
+  await expect(post.locator("td").nth(2)).not.toContainText("your price");
 });
 
 test("sign-in rejects unknown tokens, and other actors cannot see a project", async ({ page, context }) => {

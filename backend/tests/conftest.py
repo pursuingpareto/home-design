@@ -22,6 +22,9 @@ hypothesis_settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "ci"))
 # ANL-001 §9.3: the structural checks read the test tables in tests, as in CI and scripts/dev.sh. A test of the real
 # tables passes its settings explicitly.
 os.environ.setdefault("HOMEDESIGN_ANALYSIS_TABLES", "test")
+# EST-002 §6.4: the estimate reads the test price table in tests, as in CI and scripts/dev.sh. A test of the real
+# table, or of another, passes its settings or table explicitly.
+os.environ.setdefault("HOMEDESIGN_ESTIMATING_TABLES", "test")
 
 from homedesign.model.limits import RECORD_SCHEMA_VERSIONS
 from homedesign.model.schema import Snapshot

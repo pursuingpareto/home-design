@@ -16,7 +16,7 @@ A directed edge `A -> B` means **B depends on A**. Nodes represent semantic inpu
 footprint, levels, overhang, member plan positions, connection plan positions -> plan2d
 footprint, levels, roof, member axes and section dimensions, connection locations -> mesh3d
 member lengths, sections, and materials, connection members -> timber_schedule
-timber_schedule (aggregates, connection aggregates, assumptions) + optional project price book -> preliminary_estimate
+timber_schedule (aggregates, connection aggregates, assumptions) + the price table's identity + optional project price book (the owner's overrides) -> preliminary_estimate
 wall plan positions and extents, opening gaps, wall framing plan positions -> plan2d (VS-02b)
 wall geometry and layers, openings, wall framing axes and section dimensions -> mesh3d (VS-02b)
 wall lengths, heights, and framing face areas, openings, wall framing lengths and sections, definitions in use -> assembly_schedule (VS-02b)
@@ -28,6 +28,8 @@ AnalysisResult + reviewed inputs -> ProfessionalApproval (future)
 ```
 
 The grid, story heights, roof pitch, and frame parameters reach the first three only through the generated members and connections (D039, D040, D042).
+
+**VS-04, the estimate ([EST-002](../implementation/tasks/EST-002.md) §12.4, §13):** `preliminary_estimate`'s external inputs are the price table's identity (`{table, version, test_values}`, from `HOMEDESIGN_ESTIMATING_TABLES`) and the overrides' identity (`{price_book_id, price_book_version}`, or null); the rows reach the builder as context. Setting the overrides, switching the table setting, or a new table version creates no revision and stales only the estimate; the selection is unchanged, and the estimate reads nothing of the site.
 
 **VS-04 ([ANL-001](../implementation/tasks/ANL-001.md) §11.3–§12; [analysis.md](analysis.md) §7):** `structural_checks` selects from the snapshot and has two external inputs besides: the site's derived values (`SiteInputs.fingerprint_fragment()` and a found snow load's UTC day) and the two tables' identities (`HOMEDESIGN_ANALYSIS_TABLES`). Like the price book for the estimate, setting, replacing, or deleting the site, or switching tables, creates no revision and stales only `structural_checks`; it is derived again on read. Measured on Reference House 001 v3 with the test tables at D142's test site (ANL-001 §17 item 7; `tests/test_impact.py`, `tests/test_analysis.py`): `structural_checks` is impacted by every footprint, story, pitch, overhang, grid, frame-parameter, member-section, and wall-assembly edit, and by an opening edit on a Level 1 wall that changes a framing volume (in its last bit too); not by `AddSection`, a section change to the same dimensions under another label, `SetConnectionType`, any edit to a Level 0 wall or its openings, or, on the stud infill house, a sill move whose cripples only trade length.
 

@@ -125,7 +125,7 @@ test("sections: add, reject a duplicate, apply to beams, and see the price row b
   await prices.getByLabel("Housed dovetail").fill("38.00");
   for (const [label, price] of WALL_PRICES) await prices.getByLabel(label).fill(price);
   await prices.getByRole("button", { name: "Save prices" }).click();
-  await expect(page.getByTestId("estimate-coverage")).toContainText("complete");
+  await expect(page.getByTestId("estimate-coverage")).toContainText("Your prices: E2E quote"); // partial: subcontractors (EST-002 §15.1)
   await prices.getByRole("button", { name: "Close" }).click();
 
   await tab(page, "Sections");
@@ -151,6 +151,8 @@ test("sections: add, reject a duplicate, apply to beams, and see the price row b
   await revision(page, 3);
   await expect(page.getByTestId("schedule-aggregates")).toContainText("Beam10x1234");
   await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
+  // The test table has no 10x12 beam row: no fallback by section (EST-002 §6.1).
+  await expect(page.getByTestId("estimate").locator('tr[data-key="timber.BEAM.10x12"]')).toContainText("Missing information");
   await page.getByTestId("pricing-note").getByRole("button", { name: "Set unit prices" }).click();
   await expect(page.getByTestId("price-book-form").locator('tr[data-key="timber.BEAM.8x12"]')).toContainText("unused");
 });

@@ -22,7 +22,8 @@ from homedesign.ai.scripted import ScriptedEngine
 from homedesign.ai.settings import AiSettings
 from homedesign.api.app import ai_status
 from homedesign.assemblies.schedule import build_assembly_schedule, select_assembly_schedule
-from homedesign.dependencies.registry import ARTIFACT_TYPES
+from homedesign.dependencies.registry import ARTIFACT_TYPES, default_registry
+from homedesign.estimating import EstimatingSettings, table_from
 from homedesign.model.canonical import canonical_snapshot
 from homedesign.project import MemoryStore, ProjectService, ProposalService, StoreProposalSource
 
@@ -35,11 +36,16 @@ ACTOR_ID = "00000000-0000-4000-8000-000000000001"
 NOW = datetime(2026, 11, 19, 12, 0, tzinfo=UTC)
 KEY = bytes(32)  # fixture-only signing key; tokens in the file are never valid on a real server
 BOOK = {
-    "currency": "USD", "as_of": "2026-11-01", "source": "Fixture supplier quote", "geography": "Chittenden County, VT",
-    # One row per timber line (D053), connection type (ART-002 §7), wall layer, and wall framing line (ART-003 §7) of
-    # Reference House 001 v3, so this estimate is complete. Assembly rows are priced per square meter.
+    "format": 2, "currency": "USD", "as_of": "2026-11-01", "source": "Fixture supplier quote", "geography": "Chittenden County, VT",
+    # A material point price ("your price") for each timber line (D053), connection type (ART-002 §7), wall layer, and wall
+    # framing line (ART-003 §7) of Reference House 001 v3; labor, site work, permits, and contingency from the test price
+    # table; subcontractors excluded; so this estimate is complete (EST-002 §7.3). Assembly rows are per square meter.
+    "allowances": {"subcontractors": {"excluded": "owner-builder"}, "site_work": None, "permits": None},
+    "contingency": None,
+    "labor_excluded": None,
     "rows": [
-        {"key": key, "unit": "each" if key.startswith("connection.") else "m2" if key.startswith("assembly.") else "m", "unit_price_minor": price}
+        {"key": key, "unit": "each" if key.startswith("connection.") else "m2" if key.startswith("assembly.") else "m",
+         "material": {"low_minor": price, "high_minor": price}, "labor": None, "source": None, "as_of": None, "note": None}
         for key, price in (
             ("assembly.straw-bale.bales", 2200), ("assembly.straw-bale.clay-plaster", 3500), ("assembly.straw-bale.lime-plaster", 4200),
             ("connection.BRIDLE", 6500), ("connection.HOUSED_DOVETAIL", 3800), ("connection.PEGGED_MORTISE_TENON", 4500),
@@ -81,9 +87,21 @@ def declared_schedule(snapshot: Any) -> dict[str, Any]:
     return build_assembly_schedule(selection)
 
 
-def _created(project_id: str = PROJECT_ID, *, proposals: bool = False) -> tuple[ProjectService, str]:
+# EST-002 §6.4: the estimate reads the test price table here, whatever the environment says.
+TEST_PRICES = EstimatingSettings("test")
+# EST-002 §15.3: an empty table, for the unavailable estimate.
+EMPTY_PRICES = table_from({"table": "empty-prices", "version": "1", "test_values": False, "currency": "USD", "region": "Test region",
+                           "source": "An empty table fixture (EST-002 §15.3)", "as_of": "2026-12-10", "rows": [], "allowances": [], "contingency": None})
+
+
+class _Empty:
+    def price_table(self):
+        return EMPTY_PRICES
+
+
+def _created(project_id: str = PROJECT_ID, *, proposals: bool = False, prices: Any = TEST_PRICES) -> tuple[ProjectService, str]:
     extra = {"proposals": StoreProposalSource()} if proposals else {}
-    svc = ProjectService(MemoryStore(), token_key=KEY, project_id_factory=lambda: project_id, **extra)
+    svc = ProjectService(MemoryStore(), token_key=KEY, project_id_factory=lambda: project_id, registry=default_registry(estimating=prices), **extra)
     created = svc.create_project({"command_id": "00000000-0000-4000-8000-0000000000c1", "type": "CreateReferenceProject", "args": {}}, actor_id=ACTOR_ID, now=NOW)
     return svc, created.revision_id
 
@@ -222,6 +240,8 @@ def build() -> dict[str, Any]:
     assert studs_head == head
     stud_infill_envelopes = {kind: studs.artifacts.get_artifact(PROJECT_ID, kind, now=NOW) for kind in ARTIFACT_TYPES}
     manifest = svc.artifacts.manifest(PROJECT_ID)
+    unpriced, _ = _created(prices=_Empty())
+    estimate_unavailable = unpriced.artifacts.get_artifact(PROJECT_ID, "preliminary_estimate", now=NOW)
     with patch("homedesign.project.service.uuid.uuid4", return_value=uuid.UUID(PRICE_BOOK_ID)):  # random in production
         svc.set_price_book(PROJECT_ID, BOOK, actor_id=ACTOR_ID, now=NOW)
     return {
@@ -232,6 +252,7 @@ def build() -> dict[str, Any]:
         "manifest": manifest,
         "envelopes": envelopes,
         "estimate_complete": art("preliminary_estimate"),
+        "estimate_unavailable": estimate_unavailable,
         "price_book": svc.get_price_book(PROJECT_ID),
         "width_command": width_command,
         "width_preview": preview,

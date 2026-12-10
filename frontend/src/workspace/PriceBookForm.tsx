@@ -3,6 +3,10 @@
  *
  * - Rows come from the estimate's line items, plus stored rows that match none (kept, marked unused,
  *   with their stored unit).
+ * - EST-002 §14: the book is written in format 2. Each field is the line's **material point price** (a range of zero
+ *   width, "your price"); every other part of a stored book (a row's labor, source, date, and note; the allowances,
+ *   the contingency, and the labor exclusion) is kept unchanged when it saves. A stored VS-01 book (no format) is read
+ *   as material prices (D162) and saved in format 2. Labor, allowance, contingency, and exclusion editors are UI-006's.
  * - Timber and wall framing prices are typed per foot (imperial) or per meter (metric) and parsed exactly to
  *   cents; the book stores whole cents per meter, so per-foot prices are converted and rounded half-even,
  *   and the stored value is shown before saving. Assembly prices ("m2", ART-003 §10, D085) are typed per
@@ -14,7 +18,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { ApiError, type Api } from "../api/client";
-import type { EstimatePayload, PriceBook, PriceRow, StoredPriceBook } from "../api/types";
+import type { EstimatePayload, LegacyPriceBook, PriceBook, PriceRow, StoredPriceBook } from "../api/types";
 import { ErrorNotice } from "../app/ErrorNotice";
 import type { UnitSystem } from "../units/length";
 import { approxPerFoot, approxPerSquareFoot, areaPriceInputText, centsPerMeter, centsPerSquareMeter, formatCents, parseMoney, priceInputText } from "../units/money";
@@ -28,9 +32,40 @@ interface Row {
   label: string;
   unit: Unit;
   unused: boolean;
-  stored: number | null; // whole cents per meter ("m"), per square meter ("m2"), or per piece ("each") in the current book
+  stored: number | null; // the material point price: whole cents per meter ("m"), per square meter ("m2"), or per piece ("each")
   text: string;
   dirty: boolean;
+  /** The stored row, whose other parts (labor, source, date, note) are kept when the form saves (EST-002 §14). */
+  kept?: PriceRow | null;
+}
+
+type BookMeta = { source: string; geography: string; as_of: string };
+type Extras = Pick<PriceBook, "allowances" | "contingency" | "labor_excluded">;
+const NO_EXTRAS: Extras = { allowances: { subcontractors: null, site_work: null, permits: null }, contingency: null, labor_excluded: null };
+
+function isLegacy(book: PriceBook | LegacyPriceBook): book is LegacyPriceBook {
+  return !("format" in book);
+}
+
+/** A stored book's rows in format 2: a VS-01 row is a material price of zero width (D162). */
+export function storedRows(stored: StoredPriceBook | null): PriceRow[] {
+  if (!stored) return [];
+  const book = stored.book;
+  if (isLegacy(book)) {
+    return book.rows.map((r) => ({ key: r.key, unit: r.unit, material: { low_minor: r.unit_price_minor, high_minor: r.unit_price_minor }, labor: null, source: null, as_of: null, note: null }));
+  }
+  return book.rows;
+}
+
+/** The parts of a stored book the form does not edit (allowances, contingency, labor exclusion), kept as stored. */
+export function storedExtras(stored: StoredPriceBook | null): Extras {
+  if (!stored || isLegacy(stored.book)) return NO_EXTRAS;
+  return { allowances: stored.book.allowances, contingency: stored.book.contingency, labor_excluded: stored.book.labor_excluded };
+}
+
+/** The point price a field shows: the stored material's, when it is a point; a range is shown as its low end. */
+function pointPrice(row: PriceRow | undefined): number | null {
+  return row?.material ? row.material.low_minor : null;
 }
 
 export type RowResult = { kind: "blank" } | { kind: "price"; unitPriceMinor: number } | { kind: "invalid"; error: string };
@@ -51,26 +86,45 @@ export function rowText(stored: number | null, unit: Unit, units: UnitSystem): s
   return unit === "m2" ? areaPriceInputText(stored, units) : priceInputText(stored, units);
 }
 
-/** The book to PUT, or null when a row is invalid. Blank rows are left out (partial coverage). */
-export function buildBook(meta: { source: string; geography: string; as_of: string }, rows: Pick<Row, "key" | "unit" | "stored" | "text" | "dirty">[], units: UnitSystem): { book: PriceBook; keys: string[] } | null {
+/**
+ * The format 2 book to PUT, or null when a row is invalid. A field's price is the row's material point price; a stored
+ * row's other parts are kept; a blank field leaves the material to the price table, and a row with nothing left is
+ * left out. ``extras`` (allowances, contingency, labor exclusion) are kept as stored.
+ */
+export function buildBook(
+  meta: BookMeta,
+  rows: Pick<Row, "key" | "unit" | "stored" | "text" | "dirty" | "kept">[],
+  units: UnitSystem,
+  extras: Extras = NO_EXTRAS,
+): { book: PriceBook; keys: string[] } | null {
   const out: PriceBook["rows"] = [];
   for (const row of rows) {
     const result = rowResult(row, units);
     if (result.kind === "invalid") return null;
-    if (result.kind === "price") out.push({ key: row.key, unit: row.unit, unit_price_minor: result.unitPriceMinor });
+    const kept = row.kept ?? null;
+    const unchanged = kept !== null && !row.dirty;
+    const material = unchanged ? kept.material : result.kind === "price" ? { low_minor: result.unitPriceMinor, high_minor: result.unitPriceMinor } : null;
+    const base: PriceRow = kept ?? { key: row.key, unit: row.unit, material: null, labor: null, source: null, as_of: null, note: null };
+    const next: PriceRow = { ...base, material };
+    if (next.material !== null || next.labor !== null) out.push(next);
   }
-  return { book: { currency: "USD", as_of: meta.as_of, source: meta.source.trim(), geography: meta.geography.trim(), rows: out }, keys: out.map((r) => r.key) };
+  return {
+    book: { format: 2, currency: "USD", as_of: meta.as_of, source: meta.source.trim(), geography: meta.geography.trim(), rows: out, ...extras },
+    keys: out.map((r) => r.key),
+  };
 }
 
 export function initialRows(estimate: EstimatePayload, stored: StoredPriceBook | null, units: UnitSystem, catalog: ConnectionCatalog | null = null): Row[] {
-  const prices = new Map((stored?.book.rows ?? []).map((r) => [r.key, r.unit_price_minor]));
+  const byKey = new Map(storedRows(stored).map((r) => [r.key, r]));
   const rows: Row[] = estimate.line_items.map((li) => {
-    const price = prices.get(li.key) ?? null;
-    return { key: li.key, label: lineLabel(li, catalog), unit: li.quantity_unit, unused: false, stored: price, text: rowText(price, li.quantity_unit, units), dirty: false };
+    const kept = byKey.get(li.key) ?? null;
+    const price = pointPrice(kept ?? undefined);
+    return { key: li.key, label: lineLabel(li, catalog), unit: li.quantity_unit, unused: false, stored: price, text: rowText(price, li.quantity_unit, units), dirty: false, kept };
   });
-  for (const row of stored?.book.rows ?? []) {
+  for (const row of storedRows(stored)) {
     if (!rows.some((r) => r.key === row.key)) {
-      rows.push({ key: row.key, label: row.key, unit: row.unit, unused: true, stored: row.unit_price_minor, text: rowText(row.unit_price_minor, row.unit, units), dirty: false });
+      const price = pointPrice(row);
+      rows.push({ key: row.key, label: row.key, unit: row.unit, unused: true, stored: price, text: rowText(price, row.unit, units), dirty: false, kept: row });
     }
   }
   return rows;
@@ -120,14 +174,21 @@ export function PriceBookForm({
   const details = error instanceof ApiError ? error.details : [];
   // A row's errors are those at its price or its unit (PRICE_UNIT_MISMATCH, ART-002 §7.3).
   const rowFields = useMemo(
-    () => Object.fromEntries(submittedKeys.flatMap((key, k) => [[key, `rows[${k}].unit_price_minor`], [`${key}\u0000unit`, `rows[${k}].unit`]])),
+    () =>
+      Object.fromEntries(
+        submittedKeys.flatMap((key, k) => [
+          [key, `rows[${k}].material.low_minor`],
+          [`${key}\u0000high`, `rows[${k}].material.high_minor`],
+          [`${key}\u0000unit`, `rows[${k}].unit`],
+        ]),
+      ),
     [submittedKeys],
   );
   const { byField: rowErrors, other } = placeDetails(details, { ...rowFields, source: "source", geography: "geography", as_of: "as_of" } as Record<string, string>);
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    const built = buildBook(meta, rows, units);
+    const built = buildBook(meta, rows, units, storedExtras(stored ?? null));
     if (!built) return;
     setSaving(true);
     setError(null);
@@ -157,8 +218,8 @@ export function PriceBookForm({
     <form className="price-book" onSubmit={save} aria-labelledby="price-book-heading" data-testid="price-book-form">
       <h3 id="price-book-heading">Unit prices</h3>
       <p className="hint">
-        Currency: USD. Timber and wall framing prices are entered {lengthLabel} and stored in whole cents per meter; wall layer prices are entered {areaLabel} and
-        stored in whole cents per square meter; connection prices are entered and stored per piece. Leave a price blank to leave that item unpriced.
+        Your material prices, in place of the price table's (labor, allowances, and contingency come from the table or stay as you set them). Currency: USD. Timber and wall framing prices are entered {lengthLabel} and stored in whole cents per meter; wall layer prices are entered {areaLabel} and
+        stored in whole cents per square meter; connection prices are entered and stored per piece. Leave a price blank to use the price table's, or to leave it as missing information.
         {stored && ` Current book: version ${stored.version}.`}
       </p>
       {(["source", "geography"] as const).map((field) => (
@@ -204,7 +265,7 @@ export function PriceBookForm({
                   />
                   <span className="unit"> {unitLabel(row.unit)}</span>
                   {result.kind === "invalid" && <p className="field-error">{result.error}</p>}
-                  {[...(rowErrors[row.key] ?? []), ...(rowErrors[`${row.key}\u0000unit`] ?? [])].map((d, i) => (
+                  {[...(rowErrors[row.key] ?? []), ...(rowErrors[`${row.key}\u0000high`] ?? []), ...(rowErrors[`${row.key}\u0000unit`] ?? [])].map((d, i) => (
                     <p className="field-error" key={i}>
                       {describeDetail(d)}
                     </p>
@@ -224,7 +285,7 @@ export function PriceBookForm({
                       {units === "imperial" && <span className="approx"> {approxPerFoot(result.unitPriceMinor)}</span>}
                     </>
                   ) : (
-                    "Not priced"
+                    "Not set"
                   )}
                 </td>
               </tr>

@@ -33,7 +33,7 @@ from homedesign.project.postgres import PostgresStore
 from test_project import ACTOR, ACTOR_B, KEY, T0, cid
 
 
-from api_support import FULL_PRICES, BEAM_KEY, OPENAPI, POST_KEY, TOKENS, UUID_RE, Api, Clock, book, conforms, make_api, schema_for  # noqa: E402,F401
+from api_support import FULL_PRICES, BEAM_KEY, OPENAPI, POST_KEY, TOKENS, UUID_RE, Api, Clock, book, complete_book, conforms, make_api, schema_for  # noqa: E402,F401
 
 
 @pytest.fixture
@@ -48,8 +48,8 @@ def api(store) -> Api:
 def test_vs01_flow(api):
     pid = api.create()
     statuses = {a["artifact_type"]: a["status"] for a in api.get(f"/api/v1/projects/{pid}/artifacts").json()["artifacts"]}
-    assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "UNAVAILABLE",
-                        "structural_checks": "CURRENT"}
+    assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "CURRENT",
+                        "structural_checks": "CURRENT"}  # the estimate is partial on the test price table (EST-002 §15.1)
 
     command = api.width(pid, 12.192)
     preview = api.preview(pid, command).json()
@@ -409,7 +409,7 @@ def test_old_revisions_are_served_with_head_false(api):
 def test_price_book_put_get_and_estimate(api):
     pid = api.create()
     assert api.get(f"/api/v1/projects/{pid}/price-book").json() == {"price_book": None}
-    response = api.put(f"/api/v1/projects/{pid}/price-book", book(**FULL_PRICES))
+    response = api.put(f"/api/v1/projects/{pid}/price-book", complete_book(**FULL_PRICES))
     assert response.status_code == 201 and response.json()["version"] == 1
     stored = api.get(f"/api/v1/projects/{pid}/price-book").json()["price_book"]
     assert (stored["version"], stored["set_by"], stored["book"]["source"]) == (1, ACTOR, "Supplier quote #123")
@@ -425,11 +425,13 @@ def test_price_book_put_get_and_estimate(api):
 @pytest.mark.parametrize(
     "mutate, path, code",
     [
-        (lambda b: b["rows"][0].__setitem__("unit_price_minor", -1), "rows[0].unit_price_minor", codes.OUT_OF_RANGE),
+        (lambda b: b["rows"][0]["material"].__setitem__("low_minor", -1), "rows[0].material.low_minor", codes.OUT_OF_RANGE),
+        (lambda b: b.pop("format"), "format", codes.MISSING_FIELD),  # EST-002 §7.3: the route accepts only format 2
+        (lambda b: b["rows"][0].update({"unit_price_minor": 3150}) or b["rows"][0].pop("material"), "rows[0].unit_price_minor", codes.UNKNOWN_FIELD),
         (lambda b: b.__setitem__("discount", 5), "discount", codes.UNKNOWN_FIELD),
         (lambda b: b["rows"][0].__setitem__("unit", "each"), "rows[0].unit", codes.PRICE_UNIT_MISMATCH),  # ART-002 §7.3
-        (lambda b: b["rows"].append({"key": "assembly.straw-bale.bales", "unit": "m", "unit_price_minor": 1}), "rows[1].unit", codes.PRICE_UNIT_MISMATCH),
-        (lambda b: b["rows"].append({"key": "wallframing.BUCK_JAMB.1.5x18", "unit": "m2", "unit_price_minor": 1}), "rows[1].unit",
+        (lambda b: b["rows"].append({"key": "assembly.straw-bale.bales", "unit": "m", "material": {"low_minor": 1, "high_minor": 1}}), "rows[1].unit", codes.PRICE_UNIT_MISMATCH),
+        (lambda b: b["rows"].append({"key": "wallframing.BUCK_JAMB.1.5x18", "unit": "m2", "material": {"low_minor": 1, "high_minor": 1}}), "rows[1].unit",
          codes.PRICE_UNIT_MISMATCH),  # ART-003 §13 test 9
     ],
 )

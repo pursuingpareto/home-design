@@ -538,11 +538,24 @@ def test_context_never_holds_the_price_book_actor_token_or_other_projects():
     svc = ProjectService(MemoryStore(), token_key=KEY)
     other = create(svc).project_id
     pid = create(svc, actor=actor).project_id
-    priced = book(**FULL_PRICES) | {"source": "SENTINEL-PRICE-BOOK", "geography": "SENTINEL-GEOGRAPHY"}
+    priced = book(**FULL_PRICES) | {"source": "SENTINEL-PRICE-BOOK", "geography": "SENTINEL-GEOGRAPHY",
+                                     # EST-002 §17 item 12 (AC4-11, D096): the overrides' new parts too
+                                     "allowances": {"subcontractors": {"excluded": "SENTINEL-EXCLUSION"}, "site_work": {"low_minor": 424242, "high_minor": 434343, "source": "SENTINEL-ALLOWANCE"}},
+                                     "contingency": {"low_bp": 1234, "high_bp": 1234, "source": "SENTINEL-CONTINGENCY"}, "labor_excluded": {"reason": "SENTINEL-LABOR"}}
+    priced["rows"][0] |= {"labor": {"low_minor": 987654, "high_minor": 987655}, "source": "SENTINEL-ROW", "note": "SENTINEL-NOTE"}
     svc.set_price_book(pid, priced, actor_id=actor, now=T0)
     text = canonical_json(build_context(head(svc, pid)).to_dict()).decode()
-    for sentinel in ("SENTINEL-PRICE-BOOK", "SENTINEL-GEOGRAPHY", "unit_price_minor", actor, other, KEY.decode(), "preview_token", "token"):
+    for sentinel in ("SENTINEL-PRICE-BOOK", "SENTINEL-GEOGRAPHY", "SENTINEL-EXCLUSION", "SENTINEL-ALLOWANCE", "SENTINEL-CONTINGENCY", "SENTINEL-LABOR",
+                     "SENTINEL-ROW", "SENTINEL-NOTE", "424242", "987654", "unit_price_minor", "low_minor", "high_minor", "low_bp", actor, other, KEY.decode(),
+                     "preview_token", "token"):
         assert sentinel not in text
+    # Nor the price table: no row's source, region, or figure (EST-002 §16).
+    from homedesign.estimating import price_table
+
+    for table in (price_table("test"), price_table("real")):
+        assert table.region not in text and table.source not in text
+        for row in table.rows.values():
+            assert row["source"] not in text
     assert list(inspect.signature(build_context).parameters) == ["head"]
 
 
@@ -628,6 +641,12 @@ def test_import_boundary():
     assert {f.name for f in files} >= {"engine.py", "decide.py", "context.py", "scripted.py", "anthropic.py", "limits.py", "settings.py", "try.py"}
     bad = {str(f.relative_to(AI_DIR)): m for f in files for m in imports_of(f) if m == "homedesign" or m.startswith(tuple(p + "." for p in FORBIDDEN)) or m in FORBIDDEN}
     assert bad == {}
+
+
+def test_the_ai_never_imports_the_price_tables():
+    """EST-002 §16 (D096): the AI cannot read a price table or the estimate's builder."""
+    files = sorted(AI_DIR.rglob("*.py"))
+    assert not {str(f.relative_to(AI_DIR)): m for f in files for m in imports_of(f) if m.startswith("homedesign.estimating")}
 
 
 def test_import_boundary_check_finds_forbidden_imports(tmp_path):

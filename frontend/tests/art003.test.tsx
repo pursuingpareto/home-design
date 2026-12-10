@@ -83,6 +83,8 @@ describe("ART-003 §10: m2 price-book rows (AC2b-10's moved bullet)", () => {
     expect([bales.unit, jamb.unit]).toEqual(["m2", "m"]);
     const typed = rows.map((r) => (r.key === bales.key ? { ...r, text: "2.04", dirty: true } : r));
     const built = buildBook({ source: "Quote", geography: "VT", as_of: "2026-11-22" }, typed, "imperial")!;
-    expect(built.book.rows).toEqual([{ key: "assembly.straw-bale.bales", unit: "m2", unit_price_minor: 2196 }]);
+    expect(built.book.rows).toEqual([
+      { key: "assembly.straw-bale.bales", unit: "m2", material: { low_minor: 2196, high_minor: 2196 }, labor: null, source: null, as_of: null, note: null },
+    ]);
   });
 });

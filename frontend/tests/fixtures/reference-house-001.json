@@ -25956,11 +25956,15 @@
       "error": null,
       "generated_at": "2026-11-19T12:00:00.000000Z",
       "generator_id": "estimate-vs01",
-      "generator_version": "3",
+      "generator_version": "4",
       "head": true,
-      "input_fingerprint": "sha256:1e98231b35741a966c8959a6bf18f50ce7b84ea869698820555b280b31501d6e",
+      "input_fingerprint": "sha256:a1eb0c6f36a5ee8a1e6920133ca718c3b60249d393a4fa617e10e1c7f3eaada0",
       "payload": {
         "assumptions": [
+          {
+            "code": "FRAME_AND_WALLS_ONLY",
+            "message": "Frame and walls only: not the cost of a whole house"
+          },
           {
             "code": "REFERENCE_AXIS_LENGTH",
             "message": "Lengths are reference-axis distances, not fabrication cut lengths."
@@ -26010,203 +26014,672 @@
             "message": "Openings are checked for fit against member axes and datums only; clearance to member faces is not checked."
           }
         ],
-        "coverage": "none",
-        "currency": null,
+        "categories": [
+          {
+            "as_of": null,
+            "category": "materials",
+            "description": null,
+            "from": null,
+            "high_bp": null,
+            "high_minor": 10035957,
+            "low_bp": null,
+            "low_minor": 6620650,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "priced"
+          },
+          {
+            "as_of": null,
+            "category": "labor",
+            "description": null,
+            "from": null,
+            "high_bp": null,
+            "high_minor": 18165525,
+            "low_bp": null,
+            "low_minor": 9102762,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "priced"
+          },
+          {
+            "as_of": null,
+            "category": "subcontractors",
+            "description": "Trade work on the frame and walls quoted as a lump sum rather than per line (for example a plastering crew's quote), not already in a line's labor.",
+            "from": null,
+            "high_bp": null,
+            "high_minor": null,
+            "low_bp": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing"
+          },
+          {
+            "as_of": "2026-12-10",
+            "category": "site_work",
+            "description": "What raising the frame and building the walls needs on site: delivery, crane and raising equipment, staging, and weather protection for the frame and the bales.",
+            "from": "table",
+            "high_bp": null,
+            "high_minor": 1000000,
+            "low_bp": null,
+            "low_minor": 500000,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced"
+          },
+          {
+            "as_of": "2026-12-10",
+            "category": "permits",
+            "description": "Permit and inspection fees and professional fees for the frame and walls, such as an engineer's review of the frame.",
+            "from": "table",
+            "high_bp": null,
+            "high_minor": 200000,
+            "low_bp": null,
+            "low_minor": 100000,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced"
+          },
+          {
+            "as_of": "2026-12-10",
+            "category": "contingency",
+            "description": null,
+            "from": "table",
+            "high_bp": 2000,
+            "high_minor": null,
+            "low_bp": 1000,
+            "low_minor": null,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "missing"
+          }
+        ],
+        "coverage": "partial",
+        "currency": "USD",
         "line_items": [
           {
-            "amount_minor": null,
             "assembly_label": "straw-bale",
             "key": "assembly.straw-bale.bales",
             "kind": "assembly",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 1102846,
+              "low_minor": 551423,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 6000,
+              "unit_low_minor": 3000
+            },
             "layer": "bales",
             "layer_function": "FRAMING",
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 551423,
+              "low_minor": 367615,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 3000,
+              "unit_low_minor": 2000
+            },
             "material_name": "Straw",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m2",
-            "quantity_value": 183.80769690000002,
-            "unit_price_minor": null
+            "quantity_value": 183.80769690000002
           },
           {
-            "amount_minor": null,
             "assembly_label": "straw-bale",
             "key": "assembly.straw-bale.clay-plaster",
             "kind": "assembly",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 749170,
+              "low_minor": 374585,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 4000,
+              "unit_low_minor": 2000
+            },
             "layer": "clay-plaster",
             "layer_function": "FINISH",
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 374585,
+              "low_minor": 187293,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 2000,
+              "unit_low_minor": 1000
+            },
             "material_name": "Clay plaster",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m2",
-            "quantity_value": 187.29252863999997,
-            "unit_price_minor": null
+            "quantity_value": 187.29252863999997
           },
           {
-            "amount_minor": null,
             "assembly_label": "straw-bale",
             "key": "assembly.straw-bale.lime-plaster",
             "kind": "assembly",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 749170,
+              "low_minor": 374585,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 4000,
+              "unit_low_minor": 2000
+            },
             "layer": "lime-plaster",
             "layer_function": "FINISH",
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 374585,
+              "low_minor": 187293,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 2000,
+              "unit_low_minor": 1000
+            },
             "material_name": "Lime plaster",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m2",
-            "quantity_value": 187.29252863999997,
-            "unit_price_minor": null
+            "quantity_value": 187.29252863999997
           },
           {
-            "amount_minor": null,
             "connection_type": "BRIDLE",
             "key": "connection.BRIDLE",
             "kind": "connection",
-            "priced": false,
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 200000,
+              "low_minor": 120000,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 50000,
+              "unit_low_minor": 30000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 0,
+              "low_minor": 0,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 0,
+              "unit_low_minor": 0
+            },
+            "priced": true,
             "quantity_unit": "each",
-            "quantity_value": 4,
-            "unit_price_minor": null
+            "quantity_value": 4
           },
           {
-            "amount_minor": null,
             "connection_type": "HOUSED_DOVETAIL",
             "key": "connection.HOUSED_DOVETAIL",
             "kind": "connection",
-            "priced": false,
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 1200000,
+              "low_minor": 600000,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 20000,
+              "unit_low_minor": 10000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 0,
+              "low_minor": 0,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 0,
+              "unit_low_minor": 0
+            },
+            "priced": true,
             "quantity_unit": "each",
-            "quantity_value": 60,
-            "unit_price_minor": null
+            "quantity_value": 60
           },
           {
-            "amount_minor": null,
             "connection_type": "PEGGED_MORTISE_TENON",
             "key": "connection.PEGGED_MORTISE_TENON",
             "kind": "connection",
-            "priced": false,
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 9920000,
+              "low_minor": 4960000,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 40000,
+              "unit_low_minor": 20000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 0,
+              "low_minor": 0,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 0,
+              "unit_low_minor": 0
+            },
+            "priced": true,
             "quantity_unit": "each",
-            "quantity_value": 248,
-            "unit_price_minor": null
+            "quantity_value": 248
           },
           {
-            "amount_minor": null,
             "key": "timber.BEAM.8x12",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 1243584,
+              "low_minor": 621792,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 3730752,
+              "low_minor": 2487168,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 30000,
+              "unit_low_minor": 20000
+            },
             "nominal_section": "8x12",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 124.35840000000005,
-            "role": "BEAM",
-            "unit_price_minor": null
+            "role": "BEAM"
           },
           {
-            "amount_minor": null,
             "key": "timber.FLOOR_JOIST.4x8",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 877824,
+              "low_minor": 548640,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 8000,
+              "unit_low_minor": 5000
+            },
             "nominal_section": "4x8",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 109.72800000000004,
-            "role": "FLOOR_JOIST",
-            "unit_price_minor": null
+            "role": "FLOOR_JOIST"
           },
           {
-            "amount_minor": null,
             "key": "timber.KNEE_BRACE.4x6",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 879347,
+              "low_minor": 439673,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 527608,
+              "low_minor": 351739,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 6000,
+              "unit_low_minor": 4000
+            },
             "nominal_section": "4x6",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 87.93466793750916,
-            "role": "KNEE_BRACE",
-            "unit_price_minor": null
+            "role": "KNEE_BRACE"
           },
           {
-            "amount_minor": null,
             "key": "timber.POST.8x8",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 694944,
+              "low_minor": 347472,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 1042416,
+              "low_minor": 694944,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 15000,
+              "unit_low_minor": 10000
+            },
             "nominal_section": "8x8",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 69.49440000000003,
-            "role": "POST",
-            "unit_price_minor": null
+            "role": "POST"
           },
           {
-            "amount_minor": null,
             "key": "timber.PRINCIPAL_RAFTER.8x10",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 365760,
+              "low_minor": 182880,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 731520,
+              "low_minor": 548640,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 20000,
+              "unit_low_minor": 15000
+            },
             "nominal_section": "8x10",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 36.576,
-            "role": "PRINCIPAL_RAFTER",
-            "unit_price_minor": null
+            "role": "PRINCIPAL_RAFTER"
           },
           {
-            "amount_minor": null,
             "key": "timber.PURLIN.6x8",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 438912,
+              "low_minor": 219456,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 526694,
+              "low_minor": 351130,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 12000,
+              "unit_low_minor": 8000
+            },
             "nominal_section": "6x8",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 43.8912,
-            "role": "PURLIN",
-            "unit_price_minor": null
+            "role": "PURLIN"
           },
           {
-            "amount_minor": null,
             "key": "timber.SILL.8x8",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 621792,
+              "low_minor": 310896,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 932688,
+              "low_minor": 621792,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 15000,
+              "unit_low_minor": 10000
+            },
             "nominal_section": "8x8",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 62.179200000000016,
-            "role": "SILL",
-            "unit_price_minor": null
+            "role": "SILL"
           },
           {
-            "amount_minor": null,
             "count": 20,
             "key": "wallframing.BUCK_HEAD.1.5x18",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 78029,
+              "low_minor": 58522,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 4000,
+              "unit_low_minor": 3000
+            },
             "nominal_section": "1.5x18",
             "piece_kind": "BUCK_HEAD",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 19.507200000000008,
-            "unit_price_minor": null
+            "quantity_value": 19.507200000000008
           },
           {
-            "amount_minor": null,
             "count": 40,
             "key": "wallframing.BUCK_JAMB.1.5x18",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 213462,
+              "low_minor": 160096,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 4000,
+              "unit_low_minor": 3000
+            },
             "nominal_section": "1.5x18",
             "piece_kind": "BUCK_JAMB",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 53.365400000000015,
-            "unit_price_minor": null
+            "quantity_value": 53.365400000000015
           },
           {
-            "amount_minor": null,
             "count": 19,
             "key": "wallframing.BUCK_SILL.1.5x18",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 74371,
+              "low_minor": 55778,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 4000,
+              "unit_low_minor": 3000
+            },
             "nominal_section": "1.5x18",
             "piece_kind": "BUCK_SILL",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 18.592800000000008,
-            "unit_price_minor": null
+            "quantity_value": 18.592800000000008
+          }
+        ],
+        "missing": [
+          {
+            "category": "subcontractors",
+            "key": null,
+            "part": null,
+            "text": "Subcontractors: enter an amount or mark it excluded"
+          },
+          {
+            "category": "contingency",
+            "key": null,
+            "part": null,
+            "text": "Contingency: needs every other category priced or excluded"
           }
         ],
         "price_book": null,
-        "totals": {
-          "grand_total_minor": null,
-          "priced_amount_minor": null,
-          "unpriced_line_count": 16
-        }
+        "price_table": {
+          "as_of": "2026-12-10",
+          "region": "Test region",
+          "source": "Test values, not real data",
+          "table": "test-prices",
+          "test_values": true,
+          "version": "1"
+        },
+        "scope": {
+          "label": "Frame and walls only: not the cost of a whole house",
+          "not_included": [
+            "foundation",
+            "roofing",
+            "floors (decking and finishes)",
+            "windows and doors",
+            "plumbing",
+            "electrical",
+            "heating",
+            "finishes"
+          ]
+        },
+        "totals": null
       },
       "project_id": "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
       "schema_version": 1,
       "source_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
-      "status": "UNAVAILABLE",
+      "status": "CURRENT",
       "suitability": "preliminary",
       "warnings": [
         {
@@ -26215,7 +26688,11 @@
         },
         {
           "code": "COST_INPUTS_MISSING",
-          "message": "Some or all unit prices are not configured; no complete total is reported."
+          "message": "Some prices or categories are missing information; no total is reported."
+        },
+        {
+          "code": "TEST_VALUES",
+          "message": "Test values, not real data: these prices say nothing about a real building's cost."
         }
       ]
     },
@@ -35335,11 +35812,15 @@
     "error": null,
     "generated_at": "2026-11-19T12:00:00.000000Z",
     "generator_id": "estimate-vs01",
-    "generator_version": "3",
+    "generator_version": "4",
     "head": true,
-    "input_fingerprint": "sha256:86daea0460776874196b6a986f2aae9ea352c0abc83740e7ec9a68d02b9dfb9b",
+    "input_fingerprint": "sha256:cf5f5194d3ac85e36ec7aafc98a4bc1f5c37235e01272f7eda92252464b1c214",
     "payload": {
       "assumptions": [
+        {
+          "code": "FRAME_AND_WALLS_ONLY",
+          "message": "Frame and walls only: not the cost of a whole house"
+        },
         {
           "code": "REFERENCE_AXIS_LENGTH",
           "message": "Lengths are reference-axis distances, not fabrication cut lengths."
@@ -35389,204 +35870,663 @@
           "message": "Openings are checked for fit against member axes and datums only; clearance to member faces is not checked."
         }
       ],
+      "categories": [
+        {
+          "as_of": null,
+          "category": "materials",
+          "description": null,
+          "from": null,
+          "high_bp": null,
+          "high_minor": 4849283,
+          "low_bp": null,
+          "low_minor": 4849283,
+          "reason": null,
+          "region": null,
+          "source": null,
+          "status": "priced"
+        },
+        {
+          "as_of": null,
+          "category": "labor",
+          "description": null,
+          "from": null,
+          "high_bp": null,
+          "high_minor": 18165525,
+          "low_bp": null,
+          "low_minor": 9102762,
+          "reason": null,
+          "region": null,
+          "source": null,
+          "status": "priced"
+        },
+        {
+          "as_of": null,
+          "category": "subcontractors",
+          "description": "Trade work on the frame and walls quoted as a lump sum rather than per line (for example a plastering crew's quote), not already in a line's labor.",
+          "from": null,
+          "high_bp": null,
+          "high_minor": null,
+          "low_bp": null,
+          "low_minor": null,
+          "reason": "owner-builder",
+          "region": null,
+          "source": null,
+          "status": "excluded"
+        },
+        {
+          "as_of": "2026-12-10",
+          "category": "site_work",
+          "description": "What raising the frame and building the walls needs on site: delivery, crane and raising equipment, staging, and weather protection for the frame and the bales.",
+          "from": "table",
+          "high_bp": null,
+          "high_minor": 1000000,
+          "low_bp": null,
+          "low_minor": 500000,
+          "reason": null,
+          "region": "Test region",
+          "source": "Test values, not real data",
+          "status": "priced"
+        },
+        {
+          "as_of": "2026-12-10",
+          "category": "permits",
+          "description": "Permit and inspection fees and professional fees for the frame and walls, such as an engineer's review of the frame.",
+          "from": "table",
+          "high_bp": null,
+          "high_minor": 200000,
+          "low_bp": null,
+          "low_minor": 100000,
+          "reason": null,
+          "region": "Test region",
+          "source": "Test values, not real data",
+          "status": "priced"
+        },
+        {
+          "as_of": "2026-12-10",
+          "category": "contingency",
+          "description": null,
+          "from": "table",
+          "high_bp": 2000,
+          "high_minor": 4842962,
+          "low_bp": 1000,
+          "low_minor": 1455204,
+          "reason": null,
+          "region": "Test region",
+          "source": "Test values, not real data",
+          "status": "priced"
+        }
+      ],
       "coverage": "complete",
       "currency": "USD",
       "line_items": [
         {
-          "amount_minor": 404377,
           "assembly_label": "straw-bale",
           "key": "assembly.straw-bale.bales",
           "kind": "assembly",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 1102846,
+            "low_minor": 551423,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 6000,
+            "unit_low_minor": 3000
+          },
           "layer": "bales",
           "layer_function": "FRAMING",
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 404377,
+            "low_minor": 404377,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 2200,
+            "unit_low_minor": 2200
+          },
           "material_name": "Straw",
           "priced": true,
           "quantity_unit": "m2",
-          "quantity_value": 183.80769690000002,
-          "unit_price_minor": 2200
+          "quantity_value": 183.80769690000002
         },
         {
-          "amount_minor": 655524,
           "assembly_label": "straw-bale",
           "key": "assembly.straw-bale.clay-plaster",
           "kind": "assembly",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 749170,
+            "low_minor": 374585,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 4000,
+            "unit_low_minor": 2000
+          },
           "layer": "clay-plaster",
           "layer_function": "FINISH",
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 655524,
+            "low_minor": 655524,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 3500,
+            "unit_low_minor": 3500
+          },
           "material_name": "Clay plaster",
           "priced": true,
           "quantity_unit": "m2",
-          "quantity_value": 187.29252863999997,
-          "unit_price_minor": 3500
+          "quantity_value": 187.29252863999997
         },
         {
-          "amount_minor": 786629,
           "assembly_label": "straw-bale",
           "key": "assembly.straw-bale.lime-plaster",
           "kind": "assembly",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 749170,
+            "low_minor": 374585,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 4000,
+            "unit_low_minor": 2000
+          },
           "layer": "lime-plaster",
           "layer_function": "FINISH",
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 786629,
+            "low_minor": 786629,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 4200,
+            "unit_low_minor": 4200
+          },
           "material_name": "Lime plaster",
           "priced": true,
           "quantity_unit": "m2",
-          "quantity_value": 187.29252863999997,
-          "unit_price_minor": 4200
+          "quantity_value": 187.29252863999997
         },
         {
-          "amount_minor": 26000,
           "connection_type": "BRIDLE",
           "key": "connection.BRIDLE",
           "kind": "connection",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 200000,
+            "low_minor": 120000,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 50000,
+            "unit_low_minor": 30000
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 26000,
+            "low_minor": 26000,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 6500,
+            "unit_low_minor": 6500
+          },
           "priced": true,
           "quantity_unit": "each",
-          "quantity_value": 4,
-          "unit_price_minor": 6500
+          "quantity_value": 4
         },
         {
-          "amount_minor": 228000,
           "connection_type": "HOUSED_DOVETAIL",
           "key": "connection.HOUSED_DOVETAIL",
           "kind": "connection",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 1200000,
+            "low_minor": 600000,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 20000,
+            "unit_low_minor": 10000
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 228000,
+            "low_minor": 228000,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 3800,
+            "unit_low_minor": 3800
+          },
           "priced": true,
           "quantity_unit": "each",
-          "quantity_value": 60,
-          "unit_price_minor": 3800
+          "quantity_value": 60
         },
         {
-          "amount_minor": 1116000,
           "connection_type": "PEGGED_MORTISE_TENON",
           "key": "connection.PEGGED_MORTISE_TENON",
           "kind": "connection",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 9920000,
+            "low_minor": 4960000,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 40000,
+            "unit_low_minor": 20000
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 1116000,
+            "low_minor": 1116000,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 4500,
+            "unit_low_minor": 4500
+          },
           "priced": true,
           "quantity_unit": "each",
-          "quantity_value": 248,
-          "unit_price_minor": 4500
+          "quantity_value": 248
         },
         {
-          "amount_minor": 587593,
           "key": "timber.BEAM.8x12",
           "kind": "timber",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 1243584,
+            "low_minor": 621792,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 10000,
+            "unit_low_minor": 5000
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 587593,
+            "low_minor": 587593,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 4725,
+            "unit_low_minor": 4725
+          },
           "nominal_section": "8x12",
           "priced": true,
           "quantity_unit": "m",
           "quantity_value": 124.35840000000005,
-          "role": "BEAM",
-          "unit_price_minor": 4725
+          "role": "BEAM"
         },
         {
-          "amount_minor": 131674,
           "key": "timber.FLOOR_JOIST.4x8",
           "kind": "timber",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "included",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 131674,
+            "low_minor": 131674,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 1200,
+            "unit_low_minor": 1200
+          },
           "nominal_section": "4x8",
           "priced": true,
           "quantity_unit": "m",
           "quantity_value": 109.72800000000004,
-          "role": "FLOOR_JOIST",
-          "unit_price_minor": 1200
+          "role": "FLOOR_JOIST"
         },
         {
-          "amount_minor": 79141,
           "key": "timber.KNEE_BRACE.4x6",
           "kind": "timber",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 879347,
+            "low_minor": 439673,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 10000,
+            "unit_low_minor": 5000
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 79141,
+            "low_minor": 79141,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 900,
+            "unit_low_minor": 900
+          },
           "nominal_section": "4x6",
           "priced": true,
           "quantity_unit": "m",
           "quantity_value": 87.93466793750916,
-          "role": "KNEE_BRACE",
-          "unit_price_minor": 900
+          "role": "KNEE_BRACE"
         },
         {
-          "amount_minor": 218907,
           "key": "timber.POST.8x8",
           "kind": "timber",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 694944,
+            "low_minor": 347472,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 10000,
+            "unit_low_minor": 5000
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 218907,
+            "low_minor": 218907,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 3150,
+            "unit_low_minor": 3150
+          },
           "nominal_section": "8x8",
           "priced": true,
           "quantity_unit": "m",
           "quantity_value": 69.49440000000003,
-          "role": "POST",
-          "unit_price_minor": 3150
+          "role": "POST"
         },
         {
-          "amount_minor": 142646,
           "key": "timber.PRINCIPAL_RAFTER.8x10",
           "kind": "timber",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 365760,
+            "low_minor": 182880,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 10000,
+            "unit_low_minor": 5000
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 142646,
+            "low_minor": 142646,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 3900,
+            "unit_low_minor": 3900
+          },
           "nominal_section": "8x10",
           "priced": true,
           "quantity_unit": "m",
           "quantity_value": 36.576,
-          "role": "PRINCIPAL_RAFTER",
-          "unit_price_minor": 3900
+          "role": "PRINCIPAL_RAFTER"
         },
         {
-          "amount_minor": 103144,
           "key": "timber.PURLIN.6x8",
           "kind": "timber",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 438912,
+            "low_minor": 219456,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 10000,
+            "unit_low_minor": 5000
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 103144,
+            "low_minor": 103144,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 2350,
+            "unit_low_minor": 2350
+          },
           "nominal_section": "6x8",
           "priced": true,
           "quantity_unit": "m",
           "quantity_value": 43.8912,
-          "role": "PURLIN",
-          "unit_price_minor": 2350
+          "role": "PURLIN"
         },
         {
-          "amount_minor": 195864,
           "key": "timber.SILL.8x8",
           "kind": "timber",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": 621792,
+            "low_minor": 310896,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced",
+            "unit_high_minor": 10000,
+            "unit_low_minor": 5000
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 195864,
+            "low_minor": 195864,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 3150,
+            "unit_low_minor": 3150
+          },
           "nominal_section": "8x8",
           "priced": true,
           "quantity_unit": "m",
           "quantity_value": 62.179200000000016,
-          "role": "SILL",
-          "unit_price_minor": 3150
+          "role": "SILL"
         },
         {
-          "amount_minor": 37064,
           "count": 20,
           "key": "wallframing.BUCK_HEAD.1.5x18",
           "kind": "wallframing",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "included",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 37064,
+            "low_minor": 37064,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 1900,
+            "unit_low_minor": 1900
+          },
           "nominal_section": "1.5x18",
           "piece_kind": "BUCK_HEAD",
           "priced": true,
           "quantity_unit": "m",
-          "quantity_value": 19.507200000000008,
-          "unit_price_minor": 1900
+          "quantity_value": 19.507200000000008
         },
         {
-          "amount_minor": 101394,
           "count": 40,
           "key": "wallframing.BUCK_JAMB.1.5x18",
           "kind": "wallframing",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "included",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 101394,
+            "low_minor": 101394,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 1900,
+            "unit_low_minor": 1900
+          },
           "nominal_section": "1.5x18",
           "piece_kind": "BUCK_JAMB",
           "priced": true,
           "quantity_unit": "m",
-          "quantity_value": 53.365400000000015,
-          "unit_price_minor": 1900
+          "quantity_value": 53.365400000000015
         },
         {
-          "amount_minor": 35326,
           "count": 19,
           "key": "wallframing.BUCK_SILL.1.5x18",
           "kind": "wallframing",
+          "labor": {
+            "as_of": "2026-12-10",
+            "from": "table",
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "included",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": "2026-11-01",
+            "from": "override",
+            "high_minor": 35326,
+            "low_minor": 35326,
+            "reason": null,
+            "region": "Chittenden County, VT",
+            "source": "Fixture supplier quote",
+            "status": "priced",
+            "unit_high_minor": 1900,
+            "unit_low_minor": 1900
+          },
           "nominal_section": "1.5x18",
           "piece_kind": "BUCK_SILL",
           "priced": true,
           "quantity_unit": "m",
-          "quantity_value": 18.592800000000008,
-          "unit_price_minor": 1900
+          "quantity_value": 18.592800000000008
         }
       ],
+      "missing": [],
       "price_book": {
         "as_of": "2026-11-01",
-        "currency": "USD",
+        "format": 2,
         "geography": "Chittenden County, VT",
         "price_book_id": "7a2b3c4d-5e6f-4a1b-9c2d-3e4f5a6b7c8d",
         "price_book_version": 1,
         "source": "Fixture supplier quote"
       },
+      "price_table": {
+        "as_of": "2026-12-10",
+        "region": "Test region",
+        "source": "Test values, not real data",
+        "table": "test-prices",
+        "test_values": true,
+        "version": "1"
+      },
+      "scope": {
+        "label": "Frame and walls only: not the cost of a whole house",
+        "not_included": [
+          "foundation",
+          "roofing",
+          "floors (decking and finishes)",
+          "windows and doors",
+          "plumbing",
+          "electrical",
+          "heating",
+          "finishes"
+        ]
+      },
       "totals": {
-        "grand_total_minor": 4849283,
-        "priced_amount_minor": 4849283,
-        "unpriced_line_count": 0
+        "high_minor": 29057770,
+        "low_minor": 16007249
       }
     },
     "project_id": "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
@@ -35598,6 +36538,960 @@
       {
         "code": "PRELIMINARY_UNVERIFIED",
         "message": "Framing and estimates are preliminary. Structural adequacy has not been assessed."
+      },
+      {
+        "code": "TEST_VALUES",
+        "message": "Test values, not real data: these prices say nothing about a real building's cost."
+      }
+    ]
+  },
+  "estimate_unavailable": {
+    "artifact_type": "preliminary_estimate",
+    "claims": {
+      "construction_approved": false,
+      "permit_ready": false,
+      "structurally_verified": false
+    },
+    "error": null,
+    "generated_at": "2026-11-19T12:00:00.000000Z",
+    "generator_id": "estimate-vs01",
+    "generator_version": "4",
+    "head": true,
+    "input_fingerprint": "sha256:eb2b99df82ba67579004330373cfb0881ba75574411d3cef0d4f8f42cbfaeb7d",
+    "payload": {
+      "assumptions": [
+        {
+          "code": "FRAME_AND_WALLS_ONLY",
+          "message": "Frame and walls only: not the cost of a whole house"
+        },
+        {
+          "code": "REFERENCE_AXIS_LENGTH",
+          "message": "Lengths are reference-axis distances, not fabrication cut lengths."
+        },
+        {
+          "code": "CONNECTIONS_REPRESENTATIONAL",
+          "message": "Connections are listed by type and count only. Types are representational: no capacity, sizes, fasteners, or machining."
+        },
+        {
+          "code": "UNCLASSED_JOINTS_NOT_COUNTED",
+          "message": "Joints without a junction class, such as post splices and sill joints at grid stations, are not counted."
+        },
+        {
+          "code": "WALLS_ONLY",
+          "message": "Walls only: perimeter infill walls between the frame's posts. Gable-end walls, roof, and floor assemblies are not included."
+        },
+        {
+          "code": "REFERENCE_AREA",
+          "message": "Wall areas are reference areas: bay length between grid stations times story height between datums, less rough openings. Member faces, knee braces, and the framing around openings are not deducted."
+        },
+        {
+          "code": "REFERENCE_AXIS_LENGTH",
+          "message": "Wall framing lengths are reference-axis distances, not cut lengths."
+        },
+        {
+          "code": "FILL_NET_OF_FRAMING",
+          "message": "The framing layer's fill (bales or cellulose) is quantified as each wall's net area less its framing's face area. Bale counts are not given."
+        },
+        {
+          "code": "NO_PLATES_OR_NOTCHES",
+          "message": "No bottom or top plates are generated, and the let-in notches where girts cross studs are not modeled."
+        },
+        {
+          "code": "FASTENINGS_NOT_COUNTED",
+          "message": "Wall framing fastenings and attachments (stud ends, girt to post, headers, and opening framing) are not modeled or counted."
+        },
+        {
+          "code": "JACK_THRESHOLD_DECLARED",
+          "message": "Jack studs follow the definition's declared jack threshold width, which is not derived from any building code."
+        },
+        {
+          "code": "OPENINGS_ARE_VOIDS",
+          "message": "Doors and windows are rough openings: no unit, frame, glazing, or hardware is counted, and the estimate does not price them."
+        },
+        {
+          "code": "FIT_TO_AXES_ONLY",
+          "message": "Openings are checked for fit against member axes and datums only; clearance to member faces is not checked."
+        }
+      ],
+      "categories": [
+        {
+          "as_of": null,
+          "category": "materials",
+          "description": null,
+          "from": null,
+          "high_bp": null,
+          "high_minor": null,
+          "low_bp": null,
+          "low_minor": null,
+          "reason": null,
+          "region": null,
+          "source": null,
+          "status": "missing"
+        },
+        {
+          "as_of": null,
+          "category": "labor",
+          "description": null,
+          "from": null,
+          "high_bp": null,
+          "high_minor": null,
+          "low_bp": null,
+          "low_minor": null,
+          "reason": null,
+          "region": null,
+          "source": null,
+          "status": "missing"
+        },
+        {
+          "as_of": null,
+          "category": "subcontractors",
+          "description": "Trade work on the frame and walls quoted as a lump sum rather than per line (for example a plastering crew's quote), not already in a line's labor.",
+          "from": null,
+          "high_bp": null,
+          "high_minor": null,
+          "low_bp": null,
+          "low_minor": null,
+          "reason": null,
+          "region": null,
+          "source": null,
+          "status": "missing"
+        },
+        {
+          "as_of": null,
+          "category": "site_work",
+          "description": "What raising the frame and building the walls needs on site: delivery, crane and raising equipment, staging, and weather protection for the frame and the bales.",
+          "from": null,
+          "high_bp": null,
+          "high_minor": null,
+          "low_bp": null,
+          "low_minor": null,
+          "reason": null,
+          "region": null,
+          "source": null,
+          "status": "missing"
+        },
+        {
+          "as_of": null,
+          "category": "permits",
+          "description": "Permit and inspection fees and professional fees for the frame and walls, such as an engineer's review of the frame.",
+          "from": null,
+          "high_bp": null,
+          "high_minor": null,
+          "low_bp": null,
+          "low_minor": null,
+          "reason": null,
+          "region": null,
+          "source": null,
+          "status": "missing"
+        },
+        {
+          "as_of": null,
+          "category": "contingency",
+          "description": null,
+          "from": null,
+          "high_bp": null,
+          "high_minor": null,
+          "low_bp": null,
+          "low_minor": null,
+          "reason": null,
+          "region": null,
+          "source": null,
+          "status": "missing"
+        }
+      ],
+      "coverage": "none",
+      "currency": "USD",
+      "line_items": [
+        {
+          "assembly_label": "straw-bale",
+          "key": "assembly.straw-bale.bales",
+          "kind": "assembly",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "layer": "bales",
+          "layer_function": "FRAMING",
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material_name": "Straw",
+          "priced": false,
+          "quantity_unit": "m2",
+          "quantity_value": 183.80769690000002
+        },
+        {
+          "assembly_label": "straw-bale",
+          "key": "assembly.straw-bale.clay-plaster",
+          "kind": "assembly",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "layer": "clay-plaster",
+          "layer_function": "FINISH",
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material_name": "Clay plaster",
+          "priced": false,
+          "quantity_unit": "m2",
+          "quantity_value": 187.29252863999997
+        },
+        {
+          "assembly_label": "straw-bale",
+          "key": "assembly.straw-bale.lime-plaster",
+          "kind": "assembly",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "layer": "lime-plaster",
+          "layer_function": "FINISH",
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material_name": "Lime plaster",
+          "priced": false,
+          "quantity_unit": "m2",
+          "quantity_value": 187.29252863999997
+        },
+        {
+          "connection_type": "BRIDLE",
+          "key": "connection.BRIDLE",
+          "kind": "connection",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "priced": false,
+          "quantity_unit": "each",
+          "quantity_value": 4
+        },
+        {
+          "connection_type": "HOUSED_DOVETAIL",
+          "key": "connection.HOUSED_DOVETAIL",
+          "kind": "connection",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "priced": false,
+          "quantity_unit": "each",
+          "quantity_value": 60
+        },
+        {
+          "connection_type": "PEGGED_MORTISE_TENON",
+          "key": "connection.PEGGED_MORTISE_TENON",
+          "kind": "connection",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "priced": false,
+          "quantity_unit": "each",
+          "quantity_value": 248
+        },
+        {
+          "key": "timber.BEAM.8x12",
+          "kind": "timber",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "8x12",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 124.35840000000005,
+          "role": "BEAM"
+        },
+        {
+          "key": "timber.FLOOR_JOIST.4x8",
+          "kind": "timber",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "4x8",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 109.72800000000004,
+          "role": "FLOOR_JOIST"
+        },
+        {
+          "key": "timber.KNEE_BRACE.4x6",
+          "kind": "timber",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "4x6",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 87.93466793750916,
+          "role": "KNEE_BRACE"
+        },
+        {
+          "key": "timber.POST.8x8",
+          "kind": "timber",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "8x8",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 69.49440000000003,
+          "role": "POST"
+        },
+        {
+          "key": "timber.PRINCIPAL_RAFTER.8x10",
+          "kind": "timber",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "8x10",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 36.576,
+          "role": "PRINCIPAL_RAFTER"
+        },
+        {
+          "key": "timber.PURLIN.6x8",
+          "kind": "timber",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "6x8",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 43.8912,
+          "role": "PURLIN"
+        },
+        {
+          "key": "timber.SILL.8x8",
+          "kind": "timber",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "8x8",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 62.179200000000016,
+          "role": "SILL"
+        },
+        {
+          "count": 20,
+          "key": "wallframing.BUCK_HEAD.1.5x18",
+          "kind": "wallframing",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "1.5x18",
+          "piece_kind": "BUCK_HEAD",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 19.507200000000008
+        },
+        {
+          "count": 40,
+          "key": "wallframing.BUCK_JAMB.1.5x18",
+          "kind": "wallframing",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "1.5x18",
+          "piece_kind": "BUCK_JAMB",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 53.365400000000015
+        },
+        {
+          "count": 19,
+          "key": "wallframing.BUCK_SILL.1.5x18",
+          "kind": "wallframing",
+          "labor": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "material": {
+            "as_of": null,
+            "from": null,
+            "high_minor": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing",
+            "unit_high_minor": null,
+            "unit_low_minor": null
+          },
+          "nominal_section": "1.5x18",
+          "piece_kind": "BUCK_SILL",
+          "priced": false,
+          "quantity_unit": "m",
+          "quantity_value": 18.592800000000008
+        }
+      ],
+      "missing": [
+        {
+          "category": "materials",
+          "key": "assembly.straw-bale.bales",
+          "part": "material",
+          "text": "Material price for straw-bale wall bales"
+        },
+        {
+          "category": "materials",
+          "key": "assembly.straw-bale.clay-plaster",
+          "part": "material",
+          "text": "Material price for straw-bale wall clay-plaster"
+        },
+        {
+          "category": "materials",
+          "key": "assembly.straw-bale.lime-plaster",
+          "part": "material",
+          "text": "Material price for straw-bale wall lime-plaster"
+        },
+        {
+          "category": "materials",
+          "key": "connection.BRIDLE",
+          "part": "material",
+          "text": "Material price for bridle joints"
+        },
+        {
+          "category": "materials",
+          "key": "connection.HOUSED_DOVETAIL",
+          "part": "material",
+          "text": "Material price for housed dovetail joints"
+        },
+        {
+          "category": "materials",
+          "key": "connection.PEGGED_MORTISE_TENON",
+          "part": "material",
+          "text": "Material price for pegged mortise and tenon joints"
+        },
+        {
+          "category": "materials",
+          "key": "timber.BEAM.8x12",
+          "part": "material",
+          "text": "Material price for beams 8x12"
+        },
+        {
+          "category": "materials",
+          "key": "timber.FLOOR_JOIST.4x8",
+          "part": "material",
+          "text": "Material price for floor joists 4x8"
+        },
+        {
+          "category": "materials",
+          "key": "timber.KNEE_BRACE.4x6",
+          "part": "material",
+          "text": "Material price for knee braces 4x6"
+        },
+        {
+          "category": "materials",
+          "key": "timber.POST.8x8",
+          "part": "material",
+          "text": "Material price for posts 8x8"
+        },
+        {
+          "category": "materials",
+          "key": "timber.PRINCIPAL_RAFTER.8x10",
+          "part": "material",
+          "text": "Material price for principal rafters 8x10"
+        },
+        {
+          "category": "materials",
+          "key": "timber.PURLIN.6x8",
+          "part": "material",
+          "text": "Material price for purlins 6x8"
+        },
+        {
+          "category": "materials",
+          "key": "timber.SILL.8x8",
+          "part": "material",
+          "text": "Material price for sills 8x8"
+        },
+        {
+          "category": "materials",
+          "key": "wallframing.BUCK_HEAD.1.5x18",
+          "part": "material",
+          "text": "Material price for wall framing buck heads 1.5x18"
+        },
+        {
+          "category": "materials",
+          "key": "wallframing.BUCK_JAMB.1.5x18",
+          "part": "material",
+          "text": "Material price for wall framing buck jambs 1.5x18"
+        },
+        {
+          "category": "materials",
+          "key": "wallframing.BUCK_SILL.1.5x18",
+          "part": "material",
+          "text": "Material price for wall framing buck sills 1.5x18"
+        },
+        {
+          "category": "labor",
+          "key": "assembly.straw-bale.bales",
+          "part": "labor",
+          "text": "Labor price for straw-bale wall bales"
+        },
+        {
+          "category": "labor",
+          "key": "assembly.straw-bale.clay-plaster",
+          "part": "labor",
+          "text": "Labor price for straw-bale wall clay-plaster"
+        },
+        {
+          "category": "labor",
+          "key": "assembly.straw-bale.lime-plaster",
+          "part": "labor",
+          "text": "Labor price for straw-bale wall lime-plaster"
+        },
+        {
+          "category": "labor",
+          "key": "connection.BRIDLE",
+          "part": "labor",
+          "text": "Labor price for bridle joints"
+        },
+        {
+          "category": "labor",
+          "key": "connection.HOUSED_DOVETAIL",
+          "part": "labor",
+          "text": "Labor price for housed dovetail joints"
+        },
+        {
+          "category": "labor",
+          "key": "connection.PEGGED_MORTISE_TENON",
+          "part": "labor",
+          "text": "Labor price for pegged mortise and tenon joints"
+        },
+        {
+          "category": "labor",
+          "key": "timber.BEAM.8x12",
+          "part": "labor",
+          "text": "Labor price for beams 8x12"
+        },
+        {
+          "category": "labor",
+          "key": "timber.FLOOR_JOIST.4x8",
+          "part": "labor",
+          "text": "Labor price for floor joists 4x8"
+        },
+        {
+          "category": "labor",
+          "key": "timber.KNEE_BRACE.4x6",
+          "part": "labor",
+          "text": "Labor price for knee braces 4x6"
+        },
+        {
+          "category": "labor",
+          "key": "timber.POST.8x8",
+          "part": "labor",
+          "text": "Labor price for posts 8x8"
+        },
+        {
+          "category": "labor",
+          "key": "timber.PRINCIPAL_RAFTER.8x10",
+          "part": "labor",
+          "text": "Labor price for principal rafters 8x10"
+        },
+        {
+          "category": "labor",
+          "key": "timber.PURLIN.6x8",
+          "part": "labor",
+          "text": "Labor price for purlins 6x8"
+        },
+        {
+          "category": "labor",
+          "key": "timber.SILL.8x8",
+          "part": "labor",
+          "text": "Labor price for sills 8x8"
+        },
+        {
+          "category": "labor",
+          "key": "wallframing.BUCK_HEAD.1.5x18",
+          "part": "labor",
+          "text": "Labor price for wall framing buck heads 1.5x18"
+        },
+        {
+          "category": "labor",
+          "key": "wallframing.BUCK_JAMB.1.5x18",
+          "part": "labor",
+          "text": "Labor price for wall framing buck jambs 1.5x18"
+        },
+        {
+          "category": "labor",
+          "key": "wallframing.BUCK_SILL.1.5x18",
+          "part": "labor",
+          "text": "Labor price for wall framing buck sills 1.5x18"
+        },
+        {
+          "category": "subcontractors",
+          "key": null,
+          "part": null,
+          "text": "Subcontractors: enter an amount or mark it excluded"
+        },
+        {
+          "category": "site_work",
+          "key": null,
+          "part": null,
+          "text": "Site work: enter an amount or mark it excluded"
+        },
+        {
+          "category": "permits",
+          "key": null,
+          "part": null,
+          "text": "Permits and fees: enter an amount or mark it excluded"
+        },
+        {
+          "category": "contingency",
+          "key": null,
+          "part": null,
+          "text": "Contingency: enter a percentage range"
+        }
+      ],
+      "price_book": null,
+      "price_table": {
+        "as_of": "2026-12-10",
+        "region": "Test region",
+        "source": "An empty table fixture (EST-002 §15.3)",
+        "table": "empty-prices",
+        "test_values": false,
+        "version": "1"
+      },
+      "scope": {
+        "label": "Frame and walls only: not the cost of a whole house",
+        "not_included": [
+          "foundation",
+          "roofing",
+          "floors (decking and finishes)",
+          "windows and doors",
+          "plumbing",
+          "electrical",
+          "heating",
+          "finishes"
+        ]
+      },
+      "totals": null
+    },
+    "project_id": "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+    "schema_version": 1,
+    "source_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
+    "status": "UNAVAILABLE",
+    "suitability": "preliminary",
+    "warnings": [
+      {
+        "code": "PRELIMINARY_UNVERIFIED",
+        "message": "Framing and estimates are preliminary. Structural adequacy has not been assessed."
+      },
+      {
+        "code": "COST_INPUTS_MISSING",
+        "message": "Some prices or categories are missing information; no total is reported."
       }
     ]
   },
@@ -37048,10 +38942,10 @@
       },
       {
         "artifact_type": "preliminary_estimate",
-        "generator_version": "3",
-        "input_fingerprint": "sha256:1e98231b35741a966c8959a6bf18f50ce7b84ea869698820555b280b31501d6e",
+        "generator_version": "4",
+        "input_fingerprint": "sha256:a1eb0c6f36a5ee8a1e6920133ca718c3b60249d393a4fa617e10e1c7f3eaada0",
         "source_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
-        "status": "UNAVAILABLE"
+        "status": "CURRENT"
       },
       {
         "artifact_type": "structural_checks",
@@ -37067,89 +38961,211 @@
   },
   "price_book": {
     "book": {
+      "allowances": {
+        "permits": null,
+        "site_work": null,
+        "subcontractors": {
+          "excluded": "owner-builder"
+        }
+      },
       "as_of": "2026-11-01",
+      "contingency": null,
       "currency": "USD",
+      "format": 2,
       "geography": "Chittenden County, VT",
+      "labor_excluded": null,
       "rows": [
         {
+          "as_of": null,
           "key": "assembly.straw-bale.bales",
-          "unit": "m2",
-          "unit_price_minor": 2200
+          "labor": null,
+          "material": {
+            "high_minor": 2200,
+            "low_minor": 2200
+          },
+          "note": null,
+          "source": null,
+          "unit": "m2"
         },
         {
+          "as_of": null,
           "key": "assembly.straw-bale.clay-plaster",
-          "unit": "m2",
-          "unit_price_minor": 3500
+          "labor": null,
+          "material": {
+            "high_minor": 3500,
+            "low_minor": 3500
+          },
+          "note": null,
+          "source": null,
+          "unit": "m2"
         },
         {
+          "as_of": null,
           "key": "assembly.straw-bale.lime-plaster",
-          "unit": "m2",
-          "unit_price_minor": 4200
+          "labor": null,
+          "material": {
+            "high_minor": 4200,
+            "low_minor": 4200
+          },
+          "note": null,
+          "source": null,
+          "unit": "m2"
         },
         {
+          "as_of": null,
           "key": "connection.BRIDLE",
-          "unit": "each",
-          "unit_price_minor": 6500
+          "labor": null,
+          "material": {
+            "high_minor": 6500,
+            "low_minor": 6500
+          },
+          "note": null,
+          "source": null,
+          "unit": "each"
         },
         {
+          "as_of": null,
           "key": "connection.HOUSED_DOVETAIL",
-          "unit": "each",
-          "unit_price_minor": 3800
+          "labor": null,
+          "material": {
+            "high_minor": 3800,
+            "low_minor": 3800
+          },
+          "note": null,
+          "source": null,
+          "unit": "each"
         },
         {
+          "as_of": null,
           "key": "connection.PEGGED_MORTISE_TENON",
-          "unit": "each",
-          "unit_price_minor": 4500
+          "labor": null,
+          "material": {
+            "high_minor": 4500,
+            "low_minor": 4500
+          },
+          "note": null,
+          "source": null,
+          "unit": "each"
         },
         {
+          "as_of": null,
           "key": "timber.BEAM.8x12",
-          "unit": "m",
-          "unit_price_minor": 4725
+          "labor": null,
+          "material": {
+            "high_minor": 4725,
+            "low_minor": 4725
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         },
         {
+          "as_of": null,
           "key": "timber.FLOOR_JOIST.4x8",
-          "unit": "m",
-          "unit_price_minor": 1200
+          "labor": null,
+          "material": {
+            "high_minor": 1200,
+            "low_minor": 1200
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         },
         {
+          "as_of": null,
           "key": "timber.KNEE_BRACE.4x6",
-          "unit": "m",
-          "unit_price_minor": 900
+          "labor": null,
+          "material": {
+            "high_minor": 900,
+            "low_minor": 900
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         },
         {
+          "as_of": null,
           "key": "timber.POST.8x8",
-          "unit": "m",
-          "unit_price_minor": 3150
+          "labor": null,
+          "material": {
+            "high_minor": 3150,
+            "low_minor": 3150
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         },
         {
+          "as_of": null,
           "key": "timber.PRINCIPAL_RAFTER.8x10",
-          "unit": "m",
-          "unit_price_minor": 3900
+          "labor": null,
+          "material": {
+            "high_minor": 3900,
+            "low_minor": 3900
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         },
         {
+          "as_of": null,
           "key": "timber.PURLIN.6x8",
-          "unit": "m",
-          "unit_price_minor": 2350
+          "labor": null,
+          "material": {
+            "high_minor": 2350,
+            "low_minor": 2350
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         },
         {
+          "as_of": null,
           "key": "timber.SILL.8x8",
-          "unit": "m",
-          "unit_price_minor": 3150
+          "labor": null,
+          "material": {
+            "high_minor": 3150,
+            "low_minor": 3150
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         },
         {
+          "as_of": null,
           "key": "wallframing.BUCK_HEAD.1.5x18",
-          "unit": "m",
-          "unit_price_minor": 1900
+          "labor": null,
+          "material": {
+            "high_minor": 1900,
+            "low_minor": 1900
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         },
         {
+          "as_of": null,
           "key": "wallframing.BUCK_JAMB.1.5x18",
-          "unit": "m",
-          "unit_price_minor": 1900
+          "labor": null,
+          "material": {
+            "high_minor": 1900,
+            "low_minor": 1900
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         },
         {
+          "as_of": null,
           "key": "wallframing.BUCK_SILL.1.5x18",
-          "unit": "m",
-          "unit_price_minor": 1900
+          "labor": null,
+          "material": {
+            "high_minor": 1900,
+            "low_minor": 1900
+          },
+          "note": null,
+          "source": null,
+          "unit": "m"
         }
       ],
       "source": "Fixture supplier quote"
@@ -101656,11 +103672,15 @@
       "error": null,
       "generated_at": "2026-11-19T12:00:00.000000Z",
       "generator_id": "estimate-vs01",
-      "generator_version": "3",
+      "generator_version": "4",
       "head": true,
-      "input_fingerprint": "sha256:bb768f56fe2fc12d83d57de9a183ee21d12970adaedc1b54010c5f1f38d75445",
+      "input_fingerprint": "sha256:999f477308eb74129ff195915697c040b94aba1ed8b0b0b19e3a455fb88daca8",
       "payload": {
         "assumptions": [
+          {
+            "code": "FRAME_AND_WALLS_ONLY",
+            "message": "Frame and walls only: not the cost of a whole house"
+          },
           {
             "code": "REFERENCE_AXIS_LENGTH",
             "message": "Lengths are reference-axis distances, not fabrication cut lengths."
@@ -101710,264 +103730,843 @@
             "message": "Openings are checked for fit against member axes and datums only; clearance to member faces is not checked."
           }
         ],
-        "coverage": "none",
-        "currency": null,
+        "categories": [
+          {
+            "as_of": null,
+            "category": "materials",
+            "description": null,
+            "from": null,
+            "high_bp": null,
+            "high_minor": 11033278,
+            "low_bp": null,
+            "low_minor": 7123233,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "priced"
+          },
+          {
+            "as_of": null,
+            "category": "labor",
+            "description": null,
+            "from": null,
+            "high_bp": null,
+            "high_minor": 17396951,
+            "low_bp": null,
+            "low_minor": 8718476,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "priced"
+          },
+          {
+            "as_of": null,
+            "category": "subcontractors",
+            "description": "Trade work on the frame and walls quoted as a lump sum rather than per line (for example a plastering crew's quote), not already in a line's labor.",
+            "from": null,
+            "high_bp": null,
+            "high_minor": null,
+            "low_bp": null,
+            "low_minor": null,
+            "reason": null,
+            "region": null,
+            "source": null,
+            "status": "missing"
+          },
+          {
+            "as_of": "2026-12-10",
+            "category": "site_work",
+            "description": "What raising the frame and building the walls needs on site: delivery, crane and raising equipment, staging, and weather protection for the frame and the bales.",
+            "from": "table",
+            "high_bp": null,
+            "high_minor": 1000000,
+            "low_bp": null,
+            "low_minor": 500000,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced"
+          },
+          {
+            "as_of": "2026-12-10",
+            "category": "permits",
+            "description": "Permit and inspection fees and professional fees for the frame and walls, such as an engineer's review of the frame.",
+            "from": "table",
+            "high_bp": null,
+            "high_minor": 200000,
+            "low_bp": null,
+            "low_minor": 100000,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "priced"
+          },
+          {
+            "as_of": "2026-12-10",
+            "category": "contingency",
+            "description": null,
+            "from": "table",
+            "high_bp": 2000,
+            "high_minor": null,
+            "low_bp": 1000,
+            "low_minor": null,
+            "reason": null,
+            "region": "Test region",
+            "source": "Test values, not real data",
+            "status": "missing"
+          }
+        ],
+        "coverage": "partial",
+        "currency": "USD",
         "line_items": [
           {
-            "amount_minor": null,
             "assembly_label": "stud-infill",
             "key": "assembly.stud-infill.framing",
             "kind": "assembly",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 334272,
+              "low_minor": 167136,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 2000,
+              "unit_low_minor": 1000
+            },
             "layer": "framing",
             "layer_function": "FRAMING",
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 334272,
+              "low_minor": 167136,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 2000,
+              "unit_low_minor": 1000
+            },
             "material_name": "Dense-pack cellulose",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m2",
-            "quantity_value": 167.13595604999995,
-            "unit_price_minor": null
+            "quantity_value": 167.13595604999995
           },
           {
-            "amount_minor": null,
             "assembly_label": "stud-infill",
             "key": "assembly.stud-infill.gypsum-board",
             "kind": "assembly",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 374585,
+              "low_minor": 187293,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 2000,
+              "unit_low_minor": 1000
+            },
             "layer": "gypsum-board",
             "layer_function": "FINISH",
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 374585,
+              "low_minor": 187293,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 2000,
+              "unit_low_minor": 1000
+            },
             "material_name": "Gypsum board",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m2",
-            "quantity_value": 187.29252863999997,
-            "unit_price_minor": null
+            "quantity_value": 187.29252863999997
           },
           {
-            "amount_minor": null,
             "assembly_label": "stud-infill",
             "key": "assembly.stud-infill.sheathing",
             "kind": "assembly",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 374585,
+              "low_minor": 187293,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 2000,
+              "unit_low_minor": 1000
+            },
             "layer": "sheathing",
             "layer_function": "SHEATHING",
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 561878,
+              "low_minor": 374585,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 3000,
+              "unit_low_minor": 2000
+            },
             "material_name": "Sheathing",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m2",
-            "quantity_value": 187.29252863999997,
-            "unit_price_minor": null
+            "quantity_value": 187.29252863999997
           },
           {
-            "amount_minor": null,
             "assembly_label": "stud-infill",
             "key": "assembly.stud-infill.siding",
             "kind": "assembly",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 749170,
+              "low_minor": 374585,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 4000,
+              "unit_low_minor": 2000
+            },
             "layer": "siding",
             "layer_function": "FINISH",
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 936463,
+              "low_minor": 561878,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 5000,
+              "unit_low_minor": 3000
+            },
             "material_name": "Wood siding",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m2",
-            "quantity_value": 187.29252863999997,
-            "unit_price_minor": null
+            "quantity_value": 187.29252863999997
           },
           {
-            "amount_minor": null,
             "connection_type": "BRIDLE",
             "key": "connection.BRIDLE",
             "kind": "connection",
-            "priced": false,
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 200000,
+              "low_minor": 120000,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 50000,
+              "unit_low_minor": 30000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 0,
+              "low_minor": 0,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 0,
+              "unit_low_minor": 0
+            },
+            "priced": true,
             "quantity_unit": "each",
-            "quantity_value": 4,
-            "unit_price_minor": null
+            "quantity_value": 4
           },
           {
-            "amount_minor": null,
             "connection_type": "HOUSED_DOVETAIL",
             "key": "connection.HOUSED_DOVETAIL",
             "kind": "connection",
-            "priced": false,
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 1200000,
+              "low_minor": 600000,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 20000,
+              "unit_low_minor": 10000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 0,
+              "low_minor": 0,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 0,
+              "unit_low_minor": 0
+            },
+            "priced": true,
             "quantity_unit": "each",
-            "quantity_value": 60,
-            "unit_price_minor": null
+            "quantity_value": 60
           },
           {
-            "amount_minor": null,
             "connection_type": "PEGGED_MORTISE_TENON",
             "key": "connection.PEGGED_MORTISE_TENON",
             "kind": "connection",
-            "priced": false,
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 9920000,
+              "low_minor": 4960000,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 40000,
+              "unit_low_minor": 20000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 0,
+              "low_minor": 0,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 0,
+              "unit_low_minor": 0
+            },
+            "priced": true,
             "quantity_unit": "each",
-            "quantity_value": 248,
-            "unit_price_minor": null
+            "quantity_value": 248
           },
           {
-            "amount_minor": null,
             "key": "timber.BEAM.8x12",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 1243584,
+              "low_minor": 621792,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 3730752,
+              "low_minor": 2487168,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 30000,
+              "unit_low_minor": 20000
+            },
             "nominal_section": "8x12",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 124.35840000000005,
-            "role": "BEAM",
-            "unit_price_minor": null
+            "role": "BEAM"
           },
           {
-            "amount_minor": null,
             "key": "timber.FLOOR_JOIST.4x8",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 877824,
+              "low_minor": 548640,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 8000,
+              "unit_low_minor": 5000
+            },
             "nominal_section": "4x8",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 109.72800000000004,
-            "role": "FLOOR_JOIST",
-            "unit_price_minor": null
+            "role": "FLOOR_JOIST"
           },
           {
-            "amount_minor": null,
             "key": "timber.KNEE_BRACE.4x6",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 879347,
+              "low_minor": 439673,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 527608,
+              "low_minor": 351739,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 6000,
+              "unit_low_minor": 4000
+            },
             "nominal_section": "4x6",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 87.93466793750916,
-            "role": "KNEE_BRACE",
-            "unit_price_minor": null
+            "role": "KNEE_BRACE"
           },
           {
-            "amount_minor": null,
             "key": "timber.POST.8x8",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 694944,
+              "low_minor": 347472,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 1042416,
+              "low_minor": 694944,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 15000,
+              "unit_low_minor": 10000
+            },
             "nominal_section": "8x8",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 69.49440000000003,
-            "role": "POST",
-            "unit_price_minor": null
+            "role": "POST"
           },
           {
-            "amount_minor": null,
             "key": "timber.PRINCIPAL_RAFTER.8x10",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 365760,
+              "low_minor": 182880,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 731520,
+              "low_minor": 548640,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 20000,
+              "unit_low_minor": 15000
+            },
             "nominal_section": "8x10",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 36.576,
-            "role": "PRINCIPAL_RAFTER",
-            "unit_price_minor": null
+            "role": "PRINCIPAL_RAFTER"
           },
           {
-            "amount_minor": null,
             "key": "timber.PURLIN.6x8",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 438912,
+              "low_minor": 219456,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 526694,
+              "low_minor": 351130,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 12000,
+              "unit_low_minor": 8000
+            },
             "nominal_section": "6x8",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 43.8912,
-            "role": "PURLIN",
-            "unit_price_minor": null
+            "role": "PURLIN"
           },
           {
-            "amount_minor": null,
             "key": "timber.SILL.8x8",
             "kind": "timber",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 621792,
+              "low_minor": 310896,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 10000,
+              "unit_low_minor": 5000
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 932688,
+              "low_minor": 621792,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 15000,
+              "unit_low_minor": 10000
+            },
             "nominal_section": "8x8",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
             "quantity_value": 62.179200000000016,
-            "role": "SILL",
-            "unit_price_minor": null
+            "role": "SILL"
           },
           {
-            "amount_minor": null,
             "count": 47,
             "key": "wallframing.CRIPPLE.2x6",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 34735,
+              "low_minor": 17367,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 1000,
+              "unit_low_minor": 500
+            },
             "nominal_section": "2x6",
             "piece_kind": "CRIPPLE",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 34.73450000000002,
-            "unit_price_minor": null
+            "quantity_value": 34.73450000000002
           },
           {
-            "amount_minor": null,
             "count": 40,
             "key": "wallframing.GIRT.2x6",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 51968,
+              "low_minor": 25984,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 1000,
+              "unit_low_minor": 500
+            },
             "nominal_section": "2x6",
             "piece_kind": "GIRT",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 51.96840000000002,
-            "unit_price_minor": null
+            "quantity_value": 51.96840000000002
           },
           {
-            "amount_minor": null,
             "count": 20,
             "key": "wallframing.HEADER.2x8",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 19660,
+              "low_minor": 9830,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 1000,
+              "unit_low_minor": 500
+            },
             "nominal_section": "2x8",
             "piece_kind": "HEADER",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 19.659600000000008,
-            "unit_price_minor": null
+            "quantity_value": 19.659600000000008
           },
           {
-            "amount_minor": null,
             "count": 4,
             "key": "wallframing.JACK.2x6",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 8534,
+              "low_minor": 4267,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 1000,
+              "unit_low_minor": 500
+            },
             "nominal_section": "2x6",
             "piece_kind": "JACK",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 8.5344,
-            "unit_price_minor": null
+            "quantity_value": 8.5344
           },
           {
-            "amount_minor": null,
             "count": 40,
             "key": "wallframing.KING.2x6",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 115824,
+              "low_minor": 57912,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 1000,
+              "unit_low_minor": 500
+            },
             "nominal_section": "2x6",
             "piece_kind": "KING",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 115.82400000000005,
-            "unit_price_minor": null
+            "quantity_value": 115.82400000000005
           },
           {
-            "amount_minor": null,
             "count": 19,
             "key": "wallframing.ROUGH_SILL.2x6",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 18593,
+              "low_minor": 9296,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 1000,
+              "unit_low_minor": 500
+            },
             "nominal_section": "2x6",
             "piece_kind": "ROUGH_SILL",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 18.592800000000008,
-            "unit_price_minor": null
+            "quantity_value": 18.592800000000008
           },
           {
-            "amount_minor": null,
             "count": 76,
             "key": "wallframing.STUD.2x6",
             "kind": "wallframing",
+            "labor": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": null,
+              "low_minor": null,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "included",
+              "unit_high_minor": null,
+              "unit_low_minor": null
+            },
+            "material": {
+              "as_of": "2026-12-10",
+              "from": "table",
+              "high_minor": 207264,
+              "low_minor": 103632,
+              "reason": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "priced",
+              "unit_high_minor": 1000,
+              "unit_low_minor": 500
+            },
             "nominal_section": "2x6",
             "piece_kind": "STUD",
-            "priced": false,
+            "priced": true,
             "quantity_unit": "m",
-            "quantity_value": 207.2640000000001,
-            "unit_price_minor": null
+            "quantity_value": 207.2640000000001
+          }
+        ],
+        "missing": [
+          {
+            "category": "subcontractors",
+            "key": null,
+            "part": null,
+            "text": "Subcontractors: enter an amount or mark it excluded"
+          },
+          {
+            "category": "contingency",
+            "key": null,
+            "part": null,
+            "text": "Contingency: needs every other category priced or excluded"
           }
         ],
         "price_book": null,
-        "totals": {
-          "grand_total_minor": null,
-          "priced_amount_minor": null,
-          "unpriced_line_count": 21
-        }
+        "price_table": {
+          "as_of": "2026-12-10",
+          "region": "Test region",
+          "source": "Test values, not real data",
+          "table": "test-prices",
+          "test_values": true,
+          "version": "1"
+        },
+        "scope": {
+          "label": "Frame and walls only: not the cost of a whole house",
+          "not_included": [
+            "foundation",
+            "roofing",
+            "floors (decking and finishes)",
+            "windows and doors",
+            "plumbing",
+            "electrical",
+            "heating",
+            "finishes"
+          ]
+        },
+        "totals": null
       },
       "project_id": "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
       "schema_version": 1,
       "source_revision_id": "19a15581-2e68-54a2-8092-12e1df5448e9",
-      "status": "UNAVAILABLE",
+      "status": "CURRENT",
       "suitability": "preliminary",
       "warnings": [
         {
@@ -101976,7 +104575,11 @@
         },
         {
           "code": "COST_INPUTS_MISSING",
-          "message": "Some or all unit prices are not configured; no complete total is reported."
+          "message": "Some prices or categories are missing information; no total is reported."
+        },
+        {
+          "code": "TEST_VALUES",
+          "message": "Test values, not real data: these prices say nothing about a real building's cost."
         }
       ]
     },

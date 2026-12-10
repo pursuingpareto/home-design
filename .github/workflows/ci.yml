@@ -30,6 +30,8 @@ concurrency:
 env:
   # ANL-001 §9.3: every job reads the structural checks' test tables (tests/conftest.py and the e2e server also default to them).
   HOMEDESIGN_ANALYSIS_TABLES: test
+  # EST-002 §6.4: and the estimate's test price table.
+  HOMEDESIGN_ESTIMATING_TABLES: test
 
 jobs:
   backend-sequences:

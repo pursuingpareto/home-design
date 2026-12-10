@@ -95,13 +95,15 @@ def registry_of(derivations: Iterable[Derivation]) -> Registry:
     return registry
 
 
-def default_registry(analysis: Any = None) -> Registry:
+def default_registry(analysis: Any = None, estimating: Any = None) -> Registry:
     """Production registry: GEOM-001 views, EST-001 schedule and estimate, ART-003's assembly schedule, and ANL-001's
-    structural checks, reading the tables ``analysis`` (an ``AnalysisSettings``) names: the real ones by default."""
+    structural checks, reading the tables ``analysis`` (an ``AnalysisSettings``) names: the real ones by default. The
+    estimate reads the price table ``estimating`` (an ``EstimatingSettings``) names, else the one
+    ``HOMEDESIGN_ESTIMATING_TABLES`` names (EST-002 §6.4): the real one unless it says ``test``."""
     from homedesign.analysis import structural_checks_derivation  # lazy: these modules import this one
     from homedesign.assemblies.schedule import ASSEMBLY_SCHEDULE
-    from homedesign.estimating import ESTIMATE
+    from homedesign.estimating import estimate_derivation
     from homedesign.geometry import MESH3D, PLAN2D
     from homedesign.timber.schedule import SCHEDULE
 
-    return registry_of([PLAN2D, MESH3D, SCHEDULE, ASSEMBLY_SCHEDULE, ESTIMATE, structural_checks_derivation(analysis)])
+    return registry_of([PLAN2D, MESH3D, SCHEDULE, ASSEMBLY_SCHEDULE, estimate_derivation(estimating), structural_checks_derivation(analysis)])

@@ -30,11 +30,13 @@ PROJECT_ID = "5c3a9e1f-7b2d-4c8e-9f01-2a3b4c5d6e7f"
 _NS = uuid.UUID("0d5c6a2e-91b4-4f3a-8e27-6b1f0c9d4a83")
 FT = 0.3048
 BOOK = {
-    "currency": "USD", "as_of": "2026-11-01", "source": "Scenario supplier quote", "geography": "Chittenden County, VT",
-    # One row per timber line (D053), connection type (ART-002 §7), and straw bale wall line (ART-003 §7) of Reference
-    # House 001 v3, so the estimate is complete. Assembly rows are per square meter.
+    "format": 2, "currency": "USD", "as_of": "2026-11-01", "source": "Scenario supplier quote", "geography": "Chittenden County, VT",
+    # A material point price for each timber line (D053), connection type (ART-002 §7), and straw bale wall line (ART-003 §7)
+    # of Reference House 001 v3, the labor from the test price table, and subcontractors excluded, so the estimate is
+    # complete (EST-002 §7.3). Assembly rows are per square meter.
+    "allowances": {"subcontractors": {"excluded": "owner-builder"}},
     "rows": [
-        {"key": key, "unit": "each" if key.startswith("connection.") else "m2" if key.startswith("assembly.") else "m", "unit_price_minor": price}
+        {"key": key, "unit": "each" if key.startswith("connection.") else "m2" if key.startswith("assembly.") else "m", "material": {"low_minor": price, "high_minor": price}}
         for key, price in (
             ("assembly.straw-bale.bales", 2200), ("assembly.straw-bale.clay-plaster", 3500), ("assembly.straw-bale.lime-plaster", 4200),
             ("connection.BRIDLE", 6500), ("connection.HOUSED_DOVETAIL", 3800), ("connection.PEGGED_MORTISE_TENON", 4500),
@@ -172,13 +174,16 @@ class Scenario:
         # 6. Roof 10/12: consequential since D057, because the pitch places rafters and purlins.
         self.consequential("roof-10-12", "SetGableRoofParameters", {"pitch_rad": math.atan(10 / 12), "eave_overhang_m": 2 * FT})
 
-        # 7. A new section on the beams: the old price row becomes unused and the estimate partial.
+        # 7. A new section on the beams: the old price row becomes unused, the test table has no 10x12 beam row, and the
+        # estimate is partial (EST-002 §6.1: no fallback by section).
         view = self.routine("add-section-10x12", "AddSection", {"nominal_label": "10x12", "actual_width_m": 0.2413, "actual_depth_m": 0.2921})
         section_id = next(s["id"] for s in view.entities("Section") if s["nominal_label"] == "10x12")
         view = self.consequential("beam-10x12", "SetMemberSection", {"role": "BEAM", "section_id": section_id})
         estimate = view.envelopes["preliminary_estimate"]
         assert estimate["payload"]["coverage"] == "partial"
         assert "PRICE_ROWS_UNUSED" in [w["code"] for w in estimate["warnings"]]
+        beam = next(line for line in estimate["payload"]["line_items"] if line["key"] == "timber.BEAM.10x12")
+        assert (beam["material"]["status"], beam["labor"]["status"], beam["priced"]) == ("missing", "missing", False)
 
         # 7a. Joist spacing 0.62 m keeps the joist count at these 19' bays: member and connection IDs are
         # kept, and the schedule and the estimate are reused (DEP-001 §8, TEST-002 §6).
@@ -193,13 +198,15 @@ class Scenario:
         assert sorted(self.impacts[-1][2]) == frame_edit
         assert (len(view.members()), len(view.connections())) == (238, 382)
 
-        # 7c. Joist hangers on the joist-beam class: a new, unpriced line, so the estimate stays partial with no total, never 0 (AC2-06).
+        # 7c. Joist hangers on the joist-beam class: a new line, priced from the test table (EST-002 §6.3); the 10x12 beams
+        # keep the estimate partial with no total, never 0 (AC2-06).
         view = self.consequential("joist-beam-hanger", "SetConnectionType", {"junction_class": "joist-beam", "connection_type": "JOIST_HANGER"})
         assert sorted(self.impacts[-1][2]) == [k for k in frame_edit if k != "structural_checks"]  # a type is no load (ANL-001 §11.3)
         estimate = view.envelopes["preliminary_estimate"]["payload"]
         hanger = next(line for line in estimate["line_items"] if line["key"] == "connection.JOIST_HANGER")
-        assert (hanger["quantity_value"], hanger["quantity_unit"], hanger["priced"], hanger["amount_minor"]) == (144, "each", False, None)
-        assert estimate["coverage"] == "partial" and estimate["totals"]["grand_total_minor"] is None
+        assert (hanger["quantity_value"], hanger["quantity_unit"], hanger["priced"], hanger["material"]["from"], hanger["labor"]["from"]) == (144, "each", True, "table", "table")
+        assert (hanger["material"]["low_minor"], hanger["material"]["high_minor"]) == (1000 * 144, 2000 * 144)
+        assert estimate["coverage"] == "partial" and estimate["totals"] is None
 
         # 7d–7e. A disallowed connection type and an out-of-range frame parameter change nothing (AC2-03, AC-06).
         error = self.rejected("joist-beam-bridle", "SetConnectionType", {"junction_class": "joist-beam", "connection_type": "BRIDLE"}, "UNSUPPORTED_CONFIGURATION")
@@ -282,9 +289,10 @@ class Scenario:
         assert counts(view) == {"STUD": 164, "GIRT": 41, "KING": 34, "JACK": 2, "HEADER": 17, "ROUGH_SILL": 16, "CRIPPLE": 37}
         assert (len(view.members()), len(view.connections())) == (238, 382)
         estimate = view.envelopes["preliminary_estimate"]
-        assert (estimate["payload"]["coverage"], estimate["payload"]["totals"]["grand_total_minor"]) == ("partial", None)
-        assert "PRICE_ROWS_UNUSED" in [w["code"] for w in estimate["warnings"]]  # the buck rows; the stud infill lines are unpriced, never 0
-        assert all(not line["priced"] and line["amount_minor"] is None for line in estimate["payload"]["line_items"] if line["key"].startswith(("wallframing.STUD", "assembly.stud-infill")))
+        assert (estimate["payload"]["coverage"], estimate["payload"]["totals"]) == ("partial", None)
+        assert "PRICE_ROWS_UNUSED" in [w["code"] for w in estimate["warnings"]]  # the buck rows
+        stud_lines = [line for line in estimate["payload"]["line_items"] if line["key"].startswith(("wallframing.STUD", "assembly.stud-infill"))]
+        assert stud_lines and all(line["priced"] and line["material"]["from"] == "table" for line in stud_lines)  # the test table's rows
 
         # 7j–7k. An opening command's fit rejections: a head above the wall (Level 1 has no braces now), and an overlap.
         tall = opening_in("wall/axis-x/y0/x0-x1/level-1")

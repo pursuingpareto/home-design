@@ -11,7 +11,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from homedesign.dependencies.envelope import ArtifactEnvelope
-from homedesign.estimating.pricebook import PriceBook
+from homedesign.estimating.pricebook import LegacyPriceBook, PriceBook
 from homedesign.model.commands.envelope import AnyCommand, CreateReferenceProject, ProposalStep
 
 ArtifactStatus = Literal["CURRENT", "STALE", "MISSING", "UNAVAILABLE", "FAILED"]
@@ -232,7 +232,7 @@ class PriceBookSet(_Strict):
 class StoredPriceBook(_Strict):
     price_book_id: str
     version: int
-    book: PriceBook
+    book: PriceBook | LegacyPriceBook  # a VS-01 version stays as stored, read as material prices (D162)
     set_by: str
     set_at: str
 

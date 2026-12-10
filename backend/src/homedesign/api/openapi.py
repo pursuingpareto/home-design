@@ -25,6 +25,14 @@ REF_TEMPLATE = "#/components/schemas/{model}"
 PAYLOAD_COMPONENTS = (Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, StructuralChecksPayload)
 
 
+def _without_defaults(schema: Any) -> Any:
+    if isinstance(schema, dict):
+        return {k: _without_defaults(v) for k, v in schema.items() if k != "default"}
+    if isinstance(schema, list):
+        return [_without_defaults(v) for v in schema]
+    return schema
+
+
 def build_openapi(app: FastAPI) -> dict[str, Any]:
     from .routes import REQUEST_COMPONENTS
 
@@ -38,7 +46,9 @@ def build_openapi(app: FastAPI) -> dict[str, Any]:
         if "$ref" not in schema:
             defs[model.__name__] = schema
     for name, schema in defs.items():
-        if name in schemas and schemas[name] != schema:
+        # FastAPI leaves out a response model's field defaults (the price book's optional parts, EST-002 §7.3, are in
+        # GET's response too); the request schema, with its defaults, is the same schema otherwise and replaces it.
+        if name in schemas and _without_defaults(schemas[name]) != _without_defaults(schema):
             raise RuntimeError(f"OpenAPI component {name!r} would be defined twice with different schemas")
         schemas[name] = schema
     document["components"]["schemas"] = dict(sorted(schemas.items()))

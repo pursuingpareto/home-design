@@ -38,6 +38,8 @@ export const fixture = raw as unknown as {
   manifest: Manifest;
   envelopes: Envelopes;
   estimate_complete: EstimateEnvelope;
+  /** EST-002 §15.3: an empty price table and no book. */
+  estimate_unavailable: EstimateEnvelope;
   price_book: StoredPriceBook;
   width_command: SetFootprintDimensions;
   width_preview: PreviewResponse;
@@ -86,7 +88,9 @@ export type ProposalName =
 export const plan = fixture.envelopes.plan2d;
 export const mesh = fixture.envelopes.mesh3d;
 export const schedule = fixture.envelopes.timber_schedule;
-export const estimateNone = fixture.envelopes.preliminary_estimate;
+/** The created house with the test price table and no book: partial (EST-002 §15.1 case A). */
+export const estimatePartial = fixture.envelopes.preliminary_estimate;
+export const estimateNone = fixture.estimate_unavailable;
 export const estimateComplete = fixture.estimate_complete;
 export const catalog = schedule.payload!.connection_catalog;
 export const assemblies = fixture.envelopes.assembly_schedule;

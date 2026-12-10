@@ -1,0 +1,52 @@
+{
+  "table": "prices",
+  "version": "1",
+  "test_values": false,
+  "currency": "USD",
+  "region": "Vermont",
+  "source": "Cited public sources only, each row its own (D164): suppliers' posted retail prices and GSA's P-120 contingency guideline",
+  "as_of": "2026-12-10",
+  "note": "EST-002 §6.2 (D164). Material rows only where a supplier's posted price was found; no labor rows (no public source gives labor per joint or per square meter of wall); no allowances (no public source found). Vermont is the table's region; a row whose suppliers are in a neighboring state names that state. Every key without a row reads \"Missing information\". USD cents per unit (m, m2, each); contingency in basis points. Prices are retail as posted, before delivery, tax, and waste.",
+  "rows": [
+    {
+      "key": "timber.KNEE_BRACE.4x6", "unit": "m",
+      "material": {"low_minor": 886, "high_minor": 886},
+      "source": "Goosebay Sawmill & Lumber, Inc., Chichester, NH: \"Native Rough Cut, Green Lumber Pricing\", White Pine or Hemlock, Mill Run, row 4x6x8-16' at $1.35 per board foot (https://goosebaylumber.net/lumber-pricing/native-rough-cut-green-lumber-pricing/)",
+      "as_of": "2026-12-10", "region": "New Hampshire (neighboring state)",
+      "basis": "A nominal 4x6 is 4 × 6 / 12 = 2 board feet per foot of length, so $1.35 × 2 / 0.3048 m = 885.83 cents per meter, rounded half-even to 886. One supplier: a range of zero width. Rough-sawn green white pine or hemlock in 8–16 ft lengths (the page adds $0.75 per board foot for 18–20 ft); the model's species (eastern white pine) and grade are not checked against the supplier's stock.",
+      "note": "The page states no date; the price is as read on the date given."
+    },
+    {
+      "key": "timber.POST.8x8", "unit": "m",
+      "material": {"low_minor": 2887, "high_minor": 2887},
+      "source": "Goosebay Sawmill & Lumber, Inc., Chichester, NH: \"Native Rough Cut, Green Lumber Pricing\", White Pine or Hemlock, Mill Run, row 8x8x8'-16' at $1.65 per board foot (https://goosebaylumber.net/lumber-pricing/native-rough-cut-green-lumber-pricing/)",
+      "as_of": "2026-12-10", "region": "New Hampshire (neighboring state)",
+      "basis": "A nominal 8x8 is 8 × 8 / 12 = 16/3 board feet per foot of length, so $1.65 × 16/3 / 0.3048 m = 2887.14 cents per meter, rounded half-even to 2887. One supplier: a range of zero width. Rough-sawn green white pine or hemlock in 8–16 ft lengths; species and grade not checked against the supplier's stock.",
+      "note": "The page states no date; the price is as read on the date given."
+    },
+    {
+      "key": "timber.SILL.8x8", "unit": "m",
+      "material": {"low_minor": 2887, "high_minor": 2887},
+      "source": "Goosebay Sawmill & Lumber, Inc., Chichester, NH: \"Native Rough Cut, Green Lumber Pricing\", White Pine or Hemlock, Mill Run, row 8x8x8'-16' at $1.65 per board foot (https://goosebaylumber.net/lumber-pricing/native-rough-cut-green-lumber-pricing/)",
+      "as_of": "2026-12-10", "region": "New Hampshire (neighboring state)",
+      "basis": "As timber.POST.8x8: $1.65 × 16/3 board feet per foot / 0.3048 m = 2887.14 cents per meter, rounded half-even to 2887. A sill is the same 8x8 stock; rot resistance or treatment is not priced.",
+      "note": "The page states no date; the price is as read on the date given."
+    },
+    {
+      "key": "assembly.straw-bale.bales", "unit": "m2",
+      "material": {"low_minor": 1211, "high_minor": 2162},
+      "source": "Northeast Organic Dairy Producers Alliance, \"Feed & Hay For Sale / Wanted\" (https://nodpa.com/p/137/Feed--Hay-For-Sale--Wanted): Ithaca, NY, organic rye and wheat straw, small square bales, $6 per bale (added 10/20/26); Oechsner Farms, Newfield, NY, organic rye and wheat straw, small square bales, $6.25 per bale plus a $40 loadout fee waived over 40 bales (added 7/28/26). Bale size: Wikibooks, \"Straw Bale Construction/Materials\", section \"Straw sources, bale dimensions and compression\": two-string bales 18 in wide, 14 or 16 in high, 32 to 48 in long (https://en.wikibooks.org/wiki/Straw_Bale_Construction/Materials, last edited 3 January 2018)",
+      "as_of": "2026-12-10", "region": "New York (neighboring state)",
+      "basis": "The model's bale layer is 0.4572 m (18 in) thick, a two-string bale's width, so bales are laid flat and each shows its height × length on the wall. Square meters of wall per bale: from 14 × 32 = 448 in² to 16 × 48 = 768 in² (1 m² = 1550.0031 in²). Low: $6.00 per bale over the largest face, 600 × 1550.0031 / 768 = 1210.94 cents per m², rounded to 1211; high: $6.25 per bale over the smallest face, 625 × 1550.0031 / 448 = 2162.39, rounded to 2162. No waste, notching, or delivery. The listings do not say the straw is construction grade (dry, dense, two-string); the size source carries a banner asking for a reference.",
+      "note": "Farm listings, not a building supplier's price list; no Vermont straw listing with a posted price was found."
+    }
+  ],
+  "allowances": [],
+  "contingency": {
+    "low_bp": 1000, "high_bp": 1000,
+    "source": "U.S. General Services Administration, GSA Order PBS 1000.6B (November 7, 2022), \"P-120, Public Buildings Service Cost and Schedule Management Policy Requirements\", §3.5 \"Design Contingency\", Table 3-1 \"Contingency Guidelines\", page 19 (PDF page 25): Guidelines for Standard Design Contingencies (percentage of Direct Cost), Planning and Development, Capital New Construction, 10% (https://www.gsa.gov/directives-library/p120-public-buildings-service-cost-and-schedule-management-policy-1)",
+    "as_of": "2026-12-10", "region": "United States (federal public buildings)",
+    "basis": "The earliest design stage the table gives (Planning and Development), in its new-construction column: 10%, falling to 7.5%–10% at concept design and to 0% at final construction documents. The R&A and non-capital columns (10%, and 15% for complex non-capital projects) and the separate construction contingency (7% of the award cost for new capital construction) do not apply to a new home's design estimate and are not added. GSA applies it to direct cost; here it applies to the estimate's subtotal (EST-002 §9).",
+    "note": "Public-building practice, applied to a preliminary home estimate."
+  }
+}

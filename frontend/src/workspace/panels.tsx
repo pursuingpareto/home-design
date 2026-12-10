@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import type { EstimateEnvelope, Envelope, MeshEnvelope, PlanEnvelope, RevisionSummary, ScheduleEnvelope } from "../api/types";
+import type { EstimateEnvelope, EstimatePayload, Envelope, MeshEnvelope, PlanEnvelope, RevisionSummary, ScheduleEnvelope } from "../api/types";
 import { ARTIFACT_TYPES } from "../api/types";
 import { ARTIFACT_LABEL, junctionLabel, roleLabel, typeLabel } from "../display/labels";
 import { css, ROLE_COLOR } from "../display/palette";
@@ -408,6 +408,61 @@ export function SchedulePanel({ schedule, units, highlight, onSelect }: { schedu
   );
 }
 
+type EstimatePart = EstimatePayload["line_items"][number]["material"];
+type EstimateCategory = EstimatePayload["categories"][number];
+
+const CATEGORY_LABEL: Record<EstimateCategory["category"], string> = {
+  materials: "Materials",
+  labor: "Labor",
+  subcontractors: "Subcontractors",
+  site_work: "Site work",
+  permits: "Permits and fees",
+  contingency: "Contingency",
+};
+
+/** "$1.00–$2.00", or "$1.00" for a range of zero width (D136). */
+export function formatRange(low: number, high: number): string {
+  return low === high ? formatCents(low) : `${formatCents(low)}–${formatCents(high)}`;
+}
+
+function percent(bp: number): string {
+  return `${(bp / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
+}
+
+/** A line's unit price range, per piece, per m², or per m, with the imperial equivalent (ART-002 §9, ART-003 §10). */
+function UnitRange({ part, kind, units }: { part: EstimatePart; kind: string; units: UnitSystem }) {
+  const low = part.unit_low_minor!;
+  const high = part.unit_high_minor!;
+  const per = kind === "connection" ? " each" : kind === "assembly" ? "/m²" : "/m";
+  const approx = (v: number) => (kind === "assembly" ? approxPerSquareFoot(v) : approxPerFoot(v));
+  return (
+    <span className="unit-price">
+      {low === high ? `${formatCents(low)}${per}` : `${formatCents(low)}–${formatCents(high)}${per}`}
+      {units === "imperial" && kind !== "connection" && <span className="approx"> {low === high ? approx(low) : `${approx(low)}–${approx(high).replace(/^≈ /, "")}`}</span>}
+    </span>
+  );
+}
+
+/** A material or labor cell (EST-002 §7, §14): its range, "included", "excluded", or "Missing information"; "your price" where overridden. */
+function PartCell({ part, kind, units }: { part: EstimatePart; kind: string; units: UnitSystem }) {
+  if (part.status === "missing") return <td className="missing">Missing information</td>;
+  if (part.status === "included") return <td>included</td>;
+  if (part.status === "excluded") return <td title={part.reason ?? undefined}>excluded</td>;
+  return (
+    <td title={[part.source, part.as_of, part.region].filter(Boolean).join(" · ")}>
+      {formatRange(part.low_minor!, part.high_minor!)} <UnitRange part={part} kind={kind} units={units} />
+      {part.from === "override" && <span className="badge"> your price</span>}
+    </td>
+  );
+}
+
+function CategoryValue({ category }: { category: EstimateCategory }) {
+  const rate = category.low_bp !== null && category.high_bp !== null ? ` (${category.low_bp === category.high_bp ? percent(category.low_bp) : `${percent(category.low_bp)}–${percent(category.high_bp!)}`})` : "";
+  if (category.status === "priced") return <>{formatRange(category.low_minor!, category.high_minor!)}{rate}</>;
+  if (category.status === "excluded") return <>Excluded: {category.reason}</>;
+  return <>Missing information{rate}</>;
+}
+
 export function EstimatePanel({
   estimate,
   catalog,
@@ -421,26 +476,32 @@ export function EstimatePanel({
   onEditPrices: (() => void) | null;
 }) {
   const payload = estimate?.payload ?? null;
-  const missing = estimate?.warnings.filter((w) => w.code !== "PRELIMINARY_UNVERIFIED") ?? [];
+  const notices = estimate?.warnings.filter((w) => w.code !== "PRELIMINARY_UNVERIFIED") ?? [];
   return (
     <section className="estimate" aria-labelledby="estimate-heading" data-testid="estimate">
       <h2 id="estimate-heading">Preliminary estimate</h2>
+      {payload && (
+        <p className="scope" data-testid="estimate-scope">
+          <strong>{payload.scope.label}.</strong> Not included: {payload.scope.not_included.join(", ")}.
+        </p>
+      )}
       {!estimate ? (
         <p>Updating…</p>
       ) : estimate.status === "UNAVAILABLE" ? (
         <p data-testid="estimate-unavailable">
-          <strong>Costs not configured.</strong> No total is shown until unit prices are set.
+          <strong>Costs not configured.</strong> Missing information: no line has a price from the price table or a price of your own, so no total is shown.
         </p>
       ) : estimate.status !== "CURRENT" || !payload ? (
         <p>Not available ({estimate.status}).</p>
       ) : (
         <>
           <p data-testid="estimate-coverage">
-            Coverage: <strong>{payload.coverage}</strong>
+            Coverage: <strong>{payload.coverage}</strong> · Prices: {payload.price_table.source}, {payload.price_table.region}, as of {payload.price_table.as_of} (
+            {payload.price_table.table} version {payload.price_table.version})
             {payload.price_book && (
               <>
                 {" "}
-                · Prices: {payload.price_book.source}, {payload.price_book.geography}, as of {payload.price_book.as_of} (version {payload.price_book.price_book_version})
+                · Your prices: {payload.price_book.source}, {payload.price_book.geography}, as of {payload.price_book.as_of} (version {payload.price_book.price_book_version})
               </>
             )}
           </p>
@@ -449,8 +510,8 @@ export function EstimatePanel({
               <tr>
                 <th scope="col">Item</th>
                 <th scope="col">Quantity</th>
-                <th scope="col">Unit price</th>
-                <th scope="col">Amount</th>
+                <th scope="col">Material</th>
+                <th scope="col">Labor</th>
               </tr>
             </thead>
             <tbody>
@@ -458,32 +519,51 @@ export function EstimatePanel({
                 <tr key={li.key} data-key={li.key}>
                   <td>{lineLabel(li, catalog)}</td>
                   <td>{lineQuantity(li, units)}</td>
-                  <td>
-                    {li.unit_price_minor === null
-                      ? "Not priced"
-                      : `${formatCents(li.unit_price_minor)}${li.kind === "connection" ? " each" : li.kind === "assembly" ? "/m²" : "/m"}`}
-                    {li.unit_price_minor !== null && units === "imperial" && (li.kind === "timber" || li.kind === "wallframing") && (
-                      <span className="approx"> {approxPerFoot(li.unit_price_minor)}</span>
-                    )}
-                    {li.unit_price_minor !== null && units === "imperial" && li.kind === "assembly" && (
-                      <span className="approx"> {approxPerSquareFoot(li.unit_price_minor)}</span>
-                    )}
-                  </td>
-                  <td>{li.amount_minor === null ? "—" : formatCents(li.amount_minor)}</td>
+                  <PartCell part={li.material} kind={li.kind} units={units} />
+                  <PartCell part={li.labor} kind={li.kind} units={units} />
                 </tr>
               ))}
             </tbody>
           </table>
-          <p data-testid="estimate-total">
-            {payload.totals.grand_total_minor !== null
-              ? `Total: ${formatCents(payload.totals.grand_total_minor)} ${payload.currency ?? ""}`
-              : `No total: ${payload.totals.unpriced_line_count} line(s) unpriced. Priced so far: ${formatCents(payload.totals.priced_amount_minor ?? 0)}.`}
-          </p>
+          <table data-testid="estimate-categories">
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Range</th>
+              </tr>
+            </thead>
+            <tbody>
+              {payload.categories.map((c) => (
+                <tr key={c.category} data-category={c.category} title={c.description ?? undefined}>
+                  <td>{CATEGORY_LABEL[c.category]}</td>
+                  <td>
+                    <CategoryValue category={c} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div data-testid="estimate-total">
+            {payload.totals !== null ? (
+              <p>
+                Total: {formatRange(payload.totals.low_minor, payload.totals.high_minor)} {payload.currency}
+              </p>
+            ) : (
+              <>
+                <p>Partial: no total until every line and category is priced or excluded. Missing:</p>
+                <ul className="missing-list">
+                  {payload.missing.map((m) => (
+                    <li key={`${m.category}:${m.key ?? ""}:${m.part ?? ""}`}>{m.text}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
         </>
       )}
-      {missing.length > 0 && (
+      {notices.length > 0 && (
         <ul className="warnings">
-          {missing.map((w) => (
+          {notices.map((w) => (
             <li key={w.code}>{w.message}</li>
           ))}
         </ul>

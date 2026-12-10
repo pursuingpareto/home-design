@@ -37,7 +37,7 @@ import pytest
 from api_support import FULL_PRICES, book
 from conftest import FIXTURE, STUD_INFILL, largest_doc, largest_wall_case, with_assembly
 from homedesign.assemblies.schedule import build_assembly_schedule, select_assembly_schedule
-from homedesign.estimating import build_estimate
+from homedesign.estimating import build_estimate, price_table
 from homedesign.geometry import build_mesh3d, build_plan2d, select_mesh3d, select_plan2d
 from homedesign.model.canonical import snapshot_fingerprint
 from homedesign.model.jcs import canonical_json
@@ -52,14 +52,17 @@ LARGEST_CASE_CEILING = 2_000_000
 
 
 def _complete_book(schedule: dict[str, Any], assemblies: dict[str, Any]) -> dict[str, Any]:
-    """A stored price-book row pricing every line, so the estimate carries every amount (its largest form)."""
+    """A stored price-book row pricing every line's material and labor, with an allowance excluded, so the estimate is
+    complete and carries every amount, its largest form (EST-002 §12.2)."""
     keys = [f"timber.{a['role']}.{a['nominal_section']}" for a in schedule["aggregates"]]
     keys += sorted({f"connection.{a['connection_type']}" for a in schedule["connection_aggregates"]})
     keys += [f"assembly.{a['assembly_label']}.{a['layer']}" for a in assemblies["layer_aggregates"]]
     keys += [f"wallframing.{a['piece_kind']}.{a['nominal_section']}" for a in assemblies["framing_aggregates"]]
     unit = lambda key: "each" if key.startswith("connection.") else "m2" if key.startswith("assembly.") else "m"  # noqa: E731
-    rows = [{"key": key, "unit": unit(key), "unit_price_minor": 4500} for key in keys]
-    book = {"currency": "USD", "as_of": "2026-11-01", "source": "Budget test quote", "geography": "Chittenden County, VT", "rows": rows}
+    rows = [{"key": key, "unit": unit(key), "material": {"low_minor": 4500, "high_minor": 5500}, "labor": {"low_minor": 4500, "high_minor": 5500},
+             "source": "Budget test quote, line row", "as_of": "2026-11-02", "note": None} for key in keys]
+    book = {"format": 2, "currency": "USD", "as_of": "2026-11-01", "source": "Budget test quote", "geography": "Chittenden County, VT", "rows": rows,
+            "allowances": {"subcontractors": {"excluded": "owner-builder"}, "site_work": None, "permits": None}, "contingency": None, "labor_excluded": None}
     return {"price_book_id": "00000000-0000-4000-8000-0000000000b1", "version": 1, "book": book}
 
 
@@ -67,7 +70,7 @@ def payload_sizes(doc: dict[str, Any]) -> dict[str, int]:
     snapshot = Snapshot.model_validate(doc)
     schedule = build_schedule(select_schedule(snapshot))
     assemblies = build_assembly_schedule(select_assembly_schedule(snapshot))
-    status, estimate, _ = build_estimate(schedule, assemblies, _complete_book(schedule, assemblies))
+    status, estimate, _ = build_estimate(schedule, assemblies, _complete_book(schedule, assemblies), price_table("test"))
     assert status == "CURRENT" and estimate["coverage"] == "complete"
     payloads = {
         "plan2d": build_plan2d(select_plan2d(snapshot)),
@@ -75,7 +78,7 @@ def payload_sizes(doc: dict[str, Any]) -> dict[str, int]:
         "timber_schedule": schedule,
         "assembly_schedule": assemblies,
         "preliminary_estimate": estimate,
-        "preliminary_estimate (no price book)": build_estimate(schedule, assemblies, None)[1],
+        "preliminary_estimate (no price book)": build_estimate(schedule, assemblies, None, price_table("test"))[1],
     }
     return {kind: len(canonical_json(payload)) for kind, payload in payloads.items()}
 

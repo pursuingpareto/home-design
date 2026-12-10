@@ -17,7 +17,7 @@ from typing import Any
 
 from homedesign.assemblies.schedule import build_assembly_schedule, select_assembly_schedule
 from homedesign.dependencies import Outcome
-from homedesign.estimating import build_estimate, select_estimate
+from homedesign.estimating import EstimatingSettings, build_estimate, select_estimate
 from homedesign.geometry import build_mesh3d, build_plan2d, select_mesh3d, select_plan2d
 from homedesign.model import canonical_json, canonical_snapshot, validate_bytes
 from homedesign.model.schema import Snapshot
@@ -159,17 +159,23 @@ def check_revision(api, pid: str, rev: str) -> RevisionView:
     assert keys == sorted(keys, key=lambda k: k.encode("utf-16-be")) and len(set(keys)) == len(keys)
     for li in estimate["line_items"]:
         assert li["quantity_unit"] == {"connection": "each", "assembly": "m2"}.get(li["kind"], "m")
-        assert (li["amount_minor"] is None) == (li["unit_price_minor"] is None) == (not li["priced"])
-    assert estimate["assumptions"] == schedule["assumptions"] + assemblies["assumptions"]
-    priced = [li for li in estimate["line_items"] if li["priced"]]
-    coverage = "none" if not priced else "complete" if len(priced) == len(estimate["line_items"]) else "partial"
-    assert estimate["coverage"] == coverage
-    assert (estimate_env["status"] == "UNAVAILABLE") == (coverage == "none")
-    if coverage == "complete":
-        assert estimate["totals"]["grand_total_minor"] == sum(li["amount_minor"] for li in priced)
+        for part in (li["material"], li["labor"]):  # EST-002 §7: a missing part is null throughout, never 0
+            assert (part["status"] == "priced") == (part["low_minor"] is not None) == (part["unit_low_minor"] is not None)
+            if part["status"] == "missing":
+                assert set(v for k, v in part.items() if k != "status") == {None}
+        assert li["priced"] == (li["material"]["status"] == "priced" and li["labor"]["status"] != "missing")
+    assert estimate["assumptions"] == [{"code": "FRAME_AND_WALLS_ONLY", "message": estimate["scope"]["label"]}] + schedule["assumptions"] + assemblies["assumptions"]
+    categories = estimate["categories"]
+    assert [c["category"] for c in categories] == ["materials", "labor", "subcontractors", "site_work", "permits", "contingency"]
+    complete = all(c["status"] != "missing" for c in categories)
+    assert estimate["coverage"] in (("complete",) if complete else ("none", "partial"))
+    assert (estimate_env["status"] == "UNAVAILABLE") == (estimate["coverage"] == "none")
+    if complete:  # the total is the categories' sums (EST-002 §10.2)
+        priced_categories = [c for c in categories if c["status"] == "priced"]
+        assert estimate["totals"] == {"low_minor": sum(c["low_minor"] for c in priced_categories), "high_minor": sum(c["high_minor"] for c in priced_categories)}
     else:
-        assert estimate["totals"]["grand_total_minor"] is None  # never 0 for missing prices
-        assert "COST_INPUTS_MISSING" in [w["code"] for w in estimate_env["warnings"]]
+        assert estimate["totals"] is None  # never 0, never a partial sum (D161)
+        assert estimate["missing"] and "COST_INPUTS_MISSING" in [w["code"] for w in estimate_env["warnings"]]
 
     check_fresh_build(api, pid, view)
     return view
@@ -187,7 +193,7 @@ def check_fresh_build(api, pid: str, view: RevisionView) -> None:
     with api.service.store.transaction() as tx:
         book = tx.get_price_book(pid)
     selection = select_estimate({"timber_schedule": Outcome("CURRENT", schedule), "assembly_schedule": Outcome("CURRENT", assemblies)})
-    status, estimate, warnings = build_estimate(selection["timber_schedule"], selection["assembly_schedule"], book)
+    status, estimate, warnings = build_estimate(selection["timber_schedule"], selection["assembly_schedule"], book, EstimatingSettings.from_env().price_table())
     fresh = {
         "plan2d": build_plan2d(select_plan2d(snapshot)),
         "mesh3d": build_mesh3d(select_mesh3d(snapshot)),

@@ -335,8 +335,8 @@ def test_two_revisions_with_equal_selections_have_equal_fingerprints(store):
 def test_reuse_lookup_never_crosses_projects(store):
     """§7.2: a row with the very fingerprint another project needs is never returned to it.
 
-    An estimate without a price book selects only the schedule's aggregates, which carry no IDs, so two
-    created houses share that fingerprint, and the second project must still derive its own row.
+    An estimate without a price book selects only the schedule's aggregates, which carry no IDs, and the same price
+    table, so two created houses share that fingerprint, and the second project must still derive its own row.
     """
     svc, a = house(store)  # its first estimate row, without a book, was stored at T0
     created_b = svc.create_project({"command_id": "00000000-0000-4000-8000-00000000000b", "type": "CreateReferenceProject", "args": {}},
@@ -346,7 +346,7 @@ def test_reuse_lookup_never_crosses_projects(store):
     with store.transaction() as tx:
         rows_a = tx.get_artifacts(svc.get_project(a)["head_revision_id"], "preliminary_estimate")
     assert estimate_b["input_fingerprint"] in {r.input_fingerprint for r in rows_a}  # the shared fingerprint
-    assert (estimate_b["status"], estimate_b["generated_at"]) == ("UNAVAILABLE", "2026-11-19T12:05:00.000000Z")  # derived, not copied
+    assert (estimate_b["status"], estimate_b["generated_at"]) == ("CURRENT", "2026-11-19T12:05:00.000000Z")  # derived, not copied (partial on the test table)
     with store.transaction() as tx:
         for kind in TYPES:
             for row in tx.get_artifacts(svc.get_project(a)["head_revision_id"], kind):

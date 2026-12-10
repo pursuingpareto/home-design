@@ -104,7 +104,7 @@ test("connection type: joist-beam to Joist hanger updates the schedule, the esti
     await prices.getByLabel(label).fill(price);
   }
   await prices.getByRole("button", { name: "Save prices" }).click();
-  await expect(page.getByTestId("estimate-coverage")).toContainText("complete");
+  await expect(page.getByTestId("estimate-coverage")).toContainText("Your prices: E2E quote"); // partial: subcontractors (EST-002 §15.1)
   await prices.getByRole("button", { name: "Close" }).click();
 
   await tab(page, "Connections");
@@ -122,7 +122,8 @@ test("connection type: joist-beam to Joist hanger updates the schedule, the esti
   await expect(page.getByTestId("schedule-connection-types")).toContainText("Joist hanger. Representational only: no capacity, sizes, or fasteners.");
   const line = page.getByTestId("estimate").locator('tr[data-key="connection.JOIST_HANGER"]');
   await expect(line).toContainText("60 each");
-  await expect(line).toContainText("Not priced");
+  await expect(line).toContainText("$10.00–$20.00 each"); // the test table's row (EST-002 §6.3), not "your price"
+  await expect(line).not.toContainText("your price");
   await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
   await page.getByTestId("connection-pricing-note").getByRole("button", { name: "Set unit prices" }).click();
   await expect(page.getByTestId("price-book-form").locator('tr[data-key="connection.HOUSED_DOVETAIL"]')).toContainText("unused");

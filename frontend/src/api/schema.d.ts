@@ -130,7 +130,7 @@ export interface paths {
         };
         /** The current price book, or null */
         get: operations["getPriceBook"];
-        /** Set a new price-book version (artifacts.md §8.2) */
+        /** Set a new price-book version: the owner's overrides, format 2 only (artifacts.md §8.2; EST-002 §7.3) */
         put: operations["setPriceBook"];
         post?: never;
         delete?: never;
@@ -382,6 +382,47 @@ export interface components {
             /** Requests Per Hour */
             requests_per_hour: number | null;
         };
+        /** AllowanceEntry */
+        AllowanceEntry: {
+            /** High Minor */
+            high_minor: number;
+            /** Low Minor */
+            low_minor: number;
+            /**
+             * Source
+             * @default null
+             */
+            source: string | null;
+        };
+        /** AllowanceExcluded */
+        AllowanceExcluded: {
+            /**
+             * Excluded
+             * @description The owner's reason, not empty (D136).
+             */
+            excluded: string;
+        };
+        /**
+         * Allowances
+         * @description Per category, an entered range or an exclusion with a reason; an absent category takes the table's row (§8).
+         */
+        Allowances: {
+            /**
+             * Permits
+             * @default null
+             */
+            permits: (components["schemas"]["AllowanceEntry"] | components["schemas"]["AllowanceExcluded"]) | null;
+            /**
+             * Site Work
+             * @default null
+             */
+            site_work: (components["schemas"]["AllowanceEntry"] | components["schemas"]["AllowanceExcluded"]) | null;
+            /**
+             * Subcontractors
+             * @default null
+             */
+            subcontractors: (components["schemas"]["AllowanceEntry"] | components["schemas"]["AllowanceExcluded"]) | null;
+        };
         /** AnalysisTable */
         AnalysisTable: {
             /** Source */
@@ -522,8 +563,6 @@ export interface components {
          * @description One line per definition and layer in use, the framing layer's fill included (D070, D082; ART-003 §7.1).
          */
         AssemblyLine: {
-            /** Amount Minor */
-            amount_minor: number | null;
             /** Assembly Label */
             assembly_label: string;
             /** Key */
@@ -533,6 +572,7 @@ export interface components {
              * @enum {string}
              */
             kind: "assembly";
+            labor: components["schemas"]["Part"];
             /** Layer */
             layer: string;
             /**
@@ -540,6 +580,7 @@ export interface components {
              * @enum {string}
              */
             layer_function: "FINISH" | "SHEATHING" | "INSULATION" | "FRAMING";
+            material: components["schemas"]["Part"];
             /** Material Name */
             material_name: string;
             /** Priced */
@@ -551,8 +592,6 @@ export interface components {
             quantity_unit: "m2";
             /** Quantity Value */
             quantity_value: number;
-            /** Unit Price Minor */
-            unit_price_minor: number | null;
         };
         /**
          * AssemblyOpeningRow
@@ -803,6 +842,45 @@ export interface components {
              * @enum {string}
              */
             family: "traditional" | "engineered";
+        };
+        /**
+         * Category
+         * @description One of FR-08's six (§10.1): ``priced`` (low and high), ``excluded`` (with the reason), or ``missing``.
+         *
+         *     Allowances carry D159's description and, when priced, where the range came from; the contingency carries its
+         *     rate in basis points whenever it is known, even when missing for want of a complete subtotal (§9).
+         */
+        Category: {
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "materials" | "labor" | "subcontractors" | "site_work" | "permits" | "contingency";
+            /** Description */
+            description: string | null;
+            /** From */
+            from: ("override" | "table") | null;
+            /** High Bp */
+            high_bp: number | null;
+            /** High Minor */
+            high_minor: number | null;
+            /** Low Bp */
+            low_bp: number | null;
+            /** Low Minor */
+            low_minor: number | null;
+            /** Reason */
+            reason: string | null;
+            /** Region */
+            region: string | null;
+            /** Source */
+            source: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "priced" | "excluded" | "missing";
         };
         /** ChecksBasis */
         ChecksBasis: {
@@ -1081,8 +1159,6 @@ export interface components {
         };
         /** ConnectionLine */
         ConnectionLine: {
-            /** Amount Minor */
-            amount_minor: number | null;
             /**
              * Connection Type
              * @enum {string}
@@ -1095,6 +1171,8 @@ export interface components {
              * @enum {string}
              */
             kind: "connection";
+            labor: components["schemas"]["Part"];
+            material: components["schemas"]["Part"];
             /** Priced */
             priced: boolean;
             /**
@@ -1104,8 +1182,6 @@ export interface components {
             quantity_unit: "each";
             /** Quantity Value */
             quantity_value: number;
-            /** Unit Price Minor */
-            unit_price_minor: number | null;
         };
         /** ConnectionRef */
         ConnectionRef: {
@@ -1129,6 +1205,21 @@ export interface components {
              * @enum {string}
              */
             junction_class: "post-beam" | "post-sill" | "brace" | "joist-beam" | "rafter-peak" | "rafter-foot" | "purlin-rafter";
+        };
+        /** ContingencyOverride */
+        ContingencyOverride: {
+            /** High Bp */
+            high_bp: number;
+            /**
+             * Low Bp
+             * @description Basis points: 1000 is 10%.
+             */
+            low_bp: number;
+            /**
+             * Source
+             * @default null
+             */
+            source: string | null;
         };
         /**
          * CreateProjectRequest
@@ -1548,6 +1639,14 @@ export interface components {
             /** Id */
             id?: string;
         };
+        /** LaborExcluded */
+        LaborExcluded: {
+            /**
+             * Reason
+             * @description Not empty, for example "owner-builder: our own labor" (D160).
+             */
+            reason: string;
+        };
         /**
          * Layer
          * @description One layer of an assembly definition, embedded in it (D074). Only the FRAMING layer has ``framing``.
@@ -1589,6 +1688,39 @@ export interface components {
             thickness_m: number;
             /** Volume M3 */
             volume_m3: number;
+        };
+        /**
+         * VS-01 price book, as stored (artifacts.md §8.2; D162)
+         * @description A VS-01 book as stored (no ``format``): each row is read as a material price of zero width (D162).
+         *
+         *     Never accepted by the route; stored versions are never rewritten.
+         */
+        LegacyPriceBook: {
+            /** As Of */
+            as_of: string;
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "USD";
+            /** Geography */
+            geography: string;
+            /** Rows */
+            rows: components["schemas"]["LegacyPriceRow"][];
+            /** Source */
+            source: string;
+        };
+        /** LegacyPriceRow */
+        LegacyPriceRow: {
+            /** Key */
+            key: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "m" | "each" | "m2";
+            /** Unit Price Minor */
+            unit_price_minor: number;
         };
         /** Level */
         Level: {
@@ -1981,6 +2113,33 @@ export interface components {
             /** Layer */
             layer: string;
         };
+        /**
+         * MissingItem
+         * @description One missing item, for ALT-001's data readiness list and the browser's words (§10.3).
+         */
+        MissingItem: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "materials" | "labor" | "subcontractors" | "site_work" | "permits" | "contingency";
+            /** Key */
+            key: string | null;
+            /** Part */
+            part: ("material" | "labor") | null;
+            /** Text */
+            text: string;
+        };
+        /**
+         * MoneyRange
+         * @description USD cents per unit, ``low_minor <= high_minor``; a point price is a range of zero width (D136).
+         */
+        MoneyRange: {
+            /** High Minor */
+            high_minor: number;
+            /** Low Minor */
+            low_minor: number;
+        };
         /** NoArgs */
         NoArgs: Record<string, never>;
         /** NotCheckedTopic */
@@ -2036,6 +2195,71 @@ export interface components {
              * @enum {string}
              */
             opening_kind: "WINDOW" | "DOOR";
+        };
+        /**
+         * OverrideRow
+         * @description Replaces only the parts it gives (D136); ``source`` and ``as_of`` fall back to the book's.
+         */
+        OverrideRow: {
+            /**
+             * As Of
+             * @default null
+             */
+            as_of: string | null;
+            /** Key */
+            key: string;
+            /**
+             * Labor
+             * @default null
+             */
+            labor: (components["schemas"]["MoneyRange"] | "included") | null;
+            /** @default null */
+            material: components["schemas"]["MoneyRange"] | null;
+            /**
+             * Note
+             * @default null
+             */
+            note: string | null;
+            /**
+             * Source
+             * @default null
+             */
+            source: string | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "m" | "each" | "m2";
+        };
+        /**
+         * Part
+         * @description A line's material or labor (§7.1): ``priced`` with its unit and amount ranges; ``included`` (labor in the
+         *     material price); ``excluded`` (labor, D160, with the reason); or ``missing`` (every other field null, never 0).
+         */
+        Part: {
+            /** As Of */
+            as_of: string | null;
+            /** From */
+            from: ("override" | "table") | null;
+            /** High Minor */
+            high_minor: number | null;
+            /** Low Minor */
+            low_minor: number | null;
+            /** Reason */
+            reason: string | null;
+            /** Region */
+            region: string | null;
+            /** Source */
+            source: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "priced" | "included" | "excluded" | "missing";
+            /** Unit High Minor */
+            unit_high_minor: number | null;
+            /** Unit Low Minor */
+            unit_low_minor: number | null;
         };
         /** PathFigure */
         PathFigure: {
@@ -2233,17 +2457,26 @@ export interface components {
         PreliminaryEstimatePayload: {
             /** Assumptions */
             assumptions: components["schemas"]["Assumption"][];
+            /** Categories */
+            categories: components["schemas"]["Category"][];
             /**
              * Coverage
              * @enum {string}
              */
             coverage: "none" | "partial" | "complete";
-            /** Currency */
-            currency: "USD" | null;
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "USD";
             /** Line Items */
             line_items: (components["schemas"]["TimberLine"] | components["schemas"]["ConnectionLine"] | components["schemas"]["AssemblyLine"] | components["schemas"]["WallFramingLine"])[];
+            /** Missing */
+            missing: components["schemas"]["MissingItem"][];
             price_book: components["schemas"]["PriceBookInfo"] | null;
-            totals: components["schemas"]["Totals"];
+            price_table: components["schemas"]["PriceTableInfo"];
+            scope: components["schemas"]["Scope"];
+            totals: components["schemas"]["Range"] | null;
         };
         /** PreviewResponse */
         PreviewResponse: {
@@ -2309,20 +2542,37 @@ export interface components {
         };
         /**
          * Price book (artifacts.md §8.2)
-         * @description A project's price book as submitted (book-level metadata, artifacts.md §8.2).
+         * @description A project's price book as submitted: the owner's overrides (artifacts.md §8.2; EST-002 §7.3).
          */
         PriceBook: {
+            /**
+             * @default {
+             *       "permits": null,
+             *       "site_work": null,
+             *       "subcontractors": null
+             *     }
+             */
+            allowances: components["schemas"]["Allowances"];
             /** As Of */
             as_of: string;
+            /** @default null */
+            contingency: components["schemas"]["ContingencyOverride"] | null;
             /**
              * Currency
              * @constant
              */
             currency: "USD";
+            /**
+             * Format
+             * @constant
+             */
+            format: 2;
             /** Geography */
             geography: string;
+            /** @default null */
+            labor_excluded: components["schemas"]["LaborExcluded"] | null;
             /** Rows */
-            rows: components["schemas"]["PriceRow"][];
+            rows: components["schemas"]["OverrideRow"][];
             /** Source */
             source: string;
         };
@@ -2331,10 +2581,10 @@ export interface components {
             /** As Of */
             as_of: string;
             /**
-             * Currency
-             * @constant
+             * Format
+             * @enum {integer}
              */
-            currency: "USD";
+            format: 1 | 2;
             /** Geography */
             geography: string;
             /** Price Book Id */
@@ -2357,17 +2607,20 @@ export interface components {
             /** Version */
             version: number;
         };
-        /** PriceRow */
-        PriceRow: {
-            /** Key */
-            key: string;
-            /**
-             * Unit
-             * @enum {string}
-             */
-            unit: "m" | "each" | "m2";
-            /** Unit Price Minor */
-            unit_price_minor: number;
+        /** PriceTableInfo */
+        PriceTableInfo: {
+            /** As Of */
+            as_of: string;
+            /** Region */
+            region: string;
+            /** Source */
+            source: string;
+            /** Table */
+            table: string;
+            /** Test Values */
+            test_values: boolean;
+            /** Version */
+            version: string;
         };
         /** ProjectList */
         ProjectList: {
@@ -2551,6 +2804,13 @@ export interface components {
              */
             revision_id: string;
         };
+        /** Range */
+        Range: {
+            /** High Minor */
+            high_minor: number;
+            /** Low Minor */
+            low_minor: number;
+        };
         /**
          * RejectProposalRequest
          * @description An empty object (API-002 §7.3).
@@ -2719,6 +2979,16 @@ export interface components {
              * @constant
              */
             length: "m";
+        };
+        /** Scope */
+        Scope: {
+            /**
+             * Label
+             * @constant
+             */
+            label: "Frame and walls only: not the cost of a whole house";
+            /** Not Included */
+            not_included: string[];
         };
         /** Section */
         Section: {
@@ -3215,7 +3485,8 @@ export interface components {
         };
         /** StoredPriceBook */
         StoredPriceBook: {
-            book: components["schemas"]["PriceBook"];
+            /** Book */
+            book: components["schemas"]["PriceBook"] | components["schemas"]["LegacyPriceBook"];
             /** Price Book Id */
             price_book_id: string;
             /** Set At */
@@ -3355,8 +3626,6 @@ export interface components {
         };
         /** TimberLine */
         TimberLine: {
-            /** Amount Minor */
-            amount_minor: number | null;
             /** Key */
             key: string;
             /**
@@ -3364,6 +3633,8 @@ export interface components {
              * @enum {string}
              */
             kind: "timber";
+            labor: components["schemas"]["Part"];
+            material: components["schemas"]["Part"];
             /** Nominal Section */
             nominal_section: string;
             /** Priced */
@@ -3380,8 +3651,6 @@ export interface components {
              * @enum {string}
              */
             role: "POST" | "BEAM" | "SILL" | "FLOOR_JOIST" | "PRINCIPAL_RAFTER" | "PURLIN" | "KNEE_BRACE";
-            /** Unit Price Minor */
-            unit_price_minor: number | null;
         };
         /** TimberMember */
         TimberMember: {
@@ -3439,15 +3708,6 @@ export interface components {
              *     }
              */
             units: components["schemas"]["ScheduleUnits"];
-        };
-        /** Totals */
-        Totals: {
-            /** Grand Total Minor */
-            grand_total_minor: number | null;
-            /** Priced Amount Minor */
-            priced_amount_minor: number | null;
-            /** Unpriced Line Count */
-            unpriced_line_count: number;
         };
         /** UnbalancedSnow */
         UnbalancedSnow: {
@@ -3571,8 +3831,6 @@ export interface components {
          * @description One line per wall framing kind and section in use, priced per meter, with its count beside (D070).
          */
         WallFramingLine: {
-            /** Amount Minor */
-            amount_minor: number | null;
             /** Count */
             count: number;
             /** Key */
@@ -3582,6 +3840,8 @@ export interface components {
              * @enum {string}
              */
             kind: "wallframing";
+            labor: components["schemas"]["Part"];
+            material: components["schemas"]["Part"];
             /** Nominal Section */
             nominal_section: string;
             /**
@@ -3598,8 +3858,6 @@ export interface components {
             quantity_unit: "m";
             /** Quantity Value */
             quantity_value: number;
-            /** Unit Price Minor */
-            unit_price_minor: number | null;
         };
         /**
          * WallFramingPiece
@@ -4385,7 +4643,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        /** @description The price book. */
+        /** @description The price book, format 2. A VS-01 book (no format) is refused. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PriceBook"];

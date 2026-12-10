@@ -12,7 +12,7 @@
 - `timber`: deterministic member generation and stable generation keys. Rules live in a registry keyed by `generation_rule_version`; each rule provides `generate` and `conformance`. Model validation reaches a rule only through the registry, `timber` depends only on model types, and the model module contains no rule logic. New rule versions are added by registration ([TIMBER-001](../implementation/tasks/TIMBER-001.md) §6, §10 item 5).
 - `geometry`: derive 2D/3D render data from semantic snapshots; never mutate authoritative model.
 - `dependencies`: preview impacted outputs, invalidate, schedule, and track artifact freshness.
-- `estimating`: preliminary quantities and cost using explicit dated price inputs.
+- `estimating`: preliminary cost by category from the price table and the owner's overrides: materials and labor per line, allowances, contingency, low–high ranges, and a total only when nothing is missing ([EST-002](../implementation/tasks/EST-002.md); artifacts.md §8). It owns the price tables (`estimating/data/`, chosen by `HOMEDESIGN_ESTIMATING_TABLES`) and the price book's validation.
 - `ai`: produces typed proposed operations; has no direct persistence access. The engine interface, the outcome and repair loop over `run_steps`, the context, the scripted engine and the Anthropic adapter, configuration, and limits are specified in [ai-proposals.md](ai-proposals.md) (§1–§6, [AI-001](../implementation/tasks/AI-001.md)). It imports nothing from `project`, `api`, or `dependencies`.
 
 No module may write another module's private tables. Cross-module communication uses typed calls or durable events; one application-level command handler owns transactions.
@@ -193,8 +193,8 @@ All routes are under `/api/v1` and require authentication ([API-001](../implemen
 | `GET /api/v1/projects/{id}/revisions/{rev}` | Immutable semantic snapshot | 200 |
 | `GET /api/v1/projects/{id}/artifacts?revision_id=...` | Artifact status manifest (head when omitted) | 200 |
 | `GET /api/v1/projects/{id}/artifacts/{type}?revision_id=...` | Derived 2D, 3D, schedule, or estimate | see below |
-| `PUT /api/v1/projects/{id}/price-book` | Set a new price-book version ([artifacts.md §8.2](artifacts.md#82-price-book)) | 201 `{price_book_id, version, set_at}` |
-| `GET /api/v1/projects/{id}/price-book` | Current price book | 200 `{price_book: {...} \| null}` |
+| `PUT /api/v1/projects/{id}/price-book` | Set a new price-book version: the owner's overrides, body `PriceBook` in `format` 2 (rows with optional material and labor ranges, allowances entered or excluded, a contingency, `labor_excluded`); a VS-01 book (no `format`) is refused with 422 ([artifacts.md §8.2](artifacts.md#82-price-book-the-owners-overrides); EST-002 §7.3) | 201 `{price_book_id, version, set_at}` |
+| `GET /api/v1/projects/{id}/price-book` | Current price book, as stored: `format` 2, or a stored VS-01 book (`LegacyPriceBook`, read as material prices, D162) | 200 `{price_book: {...} \| null}` |
 | `POST /api/v1/projects/{id}/proposals` | Ask the AI for a proposal `{request_key, request_text, follows_proposal_id?}` (VS-03) | 201 the record, whatever its outcome; 200 for a retry (`"replayed": true`) |
 | `GET /api/v1/projects/{id}/proposals?limit=&before=` | Proposal summaries, newest first | 200 `{proposals: [...], next_before}` |
 | `GET /api/v1/projects/{id}/proposals/{pid}` | A proposal record with its derived status | 200 |

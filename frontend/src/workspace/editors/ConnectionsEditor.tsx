@@ -110,8 +110,8 @@ export function ConnectionsEditor({ projectId, snapshot, flow, onOpenPrices }: E
         ))}
       </ul>
       <p className="hint" data-testid="connection-pricing-note">
-        Connections are priced by type (for example <code>connection.PEGGED_MORTISE_TENON</code>). After a class changes type, the new type's line is unpriced until you price it, and
-        the old type's row may become unused.{" "}
+        Connections are priced by type (for example <code>connection.PEGGED_MORTISE_TENON</code>). After a class changes type, the new type's line takes the price table's prices, or reads
+        "Missing information" until you price it, and the old type's row may become unused.{" "}
         {onOpenPrices && (
           <button type="button" className="link" onClick={onOpenPrices}>
             Set unit prices

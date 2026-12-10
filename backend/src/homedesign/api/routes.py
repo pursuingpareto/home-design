@@ -252,9 +252,9 @@ async def get_artifact(request: Request, project_id: str, artifact_type: str, re
     "/projects/{project_id}/price-book",
     status_code=201,
     operation_id="setPriceBook",
-    summary="Set a new price-book version (artifacts.md §8.2)",
+    summary="Set a new price-book version: the owner's overrides, format 2 only (artifacts.md §8.2; EST-002 §7.3)",
     responses={201: {"model": PriceBookSet, "description": "The new version."}, **_errors(401, 404, 415, 422)},
-    openapi_extra=_body("PriceBook", "The price book."),
+    openapi_extra=_body("PriceBook", "The price book, format 2. A VS-01 book (no format) is refused."),
 )
 async def set_price_book(request: Request, project_id: str) -> Response:
     actor = await _owner(request, project_id)

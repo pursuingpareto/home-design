@@ -5,7 +5,7 @@ Python backend for the Home Design Platform. It contains:
 - the `timber` module ([TIMBER-001](../docs/implementation/tasks/TIMBER-001.md), [TIMBER-002](../docs/implementation/tasks/TIMBER-002.md));
 - the `assemblies` module: the wall rule `vs02b-walls-1` and the template's assembly definitions ([ASM-001](../docs/implementation/tasks/ASM-001.md));
 - the `project` module ([MODEL-004](../docs/implementation/tasks/MODEL-004.md));
-- the artifact, geometry, and estimating modules ([ART-001](../docs/implementation/tasks/ART-001.md), [GEOM-001](../docs/implementation/tasks/GEOM-001.md), [EST-001](../docs/implementation/tasks/EST-001.md));
+- the artifact, geometry, and estimating modules ([ART-001](../docs/implementation/tasks/ART-001.md), [GEOM-001](../docs/implementation/tasks/GEOM-001.md), [EST-001](../docs/implementation/tasks/EST-001.md)); the estimate's cost by category and its price tables ([EST-002](../docs/implementation/tasks/EST-002.md)), with `HOMEDESIGN_ESTIMATING_TABLES` `real` by default and `test` in `scripts/dev.sh`, CI, and the tests;
 - the `site` module: the private site's one site-load lookup, with the ASCE Hazard Tool and USGS adapters and offline stand-ins ([SITE-001](../docs/implementation/tasks/SITE-001.md), [analysis.md](../docs/architecture/analysis.md) §2); off unless `HOMEDESIGN_SITE_SNOW` and `HOMEDESIGN_SITE_ELEVATION` are set (`scripts/dev.sh` uses the stand-ins); its tests replay fixtures and never use the network;
 - the `analysis` module: ASCE 7-22 gravity loads and NDS 2024 member checks, the `structural_checks` artifact, and its design-value and dead-load tables ([ANL-001](../docs/implementation/tasks/ANL-001.md), [analysis.md](../docs/architecture/analysis.md) §3–§8); `HOMEDESIGN_ANALYSIS_TABLES` is `real` by default and `test` in `scripts/dev.sh`, CI, and the tests;
 - the HTTP API ([API-001](../docs/implementation/tasks/API-001.md)).
@@ -119,7 +119,7 @@ else:
 | `src/homedesign/model/jcs.py`, `canonical.py` | RFC 8785 and snapshot fingerprints |
 | `src/homedesign/model/strict_json.py`, `paths.py` | Strict parser and D036 path rendering |
 | `src/homedesign/model/commands/` | Typed commands: envelopes, `propose`/`propose_create`, D041 minting, diff and classification, packaged template |
-| `src/homedesign/estimating/` | Price-book model and validation, `preliminary_estimate` builder, exact half-even money rounding (EST-001) |
+| `src/homedesign/estimating/` | The price tables (`data/`, real and test) and their setting, the price book (the owner's overrides) and its validation, the `preliminary_estimate` builder (cost by category), exact half-even money rounding (EST-001, EST-002) |
 | `src/homedesign/geometry/` | `plan2d` and `mesh3d` builders and payload models (GEOM-001) |
 | `src/homedesign/dependencies/` | Artifact registry, envelope and manifest, `ArtifactService` (derive after commit, lazy recompute, status) |
 | `src/homedesign/api/` | FastAPI app factory, routes, strict bodies, error envelope, request IDs, settings, development authentication (API-001) |

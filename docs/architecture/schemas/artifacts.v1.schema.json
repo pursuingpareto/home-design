@@ -1,5 +1,120 @@
 {
   "$defs": {
+    "AllowanceEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "high_minor": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "High Minor",
+          "type": "integer"
+        },
+        "low_minor": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "Low Minor",
+          "type": "integer"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        }
+      },
+      "required": [
+        "low_minor",
+        "high_minor"
+      ],
+      "title": "AllowanceEntry",
+      "type": "object"
+    },
+    "AllowanceExcluded": {
+      "additionalProperties": false,
+      "properties": {
+        "excluded": {
+          "description": "The owner's reason, not empty (D136).",
+          "title": "Excluded",
+          "type": "string"
+        }
+      },
+      "required": [
+        "excluded"
+      ],
+      "title": "AllowanceExcluded",
+      "type": "object"
+    },
+    "Allowances": {
+      "additionalProperties": false,
+      "description": "Per category, an entered range or an exclusion with a reason; an absent category takes the table's row (§8).",
+      "properties": {
+        "permits": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllowanceEntry"
+                },
+                {
+                  "$ref": "#/$defs/AllowanceExcluded"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Permits"
+        },
+        "site_work": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllowanceEntry"
+                },
+                {
+                  "$ref": "#/$defs/AllowanceExcluded"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Site Work"
+        },
+        "subcontractors": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllowanceEntry"
+                },
+                {
+                  "$ref": "#/$defs/AllowanceExcluded"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subcontractors"
+        }
+      },
+      "title": "Allowances",
+      "type": "object"
+    },
     "AnalysisTable": {
       "additionalProperties": false,
       "properties": {
@@ -246,19 +361,6 @@
       "additionalProperties": false,
       "description": "One line per definition and layer in use, the framing layer's fill included (D070, D082; ART-003 §7.1).",
       "properties": {
-        "amount_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Amount Minor"
-        },
         "assembly_label": {
           "title": "Assembly Label",
           "type": "string"
@@ -271,6 +373,9 @@
           "const": "assembly",
           "title": "Kind",
           "type": "string"
+        },
+        "labor": {
+          "$ref": "#/$defs/Part"
         },
         "layer": {
           "title": "Layer",
@@ -285,6 +390,9 @@
           ],
           "title": "Layer Function",
           "type": "string"
+        },
+        "material": {
+          "$ref": "#/$defs/Part"
         },
         "material_name": {
           "title": "Material Name",
@@ -302,33 +410,20 @@
         "quantity_value": {
           "title": "Quantity Value",
           "type": "number"
-        },
-        "unit_price_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Unit Price Minor"
         }
       },
       "required": [
-        "kind",
         "key",
+        "material",
+        "labor",
+        "priced",
+        "kind",
         "assembly_label",
         "layer",
         "layer_function",
         "material_name",
         "quantity_value",
-        "quantity_unit",
-        "unit_price_minor",
-        "amount_minor",
-        "priced"
+        "quantity_unit"
       ],
       "title": "AssemblyLine",
       "type": "object"
@@ -815,6 +910,171 @@
         "description"
       ],
       "title": "CatalogType",
+      "type": "object"
+    },
+    "Category": {
+      "additionalProperties": false,
+      "description": "One of FR-08's six (§10.1): ``priced`` (low and high), ``excluded`` (with the reason), or ``missing``.\n\nAllowances carry D159's description and, when priced, where the range came from; the contingency carries its\nrate in basis points whenever it is known, even when missing for want of a complete subtotal (§9).",
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "As Of"
+        },
+        "category": {
+          "enum": [
+            "materials",
+            "labor",
+            "subcontractors",
+            "site_work",
+            "permits",
+            "contingency"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "enum": [
+                "override",
+                "table"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From"
+        },
+        "high_bp": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "High Bp"
+        },
+        "high_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "High Minor"
+        },
+        "low_bp": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Low Bp"
+        },
+        "low_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Low Minor"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Region"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source"
+        },
+        "status": {
+          "enum": [
+            "priced",
+            "excluded",
+            "missing"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "status",
+        "low_minor",
+        "high_minor",
+        "reason",
+        "description",
+        "from",
+        "source",
+        "as_of",
+        "region",
+        "low_bp",
+        "high_bp"
+      ],
+      "title": "Category",
       "type": "object"
     },
     "ChecksBasis": {
@@ -1308,19 +1568,6 @@
     "ConnectionLine": {
       "additionalProperties": false,
       "properties": {
-        "amount_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Amount Minor"
-        },
         "connection_type": {
           "enum": [
             "PEGGED_MORTISE_TENON",
@@ -1341,6 +1588,12 @@
           "title": "Kind",
           "type": "string"
         },
+        "labor": {
+          "$ref": "#/$defs/Part"
+        },
+        "material": {
+          "$ref": "#/$defs/Part"
+        },
         "priced": {
           "title": "Priced",
           "type": "boolean"
@@ -1355,32 +1608,55 @@
           "le": 9007199254740991,
           "title": "Quantity Value",
           "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "material",
+        "labor",
+        "priced",
+        "kind",
+        "connection_type",
+        "quantity_value",
+        "quantity_unit"
+      ],
+      "title": "ConnectionLine",
+      "type": "object"
+    },
+    "ContingencyOverride": {
+      "additionalProperties": false,
+      "properties": {
+        "high_bp": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "High Bp",
+          "type": "integer"
         },
-        "unit_price_minor": {
+        "low_bp": {
+          "description": "Basis points: 1000 is 10%.",
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "Low Bp",
+          "type": "integer"
+        },
+        "source": {
           "anyOf": [
             {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
+              "type": "string"
             },
             {
               "type": "null"
             }
           ],
-          "title": "Unit Price Minor"
+          "default": null,
+          "title": "Source"
         }
       },
       "required": [
-        "kind",
-        "key",
-        "connection_type",
-        "quantity_value",
-        "quantity_unit",
-        "unit_price_minor",
-        "amount_minor",
-        "priced"
+        "low_bp",
+        "high_bp"
       ],
-      "title": "ConnectionLine",
+      "title": "ContingencyOverride",
       "type": "object"
     },
     "DeadLoadUsed": {
@@ -1934,6 +2210,21 @@
       "title": "GoverningCheck",
       "type": "object"
     },
+    "LaborExcluded": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "description": "Not empty, for example \"owner-builder: our own labor\" (D160).",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "LaborExcluded",
+      "type": "object"
+    },
     "LayerAggregate": {
       "additionalProperties": false,
       "properties": {
@@ -1982,6 +2273,76 @@
         "volume_m3"
       ],
       "title": "LayerAggregate",
+      "type": "object"
+    },
+    "LegacyPriceBook": {
+      "additionalProperties": false,
+      "description": "A VS-01 book as stored (no ``format``): each row is read as a material price of zero width (D162).\n\nNever accepted by the route; stored versions are never rewritten.",
+      "properties": {
+        "as_of": {
+          "title": "As Of",
+          "type": "string"
+        },
+        "currency": {
+          "const": "USD",
+          "title": "Currency",
+          "type": "string"
+        },
+        "geography": {
+          "title": "Geography",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/LegacyPriceRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "currency",
+        "as_of",
+        "source",
+        "geography",
+        "rows"
+      ],
+      "title": "VS-01 price book, as stored (artifacts.md §8.2; D162)",
+      "type": "object"
+    },
+    "LegacyPriceRow": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "m",
+            "each",
+            "m2"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "unit_price_minor": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "Unit Price Minor",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "unit",
+        "unit_price_minor"
+      ],
+      "title": "LegacyPriceRow",
       "type": "object"
     },
     "Manifest": {
@@ -2840,6 +3201,86 @@
       "title": "MissingInput",
       "type": "object"
     },
+    "MissingItem": {
+      "additionalProperties": false,
+      "description": "One missing item, for ALT-001's data readiness list and the browser's words (§10.3).",
+      "properties": {
+        "category": {
+          "enum": [
+            "materials",
+            "labor",
+            "subcontractors",
+            "site_work",
+            "permits",
+            "contingency"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key"
+        },
+        "part": {
+          "anyOf": [
+            {
+              "enum": [
+                "material",
+                "labor"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Part"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "key",
+        "part",
+        "text"
+      ],
+      "title": "MissingItem",
+      "type": "object"
+    },
+    "MoneyRange": {
+      "additionalProperties": false,
+      "description": "USD cents per unit, ``low_minor <= high_minor``; a point price is a range of zero width (D136).",
+      "properties": {
+        "high_minor": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "High Minor",
+          "type": "integer"
+        },
+        "low_minor": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "Low Minor",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "low_minor",
+        "high_minor"
+      ],
+      "title": "MoneyRange",
+      "type": "object"
+    },
     "NotCheckedTopic": {
       "additionalProperties": false,
       "properties": {
@@ -2892,6 +3333,240 @@
         "area_m2"
       ],
       "title": "OpeningAggregate",
+      "type": "object"
+    },
+    "OverrideRow": {
+      "additionalProperties": false,
+      "description": "Replaces only the parts it gives (D136); ``source`` and ``as_of`` fall back to the book's.",
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "As Of"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "labor": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MoneyRange"
+                },
+                {
+                  "const": "included",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Labor"
+        },
+        "material": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MoneyRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "unit": {
+          "enum": [
+            "m",
+            "each",
+            "m2"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "unit"
+      ],
+      "title": "OverrideRow",
+      "type": "object"
+    },
+    "Part": {
+      "additionalProperties": false,
+      "description": "A line's material or labor (§7.1): ``priced`` with its unit and amount ranges; ``included`` (labor in the\nmaterial price); ``excluded`` (labor, D160, with the reason); or ``missing`` (every other field null, never 0).",
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "As Of"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "enum": [
+                "override",
+                "table"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From"
+        },
+        "high_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "High Minor"
+        },
+        "low_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Low Minor"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Region"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source"
+        },
+        "status": {
+          "enum": [
+            "priced",
+            "included",
+            "excluded",
+            "missing"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "unit_high_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unit High Minor"
+        },
+        "unit_low_minor": {
+          "anyOf": [
+            {
+              "ge": -9007199254740991,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unit Low Minor"
+        }
+      },
+      "required": [
+        "status",
+        "from",
+        "unit_low_minor",
+        "unit_high_minor",
+        "low_minor",
+        "high_minor",
+        "source",
+        "as_of",
+        "region",
+        "reason"
+      ],
+      "title": "Part",
       "type": "object"
     },
     "PathFigure": {
@@ -3534,6 +4209,13 @@
           "title": "Assumptions",
           "type": "array"
         },
+        "categories": {
+          "items": {
+            "$ref": "#/$defs/Category"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
         "coverage": {
           "enum": [
             "none",
@@ -3544,16 +4226,9 @@
           "type": "string"
         },
         "currency": {
-          "anyOf": [
-            {
-              "const": "USD",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Currency"
+          "const": "USD",
+          "title": "Currency",
+          "type": "string"
         },
         "line_items": {
           "items": {
@@ -3584,6 +4259,13 @@
           "title": "Line Items",
           "type": "array"
         },
+        "missing": {
+          "items": {
+            "$ref": "#/$defs/MissingItem"
+          },
+          "title": "Missing",
+          "type": "array"
+        },
         "price_book": {
           "anyOf": [
             {
@@ -3594,16 +4276,33 @@
             }
           ]
         },
+        "price_table": {
+          "$ref": "#/$defs/PriceTableInfo"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
         "totals": {
-          "$ref": "#/$defs/Totals"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Range"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
+        "scope",
         "coverage",
         "currency",
+        "price_table",
         "price_book",
         "line_items",
+        "categories",
         "totals",
+        "missing",
         "assumptions"
       ],
       "title": "preliminary_estimate payload (artifacts.md §8)",
@@ -3611,25 +4310,60 @@
     },
     "PriceBook": {
       "additionalProperties": false,
-      "description": "A project's price book as submitted (book-level metadata, artifacts.md §8.2).",
+      "description": "A project's price book as submitted: the owner's overrides (artifacts.md §8.2; EST-002 §7.3).",
       "properties": {
+        "allowances": {
+          "$ref": "#/$defs/Allowances",
+          "default": {
+            "permits": null,
+            "site_work": null,
+            "subcontractors": null
+          }
+        },
         "as_of": {
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
           "title": "As Of",
           "type": "string"
+        },
+        "contingency": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContingencyOverride"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "currency": {
           "const": "USD",
           "title": "Currency",
           "type": "string"
         },
+        "format": {
+          "const": 2,
+          "title": "Format",
+          "type": "integer"
+        },
         "geography": {
           "title": "Geography",
           "type": "string"
         },
+        "labor_excluded": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LaborExcluded"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "rows": {
           "items": {
-            "$ref": "#/$defs/PriceRow"
+            "$ref": "#/$defs/OverrideRow"
           },
           "title": "Rows",
           "type": "array"
@@ -3640,6 +4374,7 @@
         }
       },
       "required": [
+        "format",
         "currency",
         "as_of",
         "source",
@@ -3656,10 +4391,13 @@
           "title": "As Of",
           "type": "string"
         },
-        "currency": {
-          "const": "USD",
-          "title": "Currency",
-          "type": "string"
+        "format": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Format",
+          "type": "integer"
         },
         "geography": {
           "title": "Geography",
@@ -3682,7 +4420,7 @@
       "required": [
         "price_book_id",
         "price_book_version",
-        "currency",
+        "format",
         "as_of",
         "source",
         "geography"
@@ -3690,35 +4428,66 @@
       "title": "PriceBookInfo",
       "type": "object"
     },
-    "PriceRow": {
+    "PriceTableInfo": {
       "additionalProperties": false,
       "properties": {
-        "key": {
-          "title": "Key",
+        "as_of": {
+          "title": "As Of",
           "type": "string"
         },
-        "unit": {
-          "enum": [
-            "m",
-            "each",
-            "m2"
-          ],
-          "title": "Unit",
+        "region": {
+          "title": "Region",
           "type": "string"
         },
-        "unit_price_minor": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "table": {
+          "title": "Table",
+          "type": "string"
+        },
+        "test_values": {
+          "title": "Test Values",
+          "type": "boolean"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "table",
+        "version",
+        "test_values",
+        "region",
+        "source",
+        "as_of"
+      ],
+      "title": "PriceTableInfo",
+      "type": "object"
+    },
+    "Range": {
+      "additionalProperties": false,
+      "properties": {
+        "high_minor": {
           "ge": -9007199254740991,
           "le": 9007199254740991,
-          "title": "Unit Price Minor",
+          "title": "High Minor",
+          "type": "integer"
+        },
+        "low_minor": {
+          "ge": -9007199254740991,
+          "le": 9007199254740991,
+          "title": "Low Minor",
           "type": "integer"
         }
       },
       "required": [
-        "key",
-        "unit",
-        "unit_price_minor"
+        "low_minor",
+        "high_minor"
       ],
-      "title": "PriceRow",
+      "title": "Range",
       "type": "object"
     },
     "RoofPlan": {
@@ -3986,6 +4755,29 @@
         }
       },
       "title": "ScheduleUnits",
+      "type": "object"
+    },
+    "Scope": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "const": "Frame and walls only: not the cost of a whole house",
+          "title": "Label",
+          "type": "string"
+        },
+        "not_included": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Included",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "not_included"
+      ],
+      "title": "Scope",
       "type": "object"
     },
     "SnowBasis": {
@@ -4281,19 +5073,6 @@
     "TimberLine": {
       "additionalProperties": false,
       "properties": {
-        "amount_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Amount Minor"
-        },
         "key": {
           "title": "Key",
           "type": "string"
@@ -4302,6 +5081,12 @@
           "const": "timber",
           "title": "Kind",
           "type": "string"
+        },
+        "labor": {
+          "$ref": "#/$defs/Part"
+        },
+        "material": {
+          "$ref": "#/$defs/Part"
         },
         "nominal_section": {
           "title": "Nominal Section",
@@ -4332,31 +5117,18 @@
           ],
           "title": "Role",
           "type": "string"
-        },
-        "unit_price_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Unit Price Minor"
         }
       },
       "required": [
-        "kind",
         "key",
+        "material",
+        "labor",
+        "priced",
+        "kind",
         "role",
         "nominal_section",
         "quantity_value",
-        "quantity_unit",
-        "unit_price_minor",
-        "amount_minor",
-        "priced"
+        "quantity_unit"
       ],
       "title": "TimberLine",
       "type": "object"
@@ -4425,48 +5197,6 @@
         "connection_catalog"
       ],
       "title": "timber_schedule payload (artifacts.md §7)",
-      "type": "object"
-    },
-    "Totals": {
-      "additionalProperties": false,
-      "properties": {
-        "grand_total_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Grand Total Minor"
-        },
-        "priced_amount_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Priced Amount Minor"
-        },
-        "unpriced_line_count": {
-          "title": "Unpriced Line Count",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "priced_amount_minor",
-        "unpriced_line_count",
-        "grand_total_minor"
-      ],
-      "title": "Totals",
       "type": "object"
     },
     "UnbalancedSnow": {
@@ -4566,19 +5296,6 @@
       "additionalProperties": false,
       "description": "One line per wall framing kind and section in use, priced per meter, with its count beside (D070).",
       "properties": {
-        "amount_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Amount Minor"
-        },
         "count": {
           "ge": 1,
           "le": 9007199254740991,
@@ -4593,6 +5310,12 @@
           "const": "wallframing",
           "title": "Kind",
           "type": "string"
+        },
+        "labor": {
+          "$ref": "#/$defs/Part"
+        },
+        "material": {
+          "$ref": "#/$defs/Part"
         },
         "nominal_section": {
           "title": "Nominal Section",
@@ -4626,32 +5349,19 @@
         "quantity_value": {
           "title": "Quantity Value",
           "type": "number"
-        },
-        "unit_price_minor": {
-          "anyOf": [
-            {
-              "ge": -9007199254740991,
-              "le": 9007199254740991,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Unit Price Minor"
         }
       },
       "required": [
-        "kind",
         "key",
+        "material",
+        "labor",
+        "priced",
+        "kind",
         "piece_kind",
         "nominal_section",
         "count",
         "quantity_value",
-        "quantity_unit",
-        "unit_price_minor",
-        "amount_minor",
-        "priced"
+        "quantity_unit"
       ],
       "title": "WallFramingLine",
       "type": "object"
@@ -4866,6 +5576,6 @@
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Definitions for artifacts.md §2-3, generated from backend/src/homedesign/dependencies/envelope.py; do not edit by hand. Validate an envelope against #/$defs/ArtifactEnvelope, a manifest against #/$defs/Manifest, payloads against #/$defs/Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, and StructuralChecksPayload, and price books against #/$defs/PriceBook.",
+  "description": "Definitions for artifacts.md §2-3, generated from backend/src/homedesign/dependencies/envelope.py; do not edit by hand. Validate an envelope against #/$defs/ArtifactEnvelope, a manifest against #/$defs/Manifest, payloads against #/$defs/Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, and StructuralChecksPayload, and price books against #/$defs/PriceBook (a stored VS-01 book against #/$defs/LegacyPriceBook).",
   "title": "VS-01 artifact envelope and manifest (ART-001)"
 }

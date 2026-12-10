@@ -760,7 +760,7 @@ def test_staleness_on_site_and_table_changes(store):
     assert created.body()["artifact_statuses"]["structural_checks"] == "CURRENT"
     before, state, initial = fingerprints(svc, pid), history(svc, pid), statuses(svc, pid)
     others = [k for k in ARTIFACT_TYPES if k != "structural_checks"]
-    unchanged = {k: initial[k] for k in others}  # the estimate is UNAVAILABLE without a price book
+    unchanged = {k: initial[k] for k in others}  # the estimate reads no site (EST-002 §12.3)
 
     def changed(point: dict[str, float] | None, now=T0) -> dict[str, Any]:  # reads before, state, and unchanged as they are now
         if point is None:
