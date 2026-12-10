@@ -1,6 +1,6 @@
 # TEST-006 — Faster checks, none weaker
 
-**Status:** Drafted (2026-12-09); not agreed. Proposals 1–5 are routine; 6–8 are for the product owner, one at a time (§11).  
+**Status:** Agreed (2026-12-09); not implemented. The product owner approved every recommendation in one reply: routine items 1–5 together, and judgment items 6–8 as recommended ([D156](../../product/decisions/D156-no-pytest-xdist-yet.md) no pytest-xdist yet, [D157](../../product/decisions/D157-property-sequences-unchanged.md) the property sequences unchanged, [D158](../../product/decisions/D158-budgets-stay-on-pull-requests.md) the budgets stay on every pull request). Drafted the same day.  
 **Owner module:** tests and tooling only: `.github/workflows/ci.yml`, `scripts/check.sh`, `backend/tests/api_support.py` (item 4), a test of the split (§6.4), and, only if item 6 is approved, `backend/tests/conftest.py`, `backend/pyproject.toml`, and `backend/uv.lock`. No product code.  
 **Slice:** none. Tooling across slices; D127 left "making the full checks faster" to "a task of its own".  
 **Depends on:** [`ANL-001`](ANL-001.md) merged (PR #43). The measurements in §4 are on its head, `bf3de5d`, so they include `structural_checks`, which the property sequences now derive and check at every step. They are taken again on `main` before the implementation's pull request is opened (§10).  
@@ -285,7 +285,7 @@ What could move without touching a gate, if the product owner wants fewer minute
 
 ## 11. Proposals for approval
 
-**Routine** (they follow from TEST-001 §8, D127, and AGENTS.md's CI workflow, and change no check; they can be approved together; item 4 is test-only):
+**Routine** (they follow from TEST-001 §8, D127, and AGENTS.md's CI workflow, and change no check; they can be approved together; item 4 is test-only). **All five approved together (2026-12-09).**
 
 1. **Five backend jobs and a gate** (§5.1, §6): `backend-sequences`, `backend-proposals`, `backend-budgets`, `backend-services`, and `backend-tests` (everything else and the drift checks), each with D127's scope step; `backend` becomes the gate that needs all five and fails unless each succeeded; the ruleset is unchanged; `test_ci_workflow.py` guards the split.
 2. **`e2e` without `needs`** (§5.2): Playwright starts with the other jobs.
@@ -295,15 +295,15 @@ What could move without touching a gate, if the product owner wants fewer minute
 
 **Together, items 1–4:** CI from about 56 minutes to about **12** (estimated: the slowest backend job, `backend-proposals` at about 11 min, plus setup, with `e2e` beside it), and `scripts/check.sh`'s backend tests from about 42 minutes to under 20 locally (measured 19.6 with items 1 and 3 only, §5.3).
 
-**Your judgment** (one at a time, in this order):
+**Your judgment** (one at a time, in this order). **All three approved as recommended (2026-12-09), in one reply: [D156](../../product/decisions/D156-no-pytest-xdist-yet.md)–[D158](../../product/decisions/D158-budgets-stay-on-pull-requests.md).**
 
-6. **pytest-xdist** (§7; a new dev dependency).
+6. ~~**pytest-xdist**~~ **Approved as recommended: [D156](../../product/decisions/D156-no-pytest-xdist-yet.md)** (2026-12-09). (§7; a new dev dependency.)
    *Recommendation:* **not now.** After items 1–4 it would not shorten CI, whose slowest job is one property test, and would save an estimated 1–3 minutes locally, for a new dependency, per-worker databases, and a conftest-wide fix so Hypothesis's draws do not depend on which worker ran what.
    *Alternatives:* (a) approve it for `backend-tests`, `backend-services`, and `check.sh`; (b) approve it for local use only.
-7. **Cheaper property sequences** (§8; changes what a pull request checks).
+7. ~~**Cheaper property sequences**~~ **Approved as recommended, (a): [D157](../../product/decisions/D157-property-sequences-unchanged.md)** (2026-12-09). (§8; changes what a pull request checks.)
    *Recommendation:* **(a) keep them as they are**: 40 examples each, on every pull request. After items 1–4 the command sequences take about as long as the other jobs, so cutting them would take a minute or two off CI.
    *Alternatives:* (b) two shards of 20 per property, with one gate over both jobs' outcomes (the same number of examples, different ones); (c) 20 examples per pull request and 40 or 500 in a new scheduled run (weaker per pull request; the gates re-tuned); (d) shorter sequences (weaker).
-8. **The budgets off the per-pull-request path** (§9; conflicts with D063, "gated in CI").
+8. ~~**The budgets off the per-pull-request path**~~ **Approved as recommended: [D158](../../product/decisions/D158-budgets-stay-on-pull-requests.md)** (2026-12-09). (§9; conflicts with D063, "gated in CI".)
    *Recommendation:* **keep them on every pull request**, in their own job. After item 1 CI does not wait for them, so moving them saves no wall time, and a time regression would be found after its merge instead of on its pull request.
    *Alternatives:* (a) move only the five reported-only tests (D125's large houses, D121's worst create, D090's named wall case's commit and preview; 3.8 min of the full local run) to a scheduled or manual run, leaving every gate on pull requests; (b) move all of them to a scheduled run, which would change D063.
 
@@ -334,7 +334,7 @@ The drafting session's measurements and scripts are in the shared notes folder `
 - `junit_files.py`, `junit-bf3de5d.xml`, `durations-bf3de5d.txt`: the local run (§4.2, §4.3);
 - `probe_profile.py` (a `max_examples=6` Hypothesis profile) and `probe_memo.py` (counts repeated validations; with `PROBE_MEMO=1` it skips them), loaded with `PYTHONPATH=… pytest -p probe_profile -p probe_memo` (§4.4).
 
-Next: the product owner approves routine items 1–5 together and decides items 6, 7, and 8 one at a time; then implement `TEST-006` in its own session, after ANL-001 merges. Measure again on `main` first: ANL-001's fixes (§4.5) can move the figures.
+Next: implement `TEST-006` in its own session (all items decided, 2026-12-09: items 1–5 as written, no pytest-xdist, the sequences and budgets unchanged), after ANL-001 merges. Measure again on `main` first: ANL-001's fixes (§4.5) can move the figures.
 
 ## 15. Definition of done
 

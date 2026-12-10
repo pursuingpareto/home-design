@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D155. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D158. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -155,6 +155,9 @@
 - D153: [VS-04 the checks record the date a snow load was found](D153-vs04-snow-lookup-date-in-checks.md) — `structural_checks` records the UTC day of a found snow load and holds it in its fingerprint; missing or unsupported results show no date; refines SITE-001's fragment for this artifact (approved from ANL-001 proposal 7, 2026-12-09).
 - D154: [VS-04 real dead-load rows from public-domain sources now](D154-vs04-dead-loads-from-public-sources.md) — ANL-001 fills the real dead-load table with cited public-domain rows (the USDA *Wood Handbook* for timber densities); materials without such a source get no row ("Missing information"); test values stay in the test set (decided as ANL-001 proposal 8's alternative (a), 2026-12-09).
 - D155: [VS-04 ASCE 7-22's values: merge on cited secondary sources, confirm before real design values](D155-vs04-confirming-asce-7-22-values.md) — ANL-001 merges on its cited values; the product owner or an engineer confirms them against ASCE 7-22 and IBC 2024 before the real NDS rows are added; a difference is a new method version (approved from ANL-001 proposal 9, 2026-12-09).
+- D156: [No pytest-xdist yet: the checks run in parallel jobs and side-by-side processes](D156-no-pytest-xdist-yet.md) — the backend tests run in TEST-006's five CI jobs behind the `backend` gate and as side-by-side processes in `check.sh`; no new dependency; reconsidered if the other jobs outgrow the property sequences (approved from TEST-006 proposal 6, 2026-12-09).
+- D157: [The property sequences keep 40 examples on every pull request](D157-property-sequences-unchanged.md) — no fewer, shorter, or sharded examples; cheaper only through their own job and validating each distinct response once (approved from TEST-006 proposal 7, 2026-12-09).
+- D158: [The budgets stay on every pull request, in their own job](D158-budgets-stay-on-pull-requests.md) — gated and reported budgets keep running per pull request, alone in `backend-budgets` and after the other groups in `check.sh`; D063 unchanged (approved from TEST-006 proposal 8, 2026-12-09).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
