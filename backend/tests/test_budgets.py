@@ -9,7 +9,7 @@ bytes differ slightly between machines (TEST-003 §4); CI's are the gated ones.
 
 **Times:** through the service, in-process, with the in-memory store, the median of 5 runs and no retries: a
 reference-house width preview within 1 s and `SetOpening` preview within 1 s; on D063's largest frame, a width
-preview and a commit that derives all five artifacts, each within 5 s; on the named wall case, a `SetWallAssembly`
+preview and a commit that derives every artifact (six since ANL-001), each within 5 s; on the named wall case, a `SetWallAssembly`
 preview within 5 s. The named wall case's width preview and commit are printed, not gated (TEST-003 item 13: they
 measured over half their ceilings in CI, so the gates stay on the largest frame and keep D063's headroom). The
 browser ceilings are in `frontend/e2e/connections.spec.ts` (D063) and `frontend/e2e/walls.spec.ts` (D090).
@@ -133,7 +133,7 @@ def _report(capsys, what: str, ceiling: float, median: float, times: list[float]
 
 
 def _width_edit(svc: ProjectService, pid: str) -> dict[str, Any]:
-    """One foot narrower: every member, connection, wall, and piece is regenerated, and all five artifacts change."""
+    """One foot narrower: every member, connection, wall, and piece is regenerated, and every artifact changes."""
     footprint = next(e for e in head(svc, pid).entities if e.kind == "Footprint")
     return envelope(svc, pid, "SetFootprintDimensions", {"width_m": footprint.width_m - FT, "depth_m": footprint.depth_m})
 
@@ -157,7 +157,7 @@ def test_reference_house_preview_time(capsys):
     svc = ProjectService(MemoryStore(), token_key=KEY)
     pid = create(svc).project_id
     command = _width_edit(svc, pid)
-    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 5  # warm-up, not timed
+    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 6  # warm-up, not timed
     median, times = _median_seconds(lambda i: svc.preview(pid, command, actor_id=ACTOR, now=at(2 + i)))
     _report(capsys, "preview, Reference House 001 v3, width edit", 1.0, median, times)
 
@@ -169,7 +169,9 @@ def test_reference_house_set_opening_preview_time(capsys):
     opening = sorted((e for e in head(svc, pid).entities if e.kind == "Opening"), key=lambda o: o.id)[0]
     args = {"opening_id": opening.id, "width_m": opening.width_m + 0.0254, "height_m": opening.height_m, "sill_height_m": opening.sill_height_m, "offset_m": opening.offset_m}
     command = envelope(svc, pid, "SetOpening", args)
-    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 4  # warm-up, not timed
+    # Warm-up, not timed. The opening's ID, and so which one sorts first, follows the random project ID: on a Level 1 wall
+    # the structural checks are impacted too (ANL-001: they read no Level 0 wall).
+    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) in (4, 5)
     median, times = _median_seconds(lambda i: svc.preview(pid, command, actor_id=ACTOR, now=at(2 + i)))
     _report(capsys, "preview, Reference House 001 v3, SetOpening", 1.0, median, times)
 
@@ -187,7 +189,7 @@ def test_largest_case_preview_time(case, source, gated, capsys):
     svc = ProjectService(MemoryStore(), token_key=KEY)
     pid = _seeded(svc, source())
     command = _width_edit(svc, pid)
-    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 5  # warm-up, not timed
+    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 6  # warm-up, not timed
     median, times = _median_seconds(lambda i: svc.preview(pid, command, actor_id=ACTOR, now=at(2 + i)))
     _report(capsys, f"preview, {case}, width edit", 5.0, median, times, gated=gated)
 
@@ -199,14 +201,14 @@ def test_largest_wall_case_set_wall_assembly_preview_time(capsys):
     snapshot = head(svc, pid)
     straw_bale = next(e.id for e in snapshot.entities if e.kind == "AssemblyDefinition" and e.label == "straw-bale")
     command = envelope(svc, pid, "SetWallAssembly", {"assembly_definition_id": straw_bale})
-    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 4  # warm-up, not timed
+    assert len(svc.preview(pid, command, actor_id=ACTOR, now=at(1)).impacted_artifacts) == 5  # warm-up, not timed
     median, times = _median_seconds(lambda i: svc.preview(pid, command, actor_id=ACTOR, now=at(2 + i)))
     _report(capsys, "preview, named largest wall case, SetWallAssembly to straw bale", 5.0, median, times)
 
 
 @pytest.mark.parametrize("case,source,gated", LARGE_TIME_CASES)
 def test_largest_case_commit_time(case, source, gated, capsys):
-    """The commit and the derivation of all five artifacts for the new revision (dependencies.md §6)."""
+    """The commit and the derivation of every artifact for the new revision (dependencies.md §6)."""
     svc = ProjectService(MemoryStore(), token_key=KEY)
     doc = source()
     pids = [_seeded(svc, doc) for _ in range(RUNS)]  # a commit is not repeatable, so one project per run
@@ -221,7 +223,7 @@ def test_largest_case_commit_time(case, source, gated, capsys):
         assert result.http_status == 201 and set(result.artifact_statuses.values()) == {"CURRENT"}, result
 
     median, times = _median_seconds(run)
-    _report(capsys, f"commit with all five artifacts derived, {case}, width edit", 5.0, median, times, gated=gated)
+    _report(capsys, f"commit with every artifact derived, {case}, width edit", 5.0, median, times, gated=gated)
 
 
 # --- proposals (TEST-004 §8; D063 item 15 of vs-03.md, D121, D122, D125) ------------------------------
@@ -442,7 +444,7 @@ def test_proposal_times(phase, capsys):
     if phase in ("preview", "views"):
         record = house.ask("twenty")
         command = house.apply(record)
-        assert len(house.preview(command).impacted_artifacts) == 3  # warm-up, not timed: lower heads leave the plan unchanged
+        assert len(house.preview(command).impacted_artifacts) == 4  # warm-up, not timed: lower heads leave the plan unchanged
         if phase == "preview":
             median, times = _median_seconds(lambda i: house.preview(command, 3 + i))
         else:
@@ -462,7 +464,7 @@ def test_proposal_times(phase, capsys):
         assert result.http_status == 201 and set(result.artifact_statuses.values()) == {"CURRENT"}, result
 
     median, times = _median_seconds(run)
-    _report(capsys, what + ", with all five artifacts derived", PROPOSAL_TIME_CEILING, median, times)
+    _report(capsys, what + ", with every artifact derived", PROPOSAL_TIME_CEILING, median, times)
 
 
 LARGE_PROPOSAL_CASES = [
@@ -486,7 +488,7 @@ def test_large_house_proposal_times_are_reported(case, source, text, steps, caps
     _report_once(capsys, f"proposal views, {case}, {steps} steps", seconds)
     seconds, result = _seconds_once(lambda: house.svc.commit(house.pid, command, preview.preview_token, actor_id=ACTOR, now=at(5)))
     assert result.http_status == 201 and set(result.artifact_statuses.values()) == {"CURRENT"}, result
-    _report_once(capsys, f"proposal commit with all five artifacts derived, {case}, {steps} steps", seconds)
+    _report_once(capsys, f"proposal commit with every artifact derived, {case}, {steps} steps", seconds)
 
 
 def _seconds_once(run: Callable[[], Any]) -> tuple[float, Any]:

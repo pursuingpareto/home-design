@@ -29,7 +29,7 @@ AnalysisResult + reviewed inputs -> ProfessionalApproval (future)
 
 The grid, story heights, roof pitch, and frame parameters reach the first three only through the generated members and connections (D039, D040, D042).
 
-**VS-04 ([ANL-001](../implementation/tasks/ANL-001.md) §11.3–§12; [analysis.md](analysis.md) §7):** `structural_checks` selects from the snapshot and has two external inputs besides: the site's derived values (`SiteInputs.fingerprint_fragment()` and a found snow load's UTC day) and the two tables' identities (`HOMEDESIGN_ANALYSIS_TABLES`). Like the price book for the estimate, setting, replacing, or deleting the site, or switching tables, creates no revision and stales only `structural_checks`; it is derived again on read.
+**VS-04 ([ANL-001](../implementation/tasks/ANL-001.md) §11.3–§12; [analysis.md](analysis.md) §7):** `structural_checks` selects from the snapshot and has two external inputs besides: the site's derived values (`SiteInputs.fingerprint_fragment()` and a found snow load's UTC day) and the two tables' identities (`HOMEDESIGN_ANALYSIS_TABLES`). Like the price book for the estimate, setting, replacing, or deleting the site, or switching tables, creates no revision and stales only `structural_checks`; it is derived again on read. Measured on Reference House 001 v3 with the test tables at D142's test site (ANL-001 §17 item 7; `tests/test_impact.py`, `tests/test_analysis.py`): `structural_checks` is impacted by every footprint, story, pitch, overhang, grid, frame-parameter, member-section, and wall-assembly edit, and by an opening edit on a Level 1 wall that changes a framing volume (in its last bit too); not by `AddSection`, a section change to the same dimensions under another label, `SetConnectionType`, any edit to a Level 0 wall or its openings, or, on the stud infill house, a sill move whose cripples only trade length.
 
 Edges are registered by module-owned derivation rules with declared input selectors. Impact is computed by comparing each artifact's selection fingerprint between base and candidate, and no edge list is maintained separately. Derived artifact nodes must form an acyclic graph in VS-01. If future iterative solvers require cycles, encapsulate them as a single solver node with explicit convergence criteria; do not allow unbounded recursive propagation.
 
@@ -145,12 +145,6 @@ VS-02b examples ([ART-003](../implementation/tasks/ART-003.md) §8.3, measured o
 - `SetWallAssembly` impacts every artifact but `timber_schedule`.
 - A frame edit that moves no wall piece (on the straw bale house, the brace leg, the eave braces, or a connection type) impacts every artifact but `assembly_schedule`.
 - No wall edit impacts `timber_schedule`.
-
-VS-04 examples ([ANL-001](../implementation/tasks/ANL-001.md) §17 item 7, measured on Reference House 001 v3 with the test tables at D142's test site; `tests/test_impact.py` and `tests/test_analysis.py`):
-
-- `structural_checks` is impacted by every footprint, story, pitch, overhang, grid, frame-parameter, member-section, and wall-assembly edit, and by an opening edit on a Level 1 wall that changes a framing volume (in its last bit too).
-- It is not impacted by `AddSection`, a section change to the same dimensions under another label, `SetConnectionType`, any edit to a Level 0 wall or its openings, or, on the stud infill house, a sill move whose cripples only trade length.
-- Setting, replacing, or deleting the site, or switching tables, stales only `structural_checks`, with no revision.
 
 ## 9. Observability
 

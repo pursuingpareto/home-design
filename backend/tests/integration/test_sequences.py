@@ -447,13 +447,16 @@ COMMAND_TYPES = {
     "SetMemberSection", "SetConnectionType", "UndoToRevision", "AddOpening", "SetOpening", "RemoveOpening", "SetWallAssembly",
 }
 NEVER_REJECTED = {"SetMemberSection", "UndoToRevision"}  # their draws pick only existing sections and revisions
-# Since ART-003 every grid line names walls (D080), so an accepted grid change replaces walls and impacts all five
-# artifacts; VS-02's "SetTimberGrid: impacts 3" (a re-identification only) is no longer reachable (ART-003 §8.3, §17).
+# Since ART-003 every grid line names walls (D080), so an accepted grid change replaces walls and impacts every
+# artifact; VS-02's "SetTimberGrid: impacts 3" (a re-identification only) is no longer reachable (ART-003 §8.3, §17).
 # TEST-003 §7.4: SetOpening reaches 2 (sill only), 3 (height only, or offset only), and 4 (width); the brace edit after
-# a switch to stud infill reaches SetFrameParameters 5.
+# a switch to stud infill reaches SetFrameParameters 6. ANL-001 adds structural_checks, impacted by every frame, roof,
+# grid, and assembly edit and by an opening edit on a Level 1 wall that changes a framing volume, never by one on Level 0:
+# so a joist spacing edit reaches 3, an overhang 3 and a pitch 4, and an opening edit 5 on Level 1 and its old count
+# on Level 0 (measured on the `ci` draw).
 REQUIRED_IMPACTS = {
-    "SetFrameParameters": {2, 5}, "SetMemberSection": {2}, "SetGableRoofParameters": {2, 3}, "SetTimberGrid": {5}, "AddSection": {0},
-    "AddOpening": {4}, "SetOpening": {2, 3, 4}, "RemoveOpening": {4}, "SetWallAssembly": {4},
+    "SetFrameParameters": {3, 6}, "SetMemberSection": {2}, "SetGableRoofParameters": {3, 4}, "SetTimberGrid": {6}, "AddSection": {0},
+    "AddOpening": {4, 5}, "SetOpening": {2, 3, 4, 5}, "RemoveOpening": {5}, "SetWallAssembly": {5},
 }
 # A rejection that names a fit code also records "rejected (fit)"; the gate requires one for the two opening commands
 # and for at least one frame command (AC2b-04).
@@ -523,8 +526,8 @@ def test_outcome_gate_names_every_missing_outcome():
         (t, f"impacts {n}") for t, sizes in REQUIRED_IMPACTS.items() for n in sizes
     } | {(t, "rejected (fit)") for t in REQUIRED_FIT_REJECTIONS}
     assert missing_outcomes(everything) == []
-    assert missing_outcomes(everything - {("SetFrameParameters", "impacts 2"), ("AddSection", "rejected")}) == [
-        "AddSection: rejected", "SetFrameParameters: impacts 2",
+    assert missing_outcomes(everything - {("SetFrameParameters", "impacts 3"), ("AddSection", "rejected")}) == [
+        "AddSection: rejected", "SetFrameParameters: impacts 3",
     ]
     assert "UndoToRevision: rejected" not in missing_outcomes(set())
     # TEST-003 §7.4: the wall commands, their impacts, and the fit rejections are required.
