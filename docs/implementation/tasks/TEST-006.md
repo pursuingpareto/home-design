@@ -342,3 +342,5 @@ Next: implement `TEST-006` in its own session (all items decided, 2026-12-09: it
 - The workflow's header comment, TEST-001 §8's job table, and `backend/README.md` (how to run the tests) describe what was built.
 - The roadmap's status is updated; the measured CI time before and after is recorded in this file's implementation notes.
 - Changed files, tests, limitations, and next steps are summarized (AGENTS.md).
+
+<!-- THROWAWAY (TEST-006 §10 item 4): a docs-only change; never merged. -->
