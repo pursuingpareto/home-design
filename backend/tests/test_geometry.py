@@ -318,14 +318,14 @@ def test_zero_cases_through_the_service(store):
 
 
 def test_generator_versions():
-    """ART-003 §9.1: the views move to version 3; the timber schedule stays at 2; EST-002 §12.1 moves the estimate to
-    version 4; IDs unchanged."""
+    """ART-003 §9.1: the views move to version 3; EST-002 §12.1 moves the estimate to version 4; ENV-001 (D165) moves the
+    timber schedule to 3 and the assembly schedule to 2; IDs unchanged."""
     from homedesign.assemblies.schedule import ASSEMBLY_SCHEDULE
 
     ESTIMATE = estimate_derivation()
     assert [(d.artifact_type, d.generator_id, d.generator_version) for d in (PLAN2D, MESH3D, SCHEDULE, ASSEMBLY_SCHEDULE, ESTIMATE)] == [
-        ("plan2d", "plan2d-vs01", "3"), ("mesh3d", "mesh3d-vs01", "3"), ("timber_schedule", "schedule-vs01", "2"),
-        ("assembly_schedule", "assembly-schedule-vs02b", "1"), ("preliminary_estimate", "estimate-vs01", "4")]
+        ("plan2d", "plan2d-vs01", "3"), ("mesh3d", "mesh3d-vs01", "3"), ("timber_schedule", "schedule-vs01", "3"),
+        ("assembly_schedule", "assembly-schedule-vs02b", "2"), ("preliminary_estimate", "estimate-vs01", "4")]
     assert ESTIMATE.depends_on == ("timber_schedule", "assembly_schedule")
 
 

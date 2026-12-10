@@ -1,0 +1,28 @@
+{
+  "table": "test-carbon",
+  "version": "1",
+  "test_values": true,
+  "boundary": "A1-A3",
+  "region": "Test region",
+  "source": "Test values, not real data",
+  "as_of": "2026-12-10",
+  "note": "Round numbers that are plainly not real, for the hand calculations and tests (ENV-001 §6.3, §13; D142). Grams CO2e per unit: per m3, per kg with the row's density, or per connection.",
+  "materials": [
+    {"material": "Eastern white pine", "unit": "m3", "fossil": {"low_g": 100000, "high_g": 200000}, "biogenic": {"low_g": 700000, "high_g": 800000}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"material": "Spruce-pine-fir", "unit": "m3", "fossil": {"low_g": 100000, "high_g": 200000}, "biogenic": {"low_g": 700000, "high_g": 800000}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"material": "Straw", "unit": "kg", "density_kg_m3": 100, "fossil": {"low_g": 100, "high_g": 200}, "biogenic": {"low_g": 1200, "high_g": 1400}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"material": "Lime plaster", "unit": "m3", "fossil": {"low_g": 300000, "high_g": 500000}, "biogenic": {"low_g": 0, "high_g": 0}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"material": "Clay plaster", "unit": "m3", "fossil": {"low_g": 50000, "high_g": 100000}, "biogenic": {"low_g": 0, "high_g": 0}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"material": "Dense-pack cellulose", "unit": "kg", "density_kg_m3": 50, "fossil": {"low_g": 200, "high_g": 400}, "biogenic": {"low_g": 1000, "high_g": 1200}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"material": "Gypsum board", "unit": "m3", "fossil": {"low_g": 200000, "high_g": 300000}, "biogenic": {"low_g": 0, "high_g": 0}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"material": "Sheathing", "unit": "m3", "fossil": {"low_g": 300000, "high_g": 400000}, "biogenic": {"low_g": 700000, "high_g": 800000}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"material": "Wood siding", "unit": "m3", "fossil": {"low_g": 150000, "high_g": 250000}, "biogenic": {"low_g": 700000, "high_g": 800000}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"}
+  ],
+  "connections": [
+    {"connection_type": "PEGGED_MORTISE_TENON", "unit": "each", "fossil": {"low_g": 0, "high_g": 1000}, "biogenic": {"low_g": 0, "high_g": 0}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"connection_type": "BRIDLE", "unit": "each", "fossil": {"low_g": 0, "high_g": 1000}, "biogenic": {"low_g": 0, "high_g": 0}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"connection_type": "HOUSED_DOVETAIL", "unit": "each", "fossil": {"low_g": 0, "high_g": 1000}, "biogenic": {"low_g": 0, "high_g": 0}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"connection_type": "STEEL_KNIFE_PLATE", "unit": "each", "fossil": {"low_g": 20000, "high_g": 40000}, "biogenic": {"low_g": 0, "high_g": 0}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"},
+    {"connection_type": "JOIST_HANGER", "unit": "each", "fossil": {"low_g": 2000, "high_g": 4000}, "biogenic": {"low_g": 0, "high_g": 0}, "source": "Test values, not real data", "as_of": "2026-12-10", "region": "Test region"}
+  ]
+}

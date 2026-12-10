@@ -56,6 +56,7 @@ export function statusOf(data: RevisionData, type: ArtifactType): ArtifactStatus
     assembly_schedule: data.assemblies,
     preliminary_estimate: data.estimate,
     structural_checks: null, // not loaded by the workspace yet (UI-006): its status comes from the manifest
+    embodied_carbon: null, // ENV-001: likewise, until UI-006's carbon panel
   }[type];
   if (envelope) return envelope.status;
   const entry = data.manifest?.artifacts.find((a) => a.artifact_type === type);

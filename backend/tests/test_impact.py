@@ -19,9 +19,10 @@ from homedesign.project import MemoryStore, ProjectService
 from test_project import ACTOR, KEY, T0, at, create, envelope, head
 
 FT = 0.3048
-ALL = ["assembly_schedule", "mesh3d", "plan2d", "preliminary_estimate", "structural_checks", "timber_schedule"]
-FRAME = ["mesh3d", "plan2d", "preliminary_estimate", "timber_schedule"]  # a frame edit that moves no wall piece
-WALLS = ["assembly_schedule", "mesh3d", "plan2d", "preliminary_estimate"]  # a wall edit: never the timber schedule
+CARBON = "embodied_carbon"  # ENV-001: impacted when a selected volume or a connection count changes, never by a position alone
+ALL = ["assembly_schedule", CARBON, "mesh3d", "plan2d", "preliminary_estimate", "structural_checks", "timber_schedule"]
+FRAME = [CARBON, "mesh3d", "plan2d", "preliminary_estimate", "timber_schedule"]  # a frame edit that moves no wall piece
+WALLS = ["assembly_schedule", CARBON, "mesh3d", "plan2d", "preliminary_estimate"]  # a wall edit: never the timber schedule
 CHECKS = "structural_checks"  # ANL-001: impacted by every change to what its loads or members read, never by a type or an unused section
 
 
@@ -29,7 +30,7 @@ def plus(kinds: list[str]) -> list[str]:
     return sorted([*kinds, CHECKS])
 
 
-TYPES = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks")
+TYPES = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks", "embodied_carbon")
 
 
 def house(store):
@@ -133,7 +134,7 @@ CASES = [
     ("depth 26'", width(d=26 * FT), ALL),
     ("story 0 only", stories(h0=11 * FT), ALL),
     ("story 1 only", stories(h1=10 * FT), ALL),
-    *((f"pitch only {p:.4f}", pitch(p), ["mesh3d", "preliminary_estimate", CHECKS, "timber_schedule"])
+    *((f"pitch only {p:.4f}", pitch(p), [CARBON, "mesh3d", "preliminary_estimate", CHECKS, "timber_schedule"])
       for p in (math.atan(10 / 12), math.atan(6 / 12), math.atan(12 / 12), 0.5)),
     ("overhang only 1'", overhang(1 * FT), ["mesh3d", "plan2d", CHECKS]),  # the eave and gable strips
     ("overhang only 0", overhang(0.0), ["mesh3d", "plan2d", CHECKS]),
@@ -149,8 +150,8 @@ CASES = [
     ("3 purlins", frame_args(purlins_per_slope=3), plus(FRAME)),
     ("eave braces off", frame_args(knee_braces_eave=False), plus(FRAME)),
     ("add section", lambda svc, pid: ("AddSection", {"nominal_label": "10x12", "actual_width_m": 0.2413, "actual_depth_m": 0.2921}), []),
-    ("beam to a new 10x12", member_section("10x12", 0.2413, 0.2921), ["mesh3d", "preliminary_estimate", CHECKS, "timber_schedule"]),
-    ("beam to 8x12's dimensions, another label", member_section("8x12b"), ["preliminary_estimate", "timber_schedule"]),
+    ("beam to a new 10x12", member_section("10x12", 0.2413, 0.2921), [CARBON, "mesh3d", "preliminary_estimate", CHECKS, "timber_schedule"]),
+    ("beam to 8x12's dimensions, another label", member_section("8x12b"), [CARBON, "preliminary_estimate", "timber_schedule"]),  # the carbon line key names the section
     ("joist-beam to JOIST_HANGER", connection("joist-beam", "JOIST_HANGER"), FRAME),
     ("post-beam to STEEL_KNIFE_PLATE", connection("post-beam", "STEEL_KNIFE_PLATE"), FRAME),
 ]
@@ -203,9 +204,9 @@ def other_assembly(svc, pid):
 # schedule is impacted. The estimate's sums come out the same here and it is reused, except where a stud infill
 # piece really changes length.
 SILL = ["assembly_schedule", "mesh3d"]
-HEIGHT = ["assembly_schedule", "mesh3d", "preliminary_estimate"]
+HEIGHT = ["assembly_schedule", CARBON, "mesh3d", "preliminary_estimate"]
 OFFSET = ["assembly_schedule", "mesh3d", "plan2d"]
-ROOF = ["mesh3d", "preliminary_estimate", "timber_schedule"]
+ROOF = [CARBON, "mesh3d", "preliminary_estimate", "timber_schedule"]
 FAMILY_CASES = [
     # The checks read each Level 1 wall's framing volume per material: impacted when a volume changes (in its last bit too),
     # not when cripples only trade length (stud infill, sill 2in up or down).
@@ -213,10 +214,11 @@ FAMILY_CASES = [
     ("RemoveOpening", remove_window, plus(WALLS), plus(WALLS)),
     ("SetOpening, width 6in narrower", set_window(lambda o: {"width_m": o.width_m - 6 * IN}), plus(WALLS), plus(WALLS)),
     ("SetOpening, height 6in lower", set_window(lambda o: {"height_m": o.height_m - 6 * IN}), plus(HEIGHT), plus(HEIGHT)),
-    ("SetOpening, offset only, 2in", set_window(lambda o: {"offset_m": o.offset_m + 2 * IN}), plus(OFFSET), plus(OFFSET)),
+    # ENV-001: on stud infill the moved pieces sum in another order, and a framing volume moves in its last bit.
+    ("SetOpening, offset only, 2in", set_window(lambda o: {"offset_m": o.offset_m + 2 * IN}), plus(OFFSET), sorted([*plus(OFFSET), CARBON])),
     ("SetOpening, sill only, up 2in", set_window(lambda o: {"sill_height_m": o.sill_height_m + 2 * IN}), plus(SILL), HEIGHT),  # stud infill: cripples
-    ("SetOpening, sill only, down 2in", set_window(lambda o: {"sill_height_m": o.sill_height_m - 2 * IN}), plus(SILL), SILL),
-    ("SetOpening, sill only, up 1ft", set_window(lambda o: {"sill_height_m": o.sill_height_m + 12 * IN}), plus(SILL), plus(SILL)),
+    ("SetOpening, sill only, down 2in", set_window(lambda o: {"sill_height_m": o.sill_height_m - 2 * IN}), plus(SILL), sorted([*SILL, CARBON])),
+    ("SetOpening, sill only, up 1ft", set_window(lambda o: {"sill_height_m": o.sill_height_m + 12 * IN}), plus(SILL), sorted([*plus(SILL), CARBON])),
     ("SetWallAssembly, to the other family", other_assembly, plus(WALLS), plus(WALLS)),
     ("width 40ft", width(w=40 * FT), ALL, ALL),
     ("brace leg 2ft 6in", frame_args(knee_brace_leg_m=2.5 * FT), plus(FRAME), ALL),  # no buck reaches a brace; studs under one do
@@ -318,7 +320,7 @@ def test_price_book_change_makes_only_the_head_estimate_stale(store):
     rev = svc.get_project(pid)["head_revision_id"]
     svc.set_price_book(pid, book(**{**FULL_PRICES, "timber.POST.8x8": 3200}), actor_id=ACTOR, now=at(1))
     assert svc.artifacts.statuses(pid, rev) == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "STALE",
-                                            "structural_checks": "CURRENT"}
+                                            "structural_checks": "CURRENT", "embodied_carbon": "CURRENT"}
     assert svc.artifacts.get_artifact(pid, "preliminary_estimate", now=at(2))["payload"]["price_book"]["price_book_version"] == 2
 
 

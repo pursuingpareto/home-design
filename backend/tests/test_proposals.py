@@ -846,7 +846,8 @@ def test_impact_is_exact_over_the_proposal():
     window = next(o for o in of_kind(snapshot, "Opening") if o.wall_id == next(w.id for w in of_kind(snapshot, "Wall") if w.generation_key == L1_WALL))
     for steps, expected in (
         # ANL-001: the checks read the posts' sections and the Level 1 walls' framing volumes (the offset moves a buck's length in its last bit).
-        ([add_section(), step("SetMemberSection", role="POST", section_id={"created_by_step": 0})], ["mesh3d", "preliminary_estimate", "structural_checks", "timber_schedule"]),
+        # ENV-001: the posts' volume changes the carbon; the offset changes no summed framing volume on this house.
+        ([add_section(), step("SetMemberSection", role="POST", section_id={"created_by_step": 0})], ["embodied_carbon", "mesh3d", "preliminary_estimate", "structural_checks", "timber_schedule"]),
         ([set_opening(window, offset_m=window.offset_m + 2 * IN), add_section("unused")], ["assembly_schedule", "mesh3d", "plan2d", "structural_checks"]),
     ):
         base = svc.get_project(pid)["head_revision_id"]

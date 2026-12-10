@@ -20,6 +20,7 @@ export const ARTIFACT_LABEL: Record<ArtifactType, string> = {
   assembly_schedule: "Assembly schedule",
   preliminary_estimate: "Estimate",
   structural_checks: "Structural checks",
+  embodied_carbon: "Embodied carbon",
 };
 
 export type PieceKind = components["schemas"]["WallFramingRow"]["piece_kind"];

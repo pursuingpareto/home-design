@@ -23,6 +23,9 @@ wall lengths, heights, and framing face areas, openings, wall framing lengths an
 assembly_schedule (layer aggregates, framing aggregates, assumptions) -> preliminary_estimate (VS-02b)
 frame rule and mode, roof, member axes, sections, and materials (sills: identity only), connection count,
   Level 1 walls' lines, heights, layers, and framing + the site's derived values + the tables -> structural_checks (VS-04)
+timber_schedule (aggregates' materials and volumes, connection types and counts, assumptions)
+  + assembly_schedule (layers' and framing aggregates' materials and volumes, assumptions)
+  + the carbon table's identity + optional carbon book (the owner's factors) -> embodied_carbon (VS-04)
 ModelRevision + analysis inputs -> AnalysisResult (future)
 AnalysisResult + reviewed inputs -> ProfessionalApproval (future)
 ```
@@ -30,6 +33,8 @@ AnalysisResult + reviewed inputs -> ProfessionalApproval (future)
 The grid, story heights, roof pitch, and frame parameters reach the first three only through the generated members and connections (D039, D040, D042).
 
 **VS-04, the estimate ([EST-002](../implementation/tasks/EST-002.md) §12.4, §13):** `preliminary_estimate`'s external inputs are the price table's identity (`{table, version, test_values}`, from `HOMEDESIGN_ESTIMATING_TABLES`) and the overrides' identity (`{price_book_id, price_book_version}`, or null); the rows reach the builder as context. Setting the overrides, switching the table setting, or a new table version creates no revision and stales only the estimate; the selection is unchanged, and the estimate reads nothing of the site.
+
+**VS-04, embodied carbon ([ENV-001](../implementation/tasks/ENV-001.md) §5, §12):** the schedules' new versions (`timber_schedule` 3, `assembly_schedule` 2) add each aggregate's material and volume (D165), which stales every stored schedule once; the estimate's selection leaves those fields out (it reads neither), so no estimate is staled by them. `embodied_carbon` selects only materials, volumes, connection counts, and assumptions from the two schedules, so an edit that changes no volume stales nothing there. Its external inputs are the carbon table's identity (`{table, version, test_values}`, from `HOMEDESIGN_ESTIMATING_TABLES`) and the carbon book's (`{carbon_book_id, carbon_book_version}`, or null). Setting a carbon book or a new carbon table version creates no revision and stales only `embodied_carbon`; switching the setting stales it and the estimate; a price book stales only the estimate.
 
 **VS-04 ([ANL-001](../implementation/tasks/ANL-001.md) §11.3–§12; [analysis.md](analysis.md) §7):** `structural_checks` selects from the snapshot and has two external inputs besides: the site's derived values (`SiteInputs.fingerprint_fragment()` and a found snow load's UTC day) and the two tables' identities (`HOMEDESIGN_ANALYSIS_TABLES`). Like the price book for the estimate, setting, replacing, or deleting the site, or switching tables, creates no revision and stales only `structural_checks`; it is derived again on read. Measured on Reference House 001 v3 with the test tables at D142's test site (ANL-001 §17 item 7; `tests/test_impact.py`, `tests/test_analysis.py`): `structural_checks` is impacted by every footprint, story, pitch, overhang, grid, frame-parameter, member-section, and wall-assembly edit, and by an opening edit on a Level 1 wall that changes a framing volume (in its last bit too); not by `AddSection`, a section change to the same dimensions under another label, `SetConnectionType`, any edit to a Level 0 wall or its openings, or, on the stud infill house, a sill move whose cripples only trade length.
 

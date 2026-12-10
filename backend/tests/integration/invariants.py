@@ -17,14 +17,15 @@ from typing import Any
 
 from homedesign.assemblies.schedule import build_assembly_schedule, select_assembly_schedule
 from homedesign.dependencies import Outcome
-from homedesign.estimating import EstimatingSettings, build_estimate, select_estimate
+from homedesign.estimating import EstimatingSettings, build_embodied_carbon, build_estimate, select_embodied_carbon, select_estimate
 from homedesign.geometry import build_mesh3d, build_plan2d, select_mesh3d, select_plan2d
 from homedesign.model import canonical_json, canonical_snapshot, validate_bytes
 from homedesign.model.schema import Snapshot
 from homedesign.timber.schedule import build_schedule, select_schedule
 
 EPS = 1e-6
-ARTIFACTS = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks")  # ANL-001 §17 item 7
+ARTIFACTS = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks",  # ANL-001 §17 item 7
+             "embodied_carbon")  # ENV-001 §16 item 10: AC2-04 over the sequences
 PLAN_ARRAYS = ("posts", "beams", "sills", "joists", "braces", "rafters", "purlins")
 
 
@@ -54,7 +55,7 @@ def read_revision(api, pid: str, rev: str) -> RevisionView:
     assert response.status_code == 200, response.text
     envelopes = {}
     for kind in ARTIFACTS:
-        if kind == "structural_checks":
+        if kind in ("structural_checks", "embodied_carbon"):
             # In-process, the route's own call: the golden scenario mints request IDs and the price book's ID from one
             # sequence, so one more request per revision would move the estimate's recorded fingerprints (ANL-001 §17 item 13).
             envelopes[kind] = api.service.artifacts.get_artifact(pid, kind, rev, now=api.clock())
@@ -177,8 +178,58 @@ def check_revision(api, pid: str, rev: str) -> RevisionView:
         assert estimate["totals"] is None  # never 0, never a partial sum (D161)
         assert estimate["missing"] and "COST_INPUTS_MISSING" in [w["code"] for w in estimate_env["warnings"]]
 
+    check_carbon(view, schedule, assemblies)
     check_fresh_build(api, pid, view)
     return view
+
+
+def check_carbon(view: RevisionView, schedule, assemblies) -> None:
+    """ENV-001 §7, §10 (D137, D165, D166): lines on the estimate's keys with the schedules' volumes; each part known
+    with amounts or missing with every field null (never 0); totals only when complete, equal to the lines' sums;
+    stored carbon gated on its own, and no figure anywhere is fossil minus stored (§16 item 7)."""
+    env = view.envelopes["embodied_carbon"]
+    assert env["status"] in ("CURRENT", "UNAVAILABLE"), env
+    carbon = env["payload"]
+    volumes = {**{f"timber.{a['role']}.{a['nominal_section']}": a["volume_m3"] for a in schedule["aggregates"]},
+               **{f"assembly.{a['assembly_label']}.{a['layer']}": a["volume_m3"] for a in assemblies["layer_aggregates"]},
+               **{f"wallframing.{a['piece_kind']}.{a['nominal_section']}": a["volume_m3"] for a in assemblies["framing_aggregates"]}}
+    estimate_keys = [li["key"] for li in view.envelopes["preliminary_estimate"]["payload"]["line_items"]]
+    assert [li["key"] for li in carbon["line_items"]] == estimate_keys
+    for li in carbon["line_items"]:
+        if li["kind"] != "connection":
+            assert li["quantity_value"] == volumes[li["key"]] and li["quantity_unit"] == "m3"
+        for part in (li["fossil"], li["stored"]):
+            if part["status"] == "missing":
+                assert set(v for k, v in part.items() if k != "status") == {None}
+            else:
+                assert part["low_kg"] is not None and 0 <= part["low_kg"] <= part["high_kg"]
+    for name, total, coverage in (("fossil", carbon["totals"], carbon["coverage"]), ("stored", carbon["stored"]["total"], carbon["stored"]["coverage"])):
+        parts = [li[name] for li in carbon["line_items"]]
+        known = [p for p in parts if p["status"] == "known"]
+        assert coverage == ("none" if not known else "complete" if len(known) == len(parts) else "partial")
+        if coverage == "complete":
+            assert total == {"low_kg": sum(p["low_kg"] for p in known), "high_kg": sum(p["high_kg"] for p in known)}
+        else:
+            assert total is None  # never 0, never a partial sum
+    assert (env["status"] == "UNAVAILABLE") == (carbon["coverage"] == "none")
+    for key, _ in _walk(carbon):
+        assert "net" not in key.split("_"), key  # no net figure (D137): the totals above are each one part's sums only
+    for group in carbon["subtotals"]:
+        for name in ("fossil", "stored"):
+            parts = [li[name] for li in carbon["line_items"] if {"timber": "frame", "connection": "connections"}.get(li["kind"], "walls") == group["group"]]
+            if group[name]["status"] == "complete":
+                assert (group[name]["low_kg"], group[name]["high_kg"]) == (sum(p["low_kg"] for p in parts), sum(p["high_kg"] for p in parts))
+
+
+def _walk(value, key=""):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from _walk(v, k)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _walk(v, key)
+    else:
+        yield key, value
 
 
 def check_fresh_build(api, pid: str, view: RevisionView) -> None:
@@ -194,18 +245,26 @@ def check_fresh_build(api, pid: str, view: RevisionView) -> None:
         book = tx.get_price_book(pid)
     selection = select_estimate({"timber_schedule": Outcome("CURRENT", schedule), "assembly_schedule": Outcome("CURRENT", assemblies)})
     status, estimate, warnings = build_estimate(selection["timber_schedule"], selection["assembly_schedule"], book, EstimatingSettings.from_env().price_table())
+    with api.service.store.transaction() as tx:
+        carbon_book = tx.get_carbon_book(pid)
+    carbon_selection = select_embodied_carbon({"timber_schedule": Outcome("CURRENT", schedule), "assembly_schedule": Outcome("CURRENT", assemblies)})
+    carbon_status, carbon, carbon_warnings = build_embodied_carbon(carbon_selection["timber_schedule"], carbon_selection["assembly_schedule"], carbon_book,
+                                                                   EstimatingSettings.from_env().carbon_table())
     fresh = {
         "plan2d": build_plan2d(select_plan2d(snapshot)),
         "mesh3d": build_mesh3d(select_mesh3d(snapshot)),
         "timber_schedule": schedule,
         "assembly_schedule": assemblies,
         "preliminary_estimate": estimate,
+        "embodied_carbon": carbon,
     }
     for kind, payload in fresh.items():
         assert canonical_json(view.envelopes[kind]["payload"]) == canonical_json(payload), f"{kind} differs from a fresh build"
     estimate_env = view.envelopes["preliminary_estimate"]
     assert estimate_env["status"] == status
     assert estimate_env["warnings"][1:] == list(warnings)  # after PRELIMINARY_UNVERIFIED
+    carbon_env = view.envelopes["embodied_carbon"]
+    assert (carbon_env["status"], carbon_env["warnings"][1:]) == (carbon_status, list(carbon_warnings))
 
 
 def check_walls(view: RevisionView, plan, mesh, assemblies) -> None:

@@ -2,7 +2,7 @@
 
 FastAPI documents routes and response models. Request bodies are parsed strictly by the handlers,
 so their schemas are added to `components` here from the same Pydantic models, together with the
-six artifact payloads (an envelope's `payload` is typed by its `artifact_type`).
+seven artifact payloads (an envelope's `payload` is typed by its `artifact_type`).
 """
 
 from __future__ import annotations
@@ -15,6 +15,8 @@ from pydantic.json_schema import models_json_schema
 
 from homedesign.analysis.payload import StructuralChecksPayload
 from homedesign.assemblies.schedule import AssemblySchedulePayload
+from homedesign.estimating.carbon import EmbodiedCarbonPayload
+from homedesign.estimating.carbonbook import CarbonBook
 from homedesign.estimating.estimate import PreliminaryEstimatePayload
 from homedesign.estimating.pricebook import PriceBook
 from homedesign.geometry.payloads import Mesh3dPayload, Plan2dPayload
@@ -22,7 +24,8 @@ from homedesign.timber.schedule import TimberSchedulePayload
 
 REF_TEMPLATE = "#/components/schemas/{model}"
 # Envelope payloads are typed per artifact_type (artifacts.md §5-8); named here so clients get their types.
-PAYLOAD_COMPONENTS = (Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, StructuralChecksPayload)
+PAYLOAD_COMPONENTS = (Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, StructuralChecksPayload,
+                      EmbodiedCarbonPayload)
 
 
 def _without_defaults(schema: Any) -> Any:
@@ -38,7 +41,7 @@ def build_openapi(app: FastAPI) -> dict[str, Any]:
 
     document = get_openapi(title=app.title, version=app.version, summary=app.summary, routes=app.routes, separate_input_output_schemas=False)
     schemas = document.setdefault("components", {}).setdefault("schemas", {})
-    models = (*REQUEST_COMPONENTS, PriceBook, *PAYLOAD_COMPONENTS)
+    models = (*REQUEST_COMPONENTS, PriceBook, CarbonBook, *PAYLOAD_COMPONENTS)
     top, extra = models_json_schema([(m, "validation") for m in models], ref_template=REF_TEMPLATE)
     defs = dict(extra.get("$defs", {}))
     for model in models:  # RootModels are inlined by pydantic; give each a named component

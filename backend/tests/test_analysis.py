@@ -686,7 +686,7 @@ def test_payload_validates_against_the_committed_openapi_document(reference, six
         validator.validate(payload)
         StructuralChecksPayload.model_validate(payload)
     envelope = schemas["ArtifactEnvelope"]["properties"]["artifact_type"]
-    assert "structural_checks" in envelope["enum"] and ARTIFACT_TYPES[-1] == "structural_checks"
+    assert "structural_checks" in envelope["enum"] and ARTIFACT_TYPES[-2] == "structural_checks"  # ENV-001 appends embodied_carbon
 
 
 def test_payload_sizes_stay_within_half_of_d063s_ceilings(reference):

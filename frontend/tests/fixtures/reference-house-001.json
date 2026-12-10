@@ -44,6 +44,7 @@
     "expires_at": "2026-11-19T12:15:00.000000Z",
     "impacted_artifacts": [
       "assembly_schedule",
+      "embodied_carbon",
       "mesh3d",
       "plan2d"
     ],
@@ -190,6 +191,7 @@
     },
     "expires_at": "2026-11-19T12:15:00.000000Z",
     "impacted_artifacts": [
+      "embodied_carbon",
       "mesh3d",
       "preliminary_estimate",
       "structural_checks",
@@ -641,6 +643,7 @@
     "expires_at": "2026-11-19T12:15:00.000000Z",
     "impacted_artifacts": [
       "assembly_schedule",
+      "embodied_carbon",
       "mesh3d",
       "plan2d",
       "preliminary_estimate",
@@ -2520,6 +2523,7 @@
     "expires_at": "2026-11-19T12:15:00.000000Z",
     "impacted_artifacts": [
       "assembly_schedule",
+      "embodied_carbon",
       "mesh3d",
       "plan2d",
       "preliminary_estimate",
@@ -4158,6 +4162,7 @@
     "expires_at": "2026-11-19T12:15:00.000000Z",
     "impacted_artifacts": [
       "assembly_schedule",
+      "embodied_carbon",
       "mesh3d",
       "plan2d",
       "preliminary_estimate",
@@ -5659,21 +5664,27 @@
       "framing_aggregates": [
         {
           "count": 20,
+          "material_name": "Spruce-pine-fir",
           "nominal_section": "1.5x18",
           "piece_kind": "BUCK_HEAD",
-          "total_length_m": 19.507200000000008
+          "total_length_m": 19.507200000000008,
+          "volume_m3": 0.33980215910399997
         },
         {
           "count": 40,
+          "material_name": "Spruce-pine-fir",
           "nominal_section": "1.5x18",
           "piece_kind": "BUCK_JAMB",
-          "total_length_m": 53.365400000000015
+          "total_length_m": 53.365400000000015,
+          "volume_m3": 0.9295889795280005
         },
         {
           "count": 19,
+          "material_name": "Spruce-pine-fir",
           "nominal_section": "1.5x18",
           "piece_kind": "BUCK_SILL",
-          "total_length_m": 18.592800000000008
+          "total_length_m": 18.592800000000008,
+          "volume_m3": 0.32387393289599997
         }
       ],
       "layer_aggregates": [
@@ -7481,9 +7492,9 @@
       "error": null,
       "generated_at": "2026-11-19T12:00:00.000000Z",
       "generator_id": "assembly-schedule-vs02b",
-      "generator_version": "1",
+      "generator_version": "2",
       "head": true,
-      "input_fingerprint": "sha256:0ac42b3b00128d25a2b033faab345a713709efdb874d8d9d29278caa9542b315",
+      "input_fingerprint": "sha256:53ec4450b1302042f1171ba8ebb674ab1d3610c5a4f21dd2727abf86b352b445",
       "payload": {
         "assumptions": [
           {
@@ -7594,21 +7605,27 @@
         "framing_aggregates": [
           {
             "count": 20,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "1.5x18",
             "piece_kind": "BUCK_HEAD",
-            "total_length_m": 19.507200000000008
+            "total_length_m": 19.507200000000008,
+            "volume_m3": 0.33980215910399997
           },
           {
             "count": 40,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "1.5x18",
             "piece_kind": "BUCK_JAMB",
-            "total_length_m": 53.365400000000015
+            "total_length_m": 53.365400000000015,
+            "volume_m3": 0.9295889795280005
           },
           {
             "count": 19,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "1.5x18",
             "piece_kind": "BUCK_SILL",
-            "total_length_m": 18.592800000000008
+            "total_length_m": 18.592800000000008,
+            "volume_m3": 0.32387393289599997
           }
         ],
         "layer_aggregates": [
@@ -9527,6 +9544,1074 @@
         {
           "code": "CLIMATE_DETAILS_UNVERIFIED",
           "message": "Climate-specific details of the wall assemblies have not been verified for this site. Each definition lists them."
+        }
+      ]
+    },
+    "embodied_carbon": {
+      "artifact_type": "embodied_carbon",
+      "claims": {
+        "construction_approved": false,
+        "permit_ready": false,
+        "structurally_verified": false
+      },
+      "error": null,
+      "generated_at": "2026-11-19T12:00:00.000000Z",
+      "generator_id": "carbon-vs04",
+      "generator_version": "1",
+      "head": true,
+      "input_fingerprint": "sha256:4b4fd4355d6df0a9bb2639289d034611a99e398f9c6fd789bdf0fde10869625a",
+      "payload": {
+        "assumptions": [
+          {
+            "code": "FRAME_AND_WALLS_ONLY",
+            "message": "Frame and walls only: not the carbon of a whole house"
+          },
+          {
+            "code": "A1_A3_ONLY",
+            "message": "Materials' manufacture only (A1–A3): transport, construction, use, and end of life are not included."
+          },
+          {
+            "code": "STORED_CARBON_NOT_SUBTRACTED",
+            "message": "Carbon stored in straw and timber is shown beside the total and not subtracted: whether it stays stored depends on what happens at the end of the building's life."
+          },
+          {
+            "code": "REFERENCE_AXIS_VOLUMES",
+            "message": "Timber volumes use reference-axis lengths, not cut lengths: joints overlap, so volumes are somewhat high."
+          },
+          {
+            "code": "LAYER_VOLUMES",
+            "message": "Layer volumes are net wall area times thickness; the framing layer's fill is net of framing."
+          },
+          {
+            "code": "REFERENCE_AXIS_LENGTH",
+            "message": "Lengths are reference-axis distances, not fabrication cut lengths."
+          },
+          {
+            "code": "CONNECTIONS_REPRESENTATIONAL",
+            "message": "Connections are listed by type and count only. Types are representational: no capacity, sizes, fasteners, or machining."
+          },
+          {
+            "code": "UNCLASSED_JOINTS_NOT_COUNTED",
+            "message": "Joints without a junction class, such as post splices and sill joints at grid stations, are not counted."
+          },
+          {
+            "code": "WALLS_ONLY",
+            "message": "Walls only: perimeter infill walls between the frame's posts. Gable-end walls, roof, and floor assemblies are not included."
+          },
+          {
+            "code": "REFERENCE_AREA",
+            "message": "Wall areas are reference areas: bay length between grid stations times story height between datums, less rough openings. Member faces, knee braces, and the framing around openings are not deducted."
+          },
+          {
+            "code": "REFERENCE_AXIS_LENGTH",
+            "message": "Wall framing lengths are reference-axis distances, not cut lengths."
+          },
+          {
+            "code": "FILL_NET_OF_FRAMING",
+            "message": "The framing layer's fill (bales or cellulose) is quantified as each wall's net area less its framing's face area. Bale counts are not given."
+          },
+          {
+            "code": "NO_PLATES_OR_NOTCHES",
+            "message": "No bottom or top plates are generated, and the let-in notches where girts cross studs are not modeled."
+          },
+          {
+            "code": "FASTENINGS_NOT_COUNTED",
+            "message": "Wall framing fastenings and attachments (stud ends, girt to post, headers, and opening framing) are not modeled or counted."
+          },
+          {
+            "code": "JACK_THRESHOLD_DECLARED",
+            "message": "Jack studs follow the definition's declared jack threshold width, which is not derived from any building code."
+          },
+          {
+            "code": "OPENINGS_ARE_VOIDS",
+            "message": "Doors and windows are rough openings: no unit, frame, glazing, or hardware is counted, and the estimate does not price them."
+          },
+          {
+            "code": "FIT_TO_AXES_ONLY",
+            "message": "Openings are checked for fit against member axes and datums only; clearance to member faces is not checked."
+          }
+        ],
+        "boundary": {
+          "label": "Materials' manufacture (A1–A3, cradle to gate)",
+          "not_included": [
+            "transport to site (A4)",
+            "construction (A5)",
+            "use and maintenance (B1–B7)",
+            "end of life (C1–C4)",
+            "benefits beyond the life cycle (D)"
+          ],
+          "stages": "A1-A3"
+        },
+        "carbon_book": null,
+        "carbon_table": {
+          "as_of": "2026-12-10",
+          "region": "Test region",
+          "source": "Test values, not real data",
+          "table": "test-carbon",
+          "test_values": true,
+          "version": "1"
+        },
+        "connections": [
+          {
+            "connection_type": "BRIDLE",
+            "count": 4,
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 4,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "connection_type": "HOUSED_DOVETAIL",
+            "count": 60,
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 60,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "connection_type": "PEGGED_MORTISE_TENON",
+            "count": 248,
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 248,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          }
+        ],
+        "coverage": "complete",
+        "line_items": [
+          {
+            "assembly_label": "straw-bale",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": 100,
+              "from": "table",
+              "high_g": 200,
+              "high_kg": 1681,
+              "low_g": 100,
+              "low_kg": 840,
+              "mass_kg": 8403.687902268,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "kg"
+            },
+            "key": "assembly.straw-bale.bales",
+            "kind": "assembly",
+            "layer": "bales",
+            "layer_function": "FRAMING",
+            "material_name": "Straw",
+            "quantity_unit": "m3",
+            "quantity_value": 84.03687902268001,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": 100,
+              "from": "table",
+              "high_g": 1400,
+              "high_kg": 11765,
+              "low_g": 1200,
+              "low_kg": 10084,
+              "mass_kg": 8403.687902268,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "kg"
+            }
+          },
+          {
+            "assembly_label": "straw-bale",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 100000,
+              "high_kg": 476,
+              "low_g": 50000,
+              "low_kg": 238,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "assembly.straw-bale.clay-plaster",
+            "kind": "assembly",
+            "layer": "clay-plaster",
+            "layer_function": "FINISH",
+            "material_name": "Clay plaster",
+            "quantity_unit": "m3",
+            "quantity_value": 4.757230227455999,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "assembly_label": "straw-bale",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 500000,
+              "high_kg": 3568,
+              "low_g": 300000,
+              "low_kg": 2141,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "assembly.straw-bale.lime-plaster",
+            "kind": "assembly",
+            "layer": "lime-plaster",
+            "layer_function": "FINISH",
+            "material_name": "Lime plaster",
+            "quantity_unit": "m3",
+            "quantity_value": 7.135845341183999,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "connection_type": "BRIDLE",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 4,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "key": "connection.BRIDLE",
+            "kind": "connection",
+            "quantity_unit": "each",
+            "quantity_value": 4,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "connection_type": "HOUSED_DOVETAIL",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 60,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "key": "connection.HOUSED_DOVETAIL",
+            "kind": "connection",
+            "quantity_unit": "each",
+            "quantity_value": 60,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "connection_type": "PEGGED_MORTISE_TENON",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 248,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "key": "connection.PEGGED_MORTISE_TENON",
+            "kind": "connection",
+            "quantity_unit": "each",
+            "quantity_value": 248,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 1540,
+              "low_g": 100000,
+              "low_kg": 770,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.BEAM.8x12",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "8x12",
+            "quantity_unit": "m3",
+            "quantity_value": 7.702182273023995,
+            "role": "BEAM",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 6162,
+              "low_g": 700000,
+              "low_kg": 5392,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 453,
+              "low_g": 100000,
+              "low_kg": 227,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.FLOOR_JOIST.4x8",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "4x8",
+            "quantity_unit": "m3",
+            "quantity_value": 2.2653477273599982,
+            "role": "FLOOR_JOIST",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1812,
+              "low_g": 700000,
+              "low_kg": 1586,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 272,
+              "low_g": 100000,
+              "low_kg": 136,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.KNEE_BRACE.4x6",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "4x6",
+            "quantity_unit": "m3",
+            "quantity_value": 1.3615663287975224,
+            "role": "KNEE_BRACE",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1089,
+              "low_g": 700000,
+              "low_kg": 953,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 574,
+              "low_g": 100000,
+              "low_kg": 287,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.POST.8x8",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "8x8",
+            "quantity_unit": "m3",
+            "quantity_value": 2.869440454655999,
+            "role": "POST",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 2296,
+              "low_g": 700000,
+              "low_kg": 2009,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 378,
+              "low_g": 100000,
+              "low_kg": 189,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.PRINCIPAL_RAFTER.8x10",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "8x10",
+            "quantity_unit": "m3",
+            "quantity_value": 1.8877897728,
+            "role": "PRINCIPAL_RAFTER",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1510,
+              "low_g": 700000,
+              "low_kg": 1321,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 272,
+              "low_g": 100000,
+              "low_kg": 136,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.PURLIN.6x8",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "6x8",
+            "quantity_unit": "m3",
+            "quantity_value": 1.3592086364160003,
+            "role": "PURLIN",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1087,
+              "low_g": 700000,
+              "low_kg": 951,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 513,
+              "low_g": 100000,
+              "low_kg": 257,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.SILL.8x8",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "8x8",
+            "quantity_unit": "m3",
+            "quantity_value": 2.5673940910079995,
+            "role": "SILL",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 2054,
+              "low_g": 700000,
+              "low_kg": 1797,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 68,
+              "low_g": 100000,
+              "low_kg": 34,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.BUCK_HEAD.1.5x18",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "1.5x18",
+            "piece_kind": "BUCK_HEAD",
+            "quantity_unit": "m3",
+            "quantity_value": 0.33980215910399997,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 272,
+              "low_g": 700000,
+              "low_kg": 238,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 186,
+              "low_g": 100000,
+              "low_kg": 93,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.BUCK_JAMB.1.5x18",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "1.5x18",
+            "piece_kind": "BUCK_JAMB",
+            "quantity_unit": "m3",
+            "quantity_value": 0.9295889795280005,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 744,
+              "low_g": 700000,
+              "low_kg": 651,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 65,
+              "low_g": 100000,
+              "low_kg": 32,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.BUCK_SILL.1.5x18",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "1.5x18",
+            "piece_kind": "BUCK_SILL",
+            "quantity_unit": "m3",
+            "quantity_value": 0.32387393289599997,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 259,
+              "low_g": 700000,
+              "low_kg": 227,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          }
+        ],
+        "materials": [
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 100000,
+              "high_kg": 476,
+              "low_g": 50000,
+              "low_kg": 238,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "line_keys": [
+              "assembly.straw-bale.clay-plaster"
+            ],
+            "material_name": "Clay plaster",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "volume_m3": 4.757230227455999
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 4002,
+              "low_g": 100000,
+              "low_kg": 2002,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "line_keys": [
+              "timber.BEAM.8x12",
+              "timber.FLOOR_JOIST.4x8",
+              "timber.KNEE_BRACE.4x6",
+              "timber.POST.8x8",
+              "timber.PRINCIPAL_RAFTER.8x10",
+              "timber.PURLIN.6x8",
+              "timber.SILL.8x8"
+            ],
+            "material_name": "Eastern white pine",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 16010,
+              "low_g": 700000,
+              "low_kg": 14009,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "volume_m3": 20.012929284061514
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 500000,
+              "high_kg": 3568,
+              "low_g": 300000,
+              "low_kg": 2141,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "line_keys": [
+              "assembly.straw-bale.lime-plaster"
+            ],
+            "material_name": "Lime plaster",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "volume_m3": 7.135845341183999
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 319,
+              "low_g": 100000,
+              "low_kg": 159,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "line_keys": [
+              "wallframing.BUCK_HEAD.1.5x18",
+              "wallframing.BUCK_JAMB.1.5x18",
+              "wallframing.BUCK_SILL.1.5x18"
+            ],
+            "material_name": "Spruce-pine-fir",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1275,
+              "low_g": 700000,
+              "low_kg": 1116,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "volume_m3": 1.5932650715280006
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": 100,
+              "from": "table",
+              "high_g": 200,
+              "high_kg": 1681,
+              "low_g": 100,
+              "low_kg": 840,
+              "mass_kg": 8403.687902268,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "kg"
+            },
+            "line_keys": [
+              "assembly.straw-bale.bales"
+            ],
+            "material_name": "Straw",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": 100,
+              "from": "table",
+              "high_g": 1400,
+              "high_kg": 11765,
+              "low_g": 1200,
+              "low_kg": 10084,
+              "mass_kg": 8403.687902268,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "kg"
+            },
+            "volume_m3": 84.03687902268001
+          }
+        ],
+        "missing": [],
+        "not_computed": [
+          "operational energy",
+          "lifecycle cost",
+          "waste",
+          "durability"
+        ],
+        "scope": {
+          "label": "Frame and walls only: not the carbon of a whole house",
+          "not_included": [
+            "foundation",
+            "roofing",
+            "floors (decking and finishes)",
+            "windows and doors",
+            "plumbing",
+            "electrical",
+            "heating",
+            "finishes"
+          ]
+        },
+        "stored": {
+          "coverage": "complete",
+          "total": {
+            "high_kg": 29050,
+            "low_kg": 25209
+          }
+        },
+        "subtotals": [
+          {
+            "fossil": {
+              "high_kg": 4002,
+              "low_kg": 2002,
+              "status": "complete"
+            },
+            "group": "frame",
+            "stored": {
+              "high_kg": 16010,
+              "low_kg": 14009,
+              "status": "complete"
+            }
+          },
+          {
+            "fossil": {
+              "high_kg": 6044,
+              "low_kg": 3378,
+              "status": "complete"
+            },
+            "group": "walls",
+            "stored": {
+              "high_kg": 13040,
+              "low_kg": 11200,
+              "status": "complete"
+            }
+          },
+          {
+            "fossil": {
+              "high_kg": 312,
+              "low_kg": 0,
+              "status": "complete"
+            },
+            "group": "connections",
+            "stored": {
+              "high_kg": 0,
+              "low_kg": 0,
+              "status": "complete"
+            }
+          }
+        ],
+        "totals": {
+          "high_kg": 10358,
+          "low_kg": 5380
+        }
+      },
+      "project_id": "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+      "schema_version": 1,
+      "source_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
+      "status": "CURRENT",
+      "suitability": "preliminary",
+      "warnings": [
+        {
+          "code": "PRELIMINARY_UNVERIFIED",
+          "message": "Framing and estimates are preliminary. Structural adequacy has not been assessed."
+        },
+        {
+          "code": "TEST_VALUES",
+          "message": "Test values, not real data: these factors say nothing about a real building's carbon."
         }
       ]
     },
@@ -29912,52 +30997,66 @@
       "error": null,
       "generated_at": "2026-11-19T12:00:00.000000Z",
       "generator_id": "schedule-vs01",
-      "generator_version": "2",
+      "generator_version": "3",
       "head": true,
-      "input_fingerprint": "sha256:e4984f7004853903aaa304c0e80c460a9663d2207ab68535372ac9c91047c49c",
+      "input_fingerprint": "sha256:e77df5ffb45e27e43f4be15afe9f1a74cb89635914f68bdf3fa1250576901183",
       "payload": {
         "aggregates": [
           {
             "count": 34,
+            "material_name": "Eastern white pine",
             "nominal_section": "8x12",
             "role": "BEAM",
-            "total_length_m": 124.35840000000005
+            "total_length_m": 124.35840000000005,
+            "volume_m3": 7.702182273023995
           },
           {
             "count": 30,
+            "material_name": "Eastern white pine",
             "nominal_section": "4x8",
             "role": "FLOOR_JOIST",
-            "total_length_m": 109.72800000000004
+            "total_length_m": 109.72800000000004,
+            "volume_m3": 2.2653477273599982
           },
           {
             "count": 68,
+            "material_name": "Eastern white pine",
             "nominal_section": "4x6",
             "role": "KNEE_BRACE",
-            "total_length_m": 87.93466793750916
+            "total_length_m": 87.93466793750916,
+            "volume_m3": 1.3615663287975224
           },
           {
             "count": 24,
+            "material_name": "Eastern white pine",
             "nominal_section": "8x8",
             "role": "POST",
-            "total_length_m": 69.49440000000003
+            "total_length_m": 69.49440000000003,
+            "volume_m3": 2.869440454655999
           },
           {
             "count": 8,
+            "material_name": "Eastern white pine",
             "nominal_section": "8x10",
             "role": "PRINCIPAL_RAFTER",
-            "total_length_m": 36.576
+            "total_length_m": 36.576,
+            "volume_m3": 1.8877897728
           },
           {
             "count": 12,
+            "material_name": "Eastern white pine",
             "nominal_section": "6x8",
             "role": "PURLIN",
-            "total_length_m": 43.8912
+            "total_length_m": 43.8912,
+            "volume_m3": 1.3592086364160003
           },
           {
             "count": 17,
+            "material_name": "Eastern white pine",
             "nominal_section": "8x8",
             "role": "SILL",
-            "total_length_m": 62.179200000000016
+            "total_length_m": 62.179200000000016,
+            "volume_m3": 2.5673940910079995
           }
         ],
         "assumptions": [
@@ -38741,6 +39840,7 @@
     },
     "expires_at": "2026-11-19T12:15:00.000000Z",
     "impacted_artifacts": [
+      "embodied_carbon",
       "mesh3d",
       "plan2d",
       "preliminary_estimate",
@@ -38928,15 +40028,15 @@
       },
       {
         "artifact_type": "timber_schedule",
-        "generator_version": "2",
-        "input_fingerprint": "sha256:e4984f7004853903aaa304c0e80c460a9663d2207ab68535372ac9c91047c49c",
+        "generator_version": "3",
+        "input_fingerprint": "sha256:e77df5ffb45e27e43f4be15afe9f1a74cb89635914f68bdf3fa1250576901183",
         "source_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "status": "CURRENT"
       },
       {
         "artifact_type": "assembly_schedule",
-        "generator_version": "1",
-        "input_fingerprint": "sha256:0ac42b3b00128d25a2b033faab345a713709efdb874d8d9d29278caa9542b315",
+        "generator_version": "2",
+        "input_fingerprint": "sha256:53ec4450b1302042f1171ba8ebb674ab1d3610c5a4f21dd2727abf86b352b445",
         "source_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "status": "CURRENT"
       },
@@ -38951,6 +40051,13 @@
         "artifact_type": "structural_checks",
         "generator_version": "1",
         "input_fingerprint": "sha256:628bf761f6f047295ff0a59292d1d07e0ab7ddefd06cb1e8c5a33275e58c3f2a",
+        "source_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
+        "status": "CURRENT"
+      },
+      {
+        "artifact_type": "embodied_carbon",
+        "generator_version": "1",
+        "input_fingerprint": "sha256:4b4fd4355d6df0a9bb2639289d034611a99e398f9c6fd789bdf0fde10869625a",
         "source_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "status": "CURRENT"
       }
@@ -64861,6 +65968,7 @@
     "expires_at": "2026-11-19T12:15:00.000000Z",
     "impacted_artifacts": [
       "assembly_schedule",
+      "embodied_carbon",
       "mesh3d",
       "plan2d",
       "preliminary_estimate",
@@ -78324,9 +79432,9 @@
       "error": null,
       "generated_at": "2026-11-19T12:00:00.000000Z",
       "generator_id": "assembly-schedule-vs02b",
-      "generator_version": "1",
+      "generator_version": "2",
       "head": true,
-      "input_fingerprint": "sha256:82d994854c5b652d5e565141e87863cef883bc42eb15a7030a9581b18280eab9",
+      "input_fingerprint": "sha256:28dbcb6ba7b1b0082481ae25b1d74da9cbda167e1acc819e9bdc444322f45c63",
       "payload": {
         "assumptions": [
           {
@@ -78452,45 +79560,59 @@
         "framing_aggregates": [
           {
             "count": 47,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "2x6",
             "piece_kind": "CRIPPLE",
-            "total_length_m": 34.73450000000002
+            "total_length_m": 34.73450000000002,
+            "volume_m3": 0.18487680766500006
           },
           {
             "count": 40,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "2x6",
             "piece_kind": "GIRT",
-            "total_length_m": 51.96840000000002
+            "total_length_m": 51.96840000000002,
+            "volume_m3": 0.2766054467879998
           },
           {
             "count": 20,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "2x8",
             "piece_kind": "HEADER",
-            "total_length_m": 19.659600000000008
+            "total_length_m": 19.659600000000008,
+            "volume_m3": 0.13793401445400005
           },
           {
             "count": 4,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "2x6",
             "piece_kind": "JACK",
-            "total_length_m": 8.5344
+            "total_length_m": 8.5344,
+            "volume_m3": 0.045424941408
           },
           {
             "count": 40,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "2x6",
             "piece_kind": "KING",
-            "total_length_m": 115.82400000000005
+            "total_length_m": 115.82400000000005,
+            "volume_m3": 0.6164813476800001
           },
           {
             "count": 19,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "2x6",
             "piece_kind": "ROUGH_SILL",
-            "total_length_m": 18.592800000000008
+            "total_length_m": 18.592800000000008,
+            "volume_m3": 0.09896147949600001
           },
           {
             "count": 76,
+            "material_name": "Spruce-pine-fir",
             "nominal_section": "2x6",
             "piece_kind": "STUD",
-            "total_length_m": 207.2640000000001
+            "total_length_m": 207.2640000000001,
+            "volume_m3": 1.1031771484800004
           }
         ],
         "layer_aggregates": [
@@ -82788,6 +83910,1299 @@
         {
           "code": "CLIMATE_DETAILS_UNVERIFIED",
           "message": "Climate-specific details of the wall assemblies have not been verified for this site. Each definition lists them."
+        }
+      ]
+    },
+    "embodied_carbon": {
+      "artifact_type": "embodied_carbon",
+      "claims": {
+        "construction_approved": false,
+        "permit_ready": false,
+        "structurally_verified": false
+      },
+      "error": null,
+      "generated_at": "2026-11-19T12:00:00.000000Z",
+      "generator_id": "carbon-vs04",
+      "generator_version": "1",
+      "head": true,
+      "input_fingerprint": "sha256:a15ff6353e5fb7d66d43fea9bc7fc2370a321ea437e7c401972dd8090525167c",
+      "payload": {
+        "assumptions": [
+          {
+            "code": "FRAME_AND_WALLS_ONLY",
+            "message": "Frame and walls only: not the carbon of a whole house"
+          },
+          {
+            "code": "A1_A3_ONLY",
+            "message": "Materials' manufacture only (A1–A3): transport, construction, use, and end of life are not included."
+          },
+          {
+            "code": "STORED_CARBON_NOT_SUBTRACTED",
+            "message": "Carbon stored in straw and timber is shown beside the total and not subtracted: whether it stays stored depends on what happens at the end of the building's life."
+          },
+          {
+            "code": "REFERENCE_AXIS_VOLUMES",
+            "message": "Timber volumes use reference-axis lengths, not cut lengths: joints overlap, so volumes are somewhat high."
+          },
+          {
+            "code": "LAYER_VOLUMES",
+            "message": "Layer volumes are net wall area times thickness; the framing layer's fill is net of framing."
+          },
+          {
+            "code": "REFERENCE_AXIS_LENGTH",
+            "message": "Lengths are reference-axis distances, not fabrication cut lengths."
+          },
+          {
+            "code": "CONNECTIONS_REPRESENTATIONAL",
+            "message": "Connections are listed by type and count only. Types are representational: no capacity, sizes, fasteners, or machining."
+          },
+          {
+            "code": "UNCLASSED_JOINTS_NOT_COUNTED",
+            "message": "Joints without a junction class, such as post splices and sill joints at grid stations, are not counted."
+          },
+          {
+            "code": "WALLS_ONLY",
+            "message": "Walls only: perimeter infill walls between the frame's posts. Gable-end walls, roof, and floor assemblies are not included."
+          },
+          {
+            "code": "REFERENCE_AREA",
+            "message": "Wall areas are reference areas: bay length between grid stations times story height between datums, less rough openings. Member faces, knee braces, and the framing around openings are not deducted."
+          },
+          {
+            "code": "REFERENCE_AXIS_LENGTH",
+            "message": "Wall framing lengths are reference-axis distances, not cut lengths."
+          },
+          {
+            "code": "FILL_NET_OF_FRAMING",
+            "message": "The framing layer's fill (bales or cellulose) is quantified as each wall's net area less its framing's face area. Bale counts are not given."
+          },
+          {
+            "code": "NO_PLATES_OR_NOTCHES",
+            "message": "No bottom or top plates are generated, and the let-in notches where girts cross studs are not modeled."
+          },
+          {
+            "code": "FASTENINGS_NOT_COUNTED",
+            "message": "Wall framing fastenings and attachments (stud ends, girt to post, headers, and opening framing) are not modeled or counted."
+          },
+          {
+            "code": "JACK_THRESHOLD_DECLARED",
+            "message": "Jack studs follow the definition's declared jack threshold width, which is not derived from any building code."
+          },
+          {
+            "code": "OPENINGS_ARE_VOIDS",
+            "message": "Doors and windows are rough openings: no unit, frame, glazing, or hardware is counted, and the estimate does not price them."
+          },
+          {
+            "code": "FIT_TO_AXES_ONLY",
+            "message": "Openings are checked for fit against member axes and datums only; clearance to member faces is not checked."
+          }
+        ],
+        "boundary": {
+          "label": "Materials' manufacture (A1–A3, cradle to gate)",
+          "not_included": [
+            "transport to site (A4)",
+            "construction (A5)",
+            "use and maintenance (B1–B7)",
+            "end of life (C1–C4)",
+            "benefits beyond the life cycle (D)"
+          ],
+          "stages": "A1-A3"
+        },
+        "carbon_book": null,
+        "carbon_table": {
+          "as_of": "2026-12-10",
+          "region": "Test region",
+          "source": "Test values, not real data",
+          "table": "test-carbon",
+          "test_values": true,
+          "version": "1"
+        },
+        "connections": [
+          {
+            "connection_type": "BRIDLE",
+            "count": 4,
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 4,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "connection_type": "HOUSED_DOVETAIL",
+            "count": 60,
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 60,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "connection_type": "PEGGED_MORTISE_TENON",
+            "count": 248,
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 248,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          }
+        ],
+        "coverage": "complete",
+        "line_items": [
+          {
+            "assembly_label": "stud-infill",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": 50,
+              "from": "table",
+              "high_g": 400,
+              "high_kg": 467,
+              "low_g": 200,
+              "low_kg": 233,
+              "mass_kg": 1167.4446530092496,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "kg"
+            },
+            "key": "assembly.stud-infill.framing",
+            "kind": "assembly",
+            "layer": "framing",
+            "layer_function": "FRAMING",
+            "material_name": "Dense-pack cellulose",
+            "quantity_unit": "m3",
+            "quantity_value": 23.34889306018499,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": 50,
+              "from": "table",
+              "high_g": 1200,
+              "high_kg": 1401,
+              "low_g": 1000,
+              "low_kg": 1167,
+              "mass_kg": 1167.4446530092496,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "kg"
+            }
+          },
+          {
+            "assembly_label": "stud-infill",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 300000,
+              "high_kg": 714,
+              "low_g": 200000,
+              "low_kg": 476,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "assembly.stud-infill.gypsum-board",
+            "kind": "assembly",
+            "layer": "gypsum-board",
+            "layer_function": "FINISH",
+            "material_name": "Gypsum board",
+            "quantity_unit": "m3",
+            "quantity_value": 2.3786151137279994,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "assembly_label": "stud-infill",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 400000,
+              "high_kg": 951,
+              "low_g": 300000,
+              "low_kg": 714,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "assembly.stud-infill.sheathing",
+            "kind": "assembly",
+            "layer": "sheathing",
+            "layer_function": "SHEATHING",
+            "material_name": "Sheathing",
+            "quantity_unit": "m3",
+            "quantity_value": 2.3786151137279994,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1903,
+              "low_g": 700000,
+              "low_kg": 1665,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "assembly_label": "stud-infill",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 250000,
+              "high_kg": 892,
+              "low_g": 150000,
+              "low_kg": 535,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "assembly.stud-infill.siding",
+            "kind": "assembly",
+            "layer": "siding",
+            "layer_function": "FINISH",
+            "material_name": "Wood siding",
+            "quantity_unit": "m3",
+            "quantity_value": 3.5679226705919995,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 2854,
+              "low_g": 700000,
+              "low_kg": 2498,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "connection_type": "BRIDLE",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 4,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "key": "connection.BRIDLE",
+            "kind": "connection",
+            "quantity_unit": "each",
+            "quantity_value": 4,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "connection_type": "HOUSED_DOVETAIL",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 60,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "key": "connection.HOUSED_DOVETAIL",
+            "kind": "connection",
+            "quantity_unit": "each",
+            "quantity_value": 60,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "connection_type": "PEGGED_MORTISE_TENON",
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 1000,
+              "high_kg": 248,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            },
+            "key": "connection.PEGGED_MORTISE_TENON",
+            "kind": "connection",
+            "quantity_unit": "each",
+            "quantity_value": 248,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "each"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 1540,
+              "low_g": 100000,
+              "low_kg": 770,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.BEAM.8x12",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "8x12",
+            "quantity_unit": "m3",
+            "quantity_value": 7.702182273023995,
+            "role": "BEAM",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 6162,
+              "low_g": 700000,
+              "low_kg": 5392,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 453,
+              "low_g": 100000,
+              "low_kg": 227,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.FLOOR_JOIST.4x8",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "4x8",
+            "quantity_unit": "m3",
+            "quantity_value": 2.2653477273599982,
+            "role": "FLOOR_JOIST",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1812,
+              "low_g": 700000,
+              "low_kg": 1586,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 272,
+              "low_g": 100000,
+              "low_kg": 136,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.KNEE_BRACE.4x6",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "4x6",
+            "quantity_unit": "m3",
+            "quantity_value": 1.3615663287975224,
+            "role": "KNEE_BRACE",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1089,
+              "low_g": 700000,
+              "low_kg": 953,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 574,
+              "low_g": 100000,
+              "low_kg": 287,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.POST.8x8",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "8x8",
+            "quantity_unit": "m3",
+            "quantity_value": 2.869440454655999,
+            "role": "POST",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 2296,
+              "low_g": 700000,
+              "low_kg": 2009,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 378,
+              "low_g": 100000,
+              "low_kg": 189,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.PRINCIPAL_RAFTER.8x10",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "8x10",
+            "quantity_unit": "m3",
+            "quantity_value": 1.8877897728,
+            "role": "PRINCIPAL_RAFTER",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1510,
+              "low_g": 700000,
+              "low_kg": 1321,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 272,
+              "low_g": 100000,
+              "low_kg": 136,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.PURLIN.6x8",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "6x8",
+            "quantity_unit": "m3",
+            "quantity_value": 1.3592086364160003,
+            "role": "PURLIN",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1087,
+              "low_g": 700000,
+              "low_kg": 951,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 513,
+              "low_g": 100000,
+              "low_kg": 257,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "timber.SILL.8x8",
+            "kind": "timber",
+            "material_name": "Eastern white pine",
+            "nominal_section": "8x8",
+            "quantity_unit": "m3",
+            "quantity_value": 2.5673940910079995,
+            "role": "SILL",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 2054,
+              "low_g": 700000,
+              "low_kg": 1797,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 37,
+              "low_g": 100000,
+              "low_kg": 18,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.CRIPPLE.2x6",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "2x6",
+            "piece_kind": "CRIPPLE",
+            "quantity_unit": "m3",
+            "quantity_value": 0.18487680766500006,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 148,
+              "low_g": 700000,
+              "low_kg": 129,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 55,
+              "low_g": 100000,
+              "low_kg": 28,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.GIRT.2x6",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "2x6",
+            "piece_kind": "GIRT",
+            "quantity_unit": "m3",
+            "quantity_value": 0.2766054467879998,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 221,
+              "low_g": 700000,
+              "low_kg": 194,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 28,
+              "low_g": 100000,
+              "low_kg": 14,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.HEADER.2x8",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "2x8",
+            "piece_kind": "HEADER",
+            "quantity_unit": "m3",
+            "quantity_value": 0.13793401445400005,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 110,
+              "low_g": 700000,
+              "low_kg": 97,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 9,
+              "low_g": 100000,
+              "low_kg": 5,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.JACK.2x6",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "2x6",
+            "piece_kind": "JACK",
+            "quantity_unit": "m3",
+            "quantity_value": 0.045424941408,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 36,
+              "low_g": 700000,
+              "low_kg": 32,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 123,
+              "low_g": 100000,
+              "low_kg": 62,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.KING.2x6",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "2x6",
+            "piece_kind": "KING",
+            "quantity_unit": "m3",
+            "quantity_value": 0.6164813476800001,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 493,
+              "low_g": 700000,
+              "low_kg": 432,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 20,
+              "low_g": 100000,
+              "low_kg": 10,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.ROUGH_SILL.2x6",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "2x6",
+            "piece_kind": "ROUGH_SILL",
+            "quantity_unit": "m3",
+            "quantity_value": 0.09896147949600001,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 79,
+              "low_g": 700000,
+              "low_kg": 69,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 221,
+              "low_g": 100000,
+              "low_kg": 110,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "key": "wallframing.STUD.2x6",
+            "kind": "wallframing",
+            "material_name": "Spruce-pine-fir",
+            "nominal_section": "2x6",
+            "piece_kind": "STUD",
+            "quantity_unit": "m3",
+            "quantity_value": 1.1031771484800004,
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 883,
+              "low_g": 700000,
+              "low_kg": 772,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            }
+          }
+        ],
+        "materials": [
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": 50,
+              "from": "table",
+              "high_g": 400,
+              "high_kg": 467,
+              "low_g": 200,
+              "low_kg": 233,
+              "mass_kg": 1167.4446530092496,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "kg"
+            },
+            "line_keys": [
+              "assembly.stud-infill.framing"
+            ],
+            "material_name": "Dense-pack cellulose",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": 50,
+              "from": "table",
+              "high_g": 1200,
+              "high_kg": 1401,
+              "low_g": 1000,
+              "low_kg": 1167,
+              "mass_kg": 1167.4446530092496,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "kg"
+            },
+            "volume_m3": 23.34889306018499
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 4002,
+              "low_g": 100000,
+              "low_kg": 2002,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "line_keys": [
+              "timber.BEAM.8x12",
+              "timber.FLOOR_JOIST.4x8",
+              "timber.KNEE_BRACE.4x6",
+              "timber.POST.8x8",
+              "timber.PRINCIPAL_RAFTER.8x10",
+              "timber.PURLIN.6x8",
+              "timber.SILL.8x8"
+            ],
+            "material_name": "Eastern white pine",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 16010,
+              "low_g": 700000,
+              "low_kg": 14009,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "volume_m3": 20.012929284061514
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 300000,
+              "high_kg": 714,
+              "low_g": 200000,
+              "low_kg": 476,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "line_keys": [
+              "assembly.stud-infill.gypsum-board"
+            ],
+            "material_name": "Gypsum board",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 0,
+              "high_kg": 0,
+              "low_g": 0,
+              "low_kg": 0,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "volume_m3": 2.3786151137279994
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 400000,
+              "high_kg": 951,
+              "low_g": 300000,
+              "low_kg": 714,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "line_keys": [
+              "assembly.stud-infill.sheathing"
+            ],
+            "material_name": "Sheathing",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1903,
+              "low_g": 700000,
+              "low_kg": 1665,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "volume_m3": 2.3786151137279994
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 200000,
+              "high_kg": 493,
+              "low_g": 100000,
+              "low_kg": 247,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "line_keys": [
+              "wallframing.CRIPPLE.2x6",
+              "wallframing.GIRT.2x6",
+              "wallframing.HEADER.2x8",
+              "wallframing.JACK.2x6",
+              "wallframing.KING.2x6",
+              "wallframing.ROUGH_SILL.2x6",
+              "wallframing.STUD.2x6"
+            ],
+            "material_name": "Spruce-pine-fir",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 1970,
+              "low_g": 700000,
+              "low_kg": 1725,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "volume_m3": 2.4634611859710005
+          },
+          {
+            "fossil": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 250000,
+              "high_kg": 892,
+              "low_g": 150000,
+              "low_kg": 535,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "line_keys": [
+              "assembly.stud-infill.siding"
+            ],
+            "material_name": "Wood siding",
+            "stored": {
+              "as_of": "2026-12-10",
+              "density_kg_m3": null,
+              "from": "table",
+              "high_g": 800000,
+              "high_kg": 2854,
+              "low_g": 700000,
+              "low_kg": 2498,
+              "mass_kg": null,
+              "region": "Test region",
+              "source": "Test values, not real data",
+              "status": "known",
+              "unit": "m3"
+            },
+            "volume_m3": 3.5679226705919995
+          }
+        ],
+        "missing": [],
+        "not_computed": [
+          "operational energy",
+          "lifecycle cost",
+          "waste",
+          "durability"
+        ],
+        "scope": {
+          "label": "Frame and walls only: not the carbon of a whole house",
+          "not_included": [
+            "foundation",
+            "roofing",
+            "floors (decking and finishes)",
+            "windows and doors",
+            "plumbing",
+            "electrical",
+            "heating",
+            "finishes"
+          ]
+        },
+        "stored": {
+          "coverage": "complete",
+          "total": {
+            "high_kg": 24138,
+            "low_kg": 21064
+          }
+        },
+        "subtotals": [
+          {
+            "fossil": {
+              "high_kg": 4002,
+              "low_kg": 2002,
+              "status": "complete"
+            },
+            "group": "frame",
+            "stored": {
+              "high_kg": 16010,
+              "low_kg": 14009,
+              "status": "complete"
+            }
+          },
+          {
+            "fossil": {
+              "high_kg": 3517,
+              "low_kg": 2205,
+              "status": "complete"
+            },
+            "group": "walls",
+            "stored": {
+              "high_kg": 8128,
+              "low_kg": 7055,
+              "status": "complete"
+            }
+          },
+          {
+            "fossil": {
+              "high_kg": 312,
+              "low_kg": 0,
+              "status": "complete"
+            },
+            "group": "connections",
+            "stored": {
+              "high_kg": 0,
+              "low_kg": 0,
+              "status": "complete"
+            }
+          }
+        ],
+        "totals": {
+          "high_kg": 7831,
+          "low_kg": 4207
+        }
+      },
+      "project_id": "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b",
+      "schema_version": 1,
+      "source_revision_id": "19a15581-2e68-54a2-8092-12e1df5448e9",
+      "status": "CURRENT",
+      "suitability": "preliminary",
+      "warnings": [
+        {
+          "code": "PRELIMINARY_UNVERIFIED",
+          "message": "Framing and estimates are preliminary. Structural adequacy has not been assessed."
+        },
+        {
+          "code": "TEST_VALUES",
+          "message": "Test values, not real data: these factors say nothing about a real building's carbon."
         }
       ]
     },
@@ -107859,52 +110274,66 @@
       "error": null,
       "generated_at": "2026-11-19T12:00:00.000000Z",
       "generator_id": "schedule-vs01",
-      "generator_version": "2",
+      "generator_version": "3",
       "head": true,
-      "input_fingerprint": "sha256:e4984f7004853903aaa304c0e80c460a9663d2207ab68535372ac9c91047c49c",
+      "input_fingerprint": "sha256:e77df5ffb45e27e43f4be15afe9f1a74cb89635914f68bdf3fa1250576901183",
       "payload": {
         "aggregates": [
           {
             "count": 34,
+            "material_name": "Eastern white pine",
             "nominal_section": "8x12",
             "role": "BEAM",
-            "total_length_m": 124.35840000000005
+            "total_length_m": 124.35840000000005,
+            "volume_m3": 7.702182273023995
           },
           {
             "count": 30,
+            "material_name": "Eastern white pine",
             "nominal_section": "4x8",
             "role": "FLOOR_JOIST",
-            "total_length_m": 109.72800000000004
+            "total_length_m": 109.72800000000004,
+            "volume_m3": 2.2653477273599982
           },
           {
             "count": 68,
+            "material_name": "Eastern white pine",
             "nominal_section": "4x6",
             "role": "KNEE_BRACE",
-            "total_length_m": 87.93466793750916
+            "total_length_m": 87.93466793750916,
+            "volume_m3": 1.3615663287975224
           },
           {
             "count": 24,
+            "material_name": "Eastern white pine",
             "nominal_section": "8x8",
             "role": "POST",
-            "total_length_m": 69.49440000000003
+            "total_length_m": 69.49440000000003,
+            "volume_m3": 2.869440454655999
           },
           {
             "count": 8,
+            "material_name": "Eastern white pine",
             "nominal_section": "8x10",
             "role": "PRINCIPAL_RAFTER",
-            "total_length_m": 36.576
+            "total_length_m": 36.576,
+            "volume_m3": 1.8877897728
           },
           {
             "count": 12,
+            "material_name": "Eastern white pine",
             "nominal_section": "6x8",
             "role": "PURLIN",
-            "total_length_m": 43.8912
+            "total_length_m": 43.8912,
+            "volume_m3": 1.3592086364160003
           },
           {
             "count": 17,
+            "material_name": "Eastern white pine",
             "nominal_section": "8x8",
             "role": "SILL",
-            "total_length_m": 62.179200000000016
+            "total_length_m": 62.179200000000016,
+            "volume_m3": 2.5673940910079995
           }
         ],
         "assumptions": [
@@ -113858,6 +116287,7 @@
     },
     "expires_at": "2026-11-19T12:15:00.000000Z",
     "impacted_artifacts": [
+      "embodied_carbon",
       "mesh3d",
       "plan2d",
       "preliminary_estimate",
@@ -115258,6 +117688,7 @@
     "expires_at": "2026-11-19T12:15:00.000000Z",
     "impacted_artifacts": [
       "assembly_schedule",
+      "embodied_carbon",
       "mesh3d",
       "plan2d",
       "preliminary_estimate",

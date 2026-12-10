@@ -1,0 +1,45 @@
+{
+  "table": "carbon",
+  "version": "1",
+  "test_values": false,
+  "boundary": "A1-A3",
+  "region": "United States",
+  "source": "Cited public sources only, each row its own (D168): a USDA Forest Service-hosted CORRIM study and industry-average or published EPDs; no ICE, EC3, or CLF dataset",
+  "as_of": "2026-12-10",
+  "note": "ENV-001 §6.2 (D168). Rows only where a source's value could be read and cited. Grams CO2e per m3 of the model's volume. 'fossil' is the source's A1-A3 global warming potential excluding biogenic CO2; 'biogenic' is the carbon the source says is stored in the product at the gate, as CO2. No row for lime plaster, clay plaster, gypsum board, sheathing, wood siding, or any connection type: no readable public source was found (see ENV-001 §20). Every material or connection type without a row reads \"Missing information\".",
+  "materials": [
+    {
+      "material": "Eastern white pine", "unit": "m3",
+      "fossil": {"low_g": 92890, "high_g": 92890}, "biogenic": {"low_g": 678320, "high_g": 678320},
+      "source": "Puettmann M, Oneil E, Bergman R (2013), Cradle to Gate Life Cycle Assessment of Softwood Lumber Production from the Northeast-North Central, CORRIM, University of Washington (April 2013), USDA Forest Service Treesearch 46316: Table 18, p. 21 (global warming potential 92.89 kg CO2 equiv per m3 planed dry softwood lumber, TRACI, biomass CO2 not counted) and Table 19, p. 22 (CO2 eq. stored in product 678.32 kg per m3)",
+      "as_of": "2026-12-10", "region": "Northeast-North Central United States",
+      "basis": "The study's values per m3 as printed, × 1000 for grams; a point value (one regional study). Its lumber is about half eastern white pine, with red and jack pine, eastern spruce, and balsam fir (pp. 15-16).",
+      "note": "Planed, kiln-dried dimension lumber. Green or air-dried frame timbers skip kiln drying, which is most of the study's manufacturing energy (p. 22), so this is likely high for green timbers."
+    },
+    {
+      "material": "Spruce-pine-fir", "unit": "m3",
+      "fossil": {"low_g": 92890, "high_g": 92890}, "biogenic": {"low_g": 678320, "high_g": 678320},
+      "source": "Puettmann M, Oneil E, Bergman R (2013), Cradle to Gate Life Cycle Assessment of Softwood Lumber Production from the Northeast-North Central, CORRIM, University of Washington (April 2013), USDA Forest Service Treesearch 46316: Table 18, p. 21 (92.89 kg CO2 equiv per m3) and Table 19, p. 22 (678.32 kg CO2 eq. stored per m3)",
+      "as_of": "2026-12-10", "region": "Northeast-North Central United States",
+      "basis": "The study's values per m3 as printed, × 1000 for grams; a point value. The study's species are eastern white, red, and jack pine, eastern spruce, and balsam fir (pp. 15-16): the eastern spruce-pine-fir group.",
+      "note": "Planed, kiln-dried dimension lumber, as wall framing is."
+    },
+    {
+      "material": "Straw", "unit": "m3",
+      "fossil": {"low_g": 12930, "high_g": 12930}, "biogenic": {"low_g": 129250, "high_g": 129250},
+      "source": "Straw Building UK (SBUK), EPD 'Straw as insulation material - UK' (Up-Straw), EPD-IES-0003854 (S-P-03854), version 3 (20/01/2025), International EPD System: §4.2 Product stage table, p. 14 (GWP-fossil A1 1,18E+01, A2 1,13E+00, A3 0,0E+00 kg CO2 eq. per m3) and §2.1, p. 6 (biogenic carbon storage per m3 129,25 kg CO2, as corrected in version 2, §1.8, p. 5)",
+      "as_of": "2026-12-10", "region": "United Kingdom",
+      "basis": "Declared unit 1 m3 of straw at 100 kg/m3 and 20% moisture. Fossil A1-A3 = 11.8 + 1.13 + 0 = 12.93 kg per m3; stored 129.25 kg CO2 per m3 (EN 16449). × 1000 for grams; point values.",
+      "note": "A non-U.S. source (D168), the only straw EPD found. Its validity date, 15-10-2026, had passed when it was read. Bales denser than 100 kg/m3 store more per m3 than this."
+    },
+    {
+      "material": "Dense-pack cellulose", "unit": "m3",
+      "fossil": {"low_g": 18805, "high_g": 18805}, "biogenic": {"low_g": 82401, "high_g": 82401},
+      "source": "Cellulose Insulation Manufacturers Association, Industry-Average Environmental Product Declaration for Dense-Pack Cellulose Insulation, EPDCIMADPCL20251212002 (issued 13 April 2026, expires 13 April 2031): Table 2, p. 6 (functional unit 1 m2 at RSI 1: mass 2.19 kg, thickness 0.03898 m); Midpoint Impact Categories table, p. 11 (GWP-fossil A1 3.62E-01, A2 1.94E-01, A3 1.77E-01 kg CO2-eq); Biogenic Carbon Content table, p. 10 (biogenic carbon content in product 8.76E-01 kg C)",
+      "as_of": "2026-12-10", "region": "North America (United States and Canada)",
+      "basis": "Per m3 at the EPD's installed density (2.19 kg / 0.03898 m = 56.2 kg/m3): fossil (0.362 + 0.194 + 0.177) / 0.03898 = 18.8045 kg/m3; stored 0.876 kg C × 44/12 / 0.03898 = 82.4012 kg CO2/m3; × 1000 and rounded to the gram.",
+      "note": "Industry average of 31 plants. Packed denser than the EPD's 56 kg/m3, the factors per m3 are higher."
+    }
+  ],
+  "connections": []
+}

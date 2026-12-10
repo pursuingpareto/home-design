@@ -87,6 +87,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/carbon-book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The current carbon book, or null */
+        get: operations["getCarbonBook"];
+        /** Set a new carbon-book version: the owner's carbon factors (artifacts.md §8B; ENV-001 §8; D167) */
+        put: operations["setCarbonBook"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/commands/commit": {
         parameters: {
             query?: never;
@@ -479,7 +497,7 @@ export interface components {
              * Artifact Type
              * @enum {string}
              */
-            artifact_type: "plan2d" | "mesh3d" | "timber_schedule" | "assembly_schedule" | "preliminary_estimate" | "structural_checks";
+            artifact_type: "plan2d" | "mesh3d" | "timber_schedule" | "assembly_schedule" | "preliminary_estimate" | "structural_checks" | "embodied_carbon";
             /**
              * @default {
              *       "construction_approved": false,
@@ -557,41 +575,6 @@ export interface components {
             schema_version: 1;
             /** Unverified Climate Details */
             unverified_climate_details: string[];
-        };
-        /**
-         * AssemblyLine
-         * @description One line per definition and layer in use, the framing layer's fill included (D070, D082; ART-003 §7.1).
-         */
-        AssemblyLine: {
-            /** Assembly Label */
-            assembly_label: string;
-            /** Key */
-            key: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "assembly";
-            labor: components["schemas"]["Part"];
-            /** Layer */
-            layer: string;
-            /**
-             * Layer Function
-             * @enum {string}
-             */
-            layer_function: "FINISH" | "SHEATHING" | "INSULATION" | "FRAMING";
-            material: components["schemas"]["Part"];
-            /** Material Name */
-            material_name: string;
-            /** Priced */
-            priced: boolean;
-            /**
-             * Quantity Unit
-             * @constant
-             */
-            quantity_unit: "m2";
-            /** Quantity Value */
-            quantity_value: number;
         };
         /**
          * AssemblyOpeningRow
@@ -766,6 +749,21 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** Boundary */
+        Boundary: {
+            /**
+             * Label
+             * @constant
+             */
+            label: "Materials' manufacture (A1–A3, cradle to gate)";
+            /** Not Included */
+            not_included: string[];
+            /**
+             * Stages
+             * @constant
+             */
+            stages: "A1-A3";
+        };
         /**
          * BuckFraming
          * @description A straw bale framing layer: bucks at openings, no girts in VS-02b (D066, D067).
@@ -827,6 +825,70 @@ export interface components {
             schema_version: 2;
             /** Wall System Id */
             wall_system_id: string;
+        };
+        /**
+         * Carbon book (artifacts.md §8B)
+         * @description A project's carbon book as submitted: the owner's carbon factors (artifacts.md §8B; ENV-001 §8; D167).
+         */
+        CarbonBook: {
+            /** As Of */
+            as_of: string;
+            /**
+             * Connections
+             * @default []
+             */
+            connections: components["schemas"]["ConnectionFactor"][];
+            /**
+             * Format
+             * @constant
+             */
+            format: 1;
+            /**
+             * Materials
+             * @default []
+             */
+            materials: components["schemas"]["MaterialFactor"][];
+            /** Source */
+            source: string;
+        };
+        /** CarbonBookInfo */
+        CarbonBookInfo: {
+            /** As Of */
+            as_of: string;
+            /** Carbon Book Id */
+            carbon_book_id: string;
+            /** Carbon Book Version */
+            carbon_book_version: number;
+            /** Source */
+            source: string;
+        };
+        /** CarbonBookResponse */
+        CarbonBookResponse: {
+            carbon_book: components["schemas"]["StoredCarbonBook"] | null;
+        };
+        /** CarbonBookSet */
+        CarbonBookSet: {
+            /** Carbon Book Id */
+            carbon_book_id: string;
+            /** Set At */
+            set_at: string;
+            /** Version */
+            version: number;
+        };
+        /** CarbonTableInfo */
+        CarbonTableInfo: {
+            /** As Of */
+            as_of: string;
+            /** Region */
+            region: string;
+            /** Source */
+            source: string;
+            /** Table */
+            table: string;
+            /** Test Values */
+            test_values: boolean;
+            /** Version */
+            version: string;
         };
         /** CatalogType */
         CatalogType: {
@@ -1157,31 +1219,40 @@ export interface components {
             /** Updated */
             updated: string[];
         };
-        /** ConnectionLine */
-        ConnectionLine: {
+        /**
+         * ConnectionFactor
+         * @description A connection type's factors, per ``each``.
+         */
+        ConnectionFactor: {
+            /**
+             * As Of
+             * @default null
+             */
+            as_of: string | null;
+            /** @default null */
+            biogenic: components["schemas"]["FactorRange"] | null;
             /**
              * Connection Type
              * @enum {string}
              */
             connection_type: "PEGGED_MORTISE_TENON" | "BRIDLE" | "HOUSED_DOVETAIL" | "STEEL_KNIFE_PLATE" | "JOIST_HANGER";
-            /** Key */
-            key: string;
+            /** @default null */
+            fossil: components["schemas"]["FactorRange"] | null;
             /**
-             * @description discriminator enum property added by openapi-typescript
+             * Note
+             * @default null
+             */
+            note: string | null;
+            /**
+             * Source
+             * @default null
+             */
+            source: string | null;
+            /**
+             * Unit
              * @enum {string}
              */
-            kind: "connection";
-            labor: components["schemas"]["Part"];
-            material: components["schemas"]["Part"];
-            /** Priced */
-            priced: boolean;
-            /**
-             * Quantity Unit
-             * @constant
-             */
-            quantity_unit: "each";
-            /** Quantity Value */
-            quantity_value: number;
+            unit: "m3" | "kg" | "each";
         };
         /** ConnectionRef */
         ConnectionRef: {
@@ -1189,6 +1260,18 @@ export interface components {
             generation_key: string;
             /** Id */
             id: string;
+        };
+        /** ConnectionSummary */
+        ConnectionSummary: {
+            /**
+             * Connection Type
+             * @enum {string}
+             */
+            connection_type: "PEGGED_MORTISE_TENON" | "BRIDLE" | "HOUSED_DOVETAIL" | "STEEL_KNIFE_PLATE" | "JOIST_HANGER";
+            /** Count */
+            count: number;
+            fossil: components["schemas"]["homedesign__estimating__carbon__Part"];
+            stored: components["schemas"]["homedesign__estimating__carbon__Part"];
         };
         /**
          * ConnectionTypeArgs
@@ -1375,6 +1458,34 @@ export interface components {
             /** Value M */
             value_m: number;
         };
+        /** embodied_carbon payload (artifacts.md §8B) */
+        EmbodiedCarbonPayload: {
+            /** Assumptions */
+            assumptions: components["schemas"]["Assumption"][];
+            boundary: components["schemas"]["Boundary"];
+            carbon_book: components["schemas"]["CarbonBookInfo"] | null;
+            carbon_table: components["schemas"]["CarbonTableInfo"];
+            /** Connections */
+            connections: components["schemas"]["ConnectionSummary"][];
+            /**
+             * Coverage
+             * @enum {string}
+             */
+            coverage: "none" | "partial" | "complete";
+            /** Line Items */
+            line_items: (components["schemas"]["homedesign__estimating__carbon__TimberLine"] | components["schemas"]["homedesign__estimating__carbon__ConnectionLine"] | components["schemas"]["homedesign__estimating__carbon__AssemblyLine"] | components["schemas"]["homedesign__estimating__carbon__WallFramingLine"])[];
+            /** Materials */
+            materials: components["schemas"]["MaterialSummary"][];
+            /** Missing */
+            missing: components["schemas"]["homedesign__estimating__carbon__MissingItem"][];
+            /** Not Computed */
+            not_computed: string[];
+            scope: components["schemas"]["homedesign__estimating__carbon__Scope"];
+            stored: components["schemas"]["Stored"];
+            /** Subtotals */
+            subtotals: components["schemas"]["Subtotal"][];
+            totals: components["schemas"]["homedesign__estimating__carbon__Range"] | null;
+        };
         /** EngineIdentity */
         EngineIdentity: {
             /**
@@ -1432,6 +1543,16 @@ export interface components {
         /** ErrorEnvelope */
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /**
+         * FactorRange
+         * @description Grams CO2e per unit, ``low_g <= high_g``; a point value is a range of zero width (§6.1).
+         */
+        FactorRange: {
+            /** High G */
+            high_g: number;
+            /** Low G */
+            low_g: number;
         };
         /** FieldChange */
         FieldChange: {
@@ -1544,6 +1665,8 @@ export interface components {
         FramingAggregate: {
             /** Count */
             count: number;
+            /** Material Name */
+            material_name: string;
             /** Nominal Section */
             nominal_section: string;
             /**
@@ -1553,6 +1676,8 @@ export interface components {
             piece_kind: "STUD" | "GIRT" | "KING" | "JACK" | "HEADER" | "ROUGH_SILL" | "CRIPPLE" | "BUCK_JAMB" | "BUCK_HEAD" | "BUCK_SILL";
             /** Total Length M */
             total_length_m: number;
+            /** Volume M3 */
+            volume_m3: number;
         };
         /** GableRoof */
         GableRoof: {
@@ -1638,6 +1763,21 @@ export interface components {
             fraction: number;
             /** Id */
             id?: string;
+        };
+        /**
+         * GroupRange
+         * @description ``complete``: every line's part in the group is known, and the sums; ``missing``: low and high null.
+         */
+        GroupRange: {
+            /** High Kg */
+            high_kg: number | null;
+            /** Low Kg */
+            low_kg: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "complete" | "missing";
         };
         /** LaborExcluded */
         LaborExcluded: {
@@ -1794,6 +1934,57 @@ export interface components {
             schema_version: 1;
             /** Species */
             species: string | null;
+        };
+        /**
+         * MaterialFactor
+         * @description A material's factors, by the model's material name exactly; per ``m3``, or per ``kg`` with its density.
+         */
+        MaterialFactor: {
+            /**
+             * As Of
+             * @default null
+             */
+            as_of: string | null;
+            /** @default null */
+            biogenic: components["schemas"]["FactorRange"] | null;
+            /**
+             * Density Kg M3
+             * @default null
+             */
+            density_kg_m3: number | null;
+            /** @default null */
+            fossil: components["schemas"]["FactorRange"] | null;
+            /** Material */
+            material: string;
+            /**
+             * Note
+             * @default null
+             */
+            note: string | null;
+            /**
+             * Source
+             * @default null
+             */
+            source: string | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "m3" | "kg" | "each";
+        };
+        /**
+         * MaterialSummary
+         * @description A material's lines summed (§7.1): its total volume, its factor once, and the sums of its lines' amounts.
+         */
+        MaterialSummary: {
+            fossil: components["schemas"]["homedesign__estimating__carbon__Part"];
+            /** Line Keys */
+            line_keys: string[];
+            /** Material Name */
+            material_name: string;
+            stored: components["schemas"]["homedesign__estimating__carbon__Part"];
+            /** Volume M3 */
+            volume_m3: number;
         };
         /**
          * MemberCalculation
@@ -2114,23 +2305,6 @@ export interface components {
             layer: string;
         };
         /**
-         * MissingItem
-         * @description One missing item, for ALT-001's data readiness list and the browser's words (§10.3).
-         */
-        MissingItem: {
-            /**
-             * Category
-             * @enum {string}
-             */
-            category: "materials" | "labor" | "subcontractors" | "site_work" | "permits" | "contingency";
-            /** Key */
-            key: string | null;
-            /** Part */
-            part: ("material" | "labor") | null;
-            /** Text */
-            text: string;
-        };
-        /**
          * MoneyRange
          * @description USD cents per unit, ``low_minor <= high_minor``; a point price is a range of zero width (D136).
          */
@@ -2230,36 +2404,6 @@ export interface components {
              * @enum {string}
              */
             unit: "m" | "each" | "m2";
-        };
-        /**
-         * Part
-         * @description A line's material or labor (§7.1): ``priced`` with its unit and amount ranges; ``included`` (labor in the
-         *     material price); ``excluded`` (labor, D160, with the reason); or ``missing`` (every other field null, never 0).
-         */
-        Part: {
-            /** As Of */
-            as_of: string | null;
-            /** From */
-            from: ("override" | "table") | null;
-            /** High Minor */
-            high_minor: number | null;
-            /** Low Minor */
-            low_minor: number | null;
-            /** Reason */
-            reason: string | null;
-            /** Region */
-            region: string | null;
-            /** Source */
-            source: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "priced" | "included" | "excluded" | "missing";
-            /** Unit High Minor */
-            unit_high_minor: number | null;
-            /** Unit Low Minor */
-            unit_low_minor: number | null;
         };
         /** PathFigure */
         PathFigure: {
@@ -2470,13 +2614,13 @@ export interface components {
              */
             currency: "USD";
             /** Line Items */
-            line_items: (components["schemas"]["TimberLine"] | components["schemas"]["ConnectionLine"] | components["schemas"]["AssemblyLine"] | components["schemas"]["WallFramingLine"])[];
+            line_items: (components["schemas"]["homedesign__estimating__estimate__TimberLine"] | components["schemas"]["homedesign__estimating__estimate__ConnectionLine"] | components["schemas"]["homedesign__estimating__estimate__AssemblyLine"] | components["schemas"]["homedesign__estimating__estimate__WallFramingLine"])[];
             /** Missing */
-            missing: components["schemas"]["MissingItem"][];
+            missing: components["schemas"]["homedesign__estimating__estimate__MissingItem"][];
             price_book: components["schemas"]["PriceBookInfo"] | null;
             price_table: components["schemas"]["PriceTableInfo"];
-            scope: components["schemas"]["Scope"];
-            totals: components["schemas"]["Range"] | null;
+            scope: components["schemas"]["homedesign__estimating__estimate__Scope"];
+            totals: components["schemas"]["homedesign__estimating__estimate__Range"] | null;
         };
         /** PreviewResponse */
         PreviewResponse: {
@@ -2499,7 +2643,7 @@ export interface components {
              * Impacted Artifacts
              * @description Exactly the artifact types whose payload for the new revision differs from the base's, sorted; possibly empty (interfaces.md §3, DEP-001 §6). The others are reused unchanged.
              */
-            impacted_artifacts: ("plan2d" | "mesh3d" | "timber_schedule" | "assembly_schedule" | "preliminary_estimate" | "structural_checks")[];
+            impacted_artifacts: ("plan2d" | "mesh3d" | "timber_schedule" | "assembly_schedule" | "preliminary_estimate" | "structural_checks" | "embodied_carbon")[];
             /** Is Noop */
             is_noop: boolean;
             members: components["schemas"]["MemberChanges"];
@@ -2804,13 +2948,6 @@ export interface components {
              */
             revision_id: string;
         };
-        /** Range */
-        Range: {
-            /** High Minor */
-            high_minor: number;
-            /** Low Minor */
-            low_minor: number;
-        };
         /**
          * RejectProposalRequest
          * @description An empty object (API-002 §7.3).
@@ -2900,6 +3037,8 @@ export interface components {
         ScheduleAggregate: {
             /** Count */
             count: number;
+            /** Material Name */
+            material_name: string;
             /** Nominal Section */
             nominal_section: string;
             /**
@@ -2909,6 +3048,8 @@ export interface components {
             role: "POST" | "BEAM" | "SILL" | "FLOOR_JOIST" | "PRINCIPAL_RAFTER" | "PURLIN" | "KNEE_BRACE";
             /** Total Length M */
             total_length_m: number;
+            /** Volume M3 */
+            volume_m3: number;
         };
         /** ScheduleConnectionRow */
         ScheduleConnectionRow: {
@@ -2979,16 +3120,6 @@ export interface components {
              * @constant
              */
             length: "m";
-        };
-        /** Scope */
-        Scope: {
-            /**
-             * Label
-             * @constant
-             */
-            label: "Frame and walls only: not the cost of a whole house";
-            /** Not Included */
-            not_included: string[];
         };
         /** Section */
         Section: {
@@ -3483,6 +3614,30 @@ export interface components {
             /** Created By Step */
             created_by_step: number;
         };
+        /**
+         * Stored
+         * @description Carbon stored in straw and timber, gated on its own (§10.2), never netted with the fossil total.
+         */
+        Stored: {
+            /**
+             * Coverage
+             * @enum {string}
+             */
+            coverage: "none" | "partial" | "complete";
+            total: components["schemas"]["homedesign__estimating__carbon__Range"] | null;
+        };
+        /** StoredCarbonBook */
+        StoredCarbonBook: {
+            book: components["schemas"]["CarbonBook"];
+            /** Carbon Book Id */
+            carbon_book_id: string;
+            /** Set At */
+            set_at: string;
+            /** Set By */
+            set_by: string;
+            /** Version */
+            version: number;
+        };
         /** StoredPriceBook */
         StoredPriceBook: {
             /** Book */
@@ -3571,6 +3726,16 @@ export interface components {
              */
             type: "STUD";
         };
+        /** Subtotal */
+        Subtotal: {
+            fossil: components["schemas"]["GroupRange"];
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "frame" | "walls" | "connections";
+            stored: components["schemas"]["GroupRange"];
+        };
         /** ThermalDefinition */
         ThermalDefinition: {
             /** Assembly Label */
@@ -3623,34 +3788,6 @@ export interface components {
             x_lines: components["schemas"]["GridLineArg"][];
             /** Y Lines */
             y_lines: components["schemas"]["GridLineArg"][];
-        };
-        /** TimberLine */
-        TimberLine: {
-            /** Key */
-            key: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "timber";
-            labor: components["schemas"]["Part"];
-            material: components["schemas"]["Part"];
-            /** Nominal Section */
-            nominal_section: string;
-            /** Priced */
-            priced: boolean;
-            /**
-             * Quantity Unit
-             * @constant
-             */
-            quantity_unit: "m";
-            /** Quantity Value */
-            quantity_value: number;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "POST" | "BEAM" | "SILL" | "FLOOR_JOIST" | "PRINCIPAL_RAFTER" | "PURLIN" | "KNEE_BRACE";
         };
         /** TimberMember */
         TimberMember: {
@@ -3825,39 +3962,6 @@ export interface components {
             removed: components["schemas"]["WallFramingRef"][];
             /** Updated */
             updated: string[];
-        };
-        /**
-         * WallFramingLine
-         * @description One line per wall framing kind and section in use, priced per meter, with its count beside (D070).
-         */
-        WallFramingLine: {
-            /** Count */
-            count: number;
-            /** Key */
-            key: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "wallframing";
-            labor: components["schemas"]["Part"];
-            material: components["schemas"]["Part"];
-            /** Nominal Section */
-            nominal_section: string;
-            /**
-             * Piece Kind
-             * @enum {string}
-             */
-            piece_kind: "STUD" | "GIRT" | "KING" | "JACK" | "HEADER" | "ROUGH_SILL" | "CRIPPLE" | "BUCK_JAMB" | "BUCK_HEAD" | "BUCK_SILL";
-            /** Priced */
-            priced: boolean;
-            /**
-             * Quantity Unit
-             * @constant
-             */
-            quantity_unit: "m";
-            /** Quantity Value */
-            quantity_value: number;
         };
         /**
          * WallFramingPiece
@@ -4079,6 +4183,369 @@ export interface components {
         _WallAssemblyStepArgs: {
             /** Assembly Definition Id */
             assembly_definition_id: string | components["schemas"]["StepReference"];
+        };
+        /** AssemblyLine */
+        homedesign__estimating__carbon__AssemblyLine: {
+            /** Assembly Label */
+            assembly_label: string;
+            fossil: components["schemas"]["homedesign__estimating__carbon__Part"];
+            /** Key */
+            key: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "assembly";
+            /** Layer */
+            layer: string;
+            /**
+             * Layer Function
+             * @enum {string}
+             */
+            layer_function: "FINISH" | "SHEATHING" | "INSULATION" | "FRAMING";
+            /** Material Name */
+            material_name: string;
+            /**
+             * Quantity Unit
+             * @constant
+             */
+            quantity_unit: "m3";
+            /** Quantity Value */
+            quantity_value: number;
+            stored: components["schemas"]["homedesign__estimating__carbon__Part"];
+        };
+        /** ConnectionLine */
+        homedesign__estimating__carbon__ConnectionLine: {
+            /**
+             * Connection Type
+             * @enum {string}
+             */
+            connection_type: "PEGGED_MORTISE_TENON" | "BRIDLE" | "HOUSED_DOVETAIL" | "STEEL_KNIFE_PLATE" | "JOIST_HANGER";
+            fossil: components["schemas"]["homedesign__estimating__carbon__Part"];
+            /** Key */
+            key: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "connection";
+            /**
+             * Quantity Unit
+             * @constant
+             */
+            quantity_unit: "each";
+            /** Quantity Value */
+            quantity_value: number;
+            stored: components["schemas"]["homedesign__estimating__carbon__Part"];
+        };
+        /**
+         * MissingItem
+         * @description One missing factor per material or connection type and part, for ALT-001's data readiness list (§10.3).
+         */
+        homedesign__estimating__carbon__MissingItem: {
+            /** Key */
+            key: string;
+            /**
+             * Part
+             * @enum {string}
+             */
+            part: "fossil" | "stored";
+            /** Text */
+            text: string;
+        };
+        /**
+         * Part
+         * @description One part of a line or summary (§7.2): ``known`` with where its factor came from, its unit, its density and
+         *     mass when per ``kg``, the factor range in grams per unit, and the amount range in whole kilograms; or ``missing``,
+         *     every other field null (never 0, D075). ``region`` is the table row's; the owner's book states none.
+         */
+        homedesign__estimating__carbon__Part: {
+            /** As Of */
+            as_of: string | null;
+            /** Density Kg M3 */
+            density_kg_m3: number | null;
+            /** From */
+            from: ("override" | "table") | null;
+            /** High G */
+            high_g: number | null;
+            /** High Kg */
+            high_kg: number | null;
+            /** Low G */
+            low_g: number | null;
+            /** Low Kg */
+            low_kg: number | null;
+            /** Mass Kg */
+            mass_kg: number | null;
+            /** Region */
+            region: string | null;
+            /** Source */
+            source: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "known" | "missing";
+            /** Unit */
+            unit: ("m3" | "kg" | "each") | null;
+        };
+        /** Range */
+        homedesign__estimating__carbon__Range: {
+            /** High Kg */
+            high_kg: number;
+            /** Low Kg */
+            low_kg: number;
+        };
+        /** Scope */
+        homedesign__estimating__carbon__Scope: {
+            /**
+             * Label
+             * @constant
+             */
+            label: "Frame and walls only: not the carbon of a whole house";
+            /** Not Included */
+            not_included: string[];
+        };
+        /** TimberLine */
+        homedesign__estimating__carbon__TimberLine: {
+            fossil: components["schemas"]["homedesign__estimating__carbon__Part"];
+            /** Key */
+            key: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "timber";
+            /** Material Name */
+            material_name: string;
+            /** Nominal Section */
+            nominal_section: string;
+            /**
+             * Quantity Unit
+             * @constant
+             */
+            quantity_unit: "m3";
+            /** Quantity Value */
+            quantity_value: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "POST" | "BEAM" | "SILL" | "FLOOR_JOIST" | "PRINCIPAL_RAFTER" | "PURLIN" | "KNEE_BRACE";
+            stored: components["schemas"]["homedesign__estimating__carbon__Part"];
+        };
+        /** WallFramingLine */
+        homedesign__estimating__carbon__WallFramingLine: {
+            fossil: components["schemas"]["homedesign__estimating__carbon__Part"];
+            /** Key */
+            key: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "wallframing";
+            /** Material Name */
+            material_name: string;
+            /** Nominal Section */
+            nominal_section: string;
+            /**
+             * Piece Kind
+             * @enum {string}
+             */
+            piece_kind: "STUD" | "GIRT" | "KING" | "JACK" | "HEADER" | "ROUGH_SILL" | "CRIPPLE" | "BUCK_JAMB" | "BUCK_HEAD" | "BUCK_SILL";
+            /**
+             * Quantity Unit
+             * @constant
+             */
+            quantity_unit: "m3";
+            /** Quantity Value */
+            quantity_value: number;
+            stored: components["schemas"]["homedesign__estimating__carbon__Part"];
+        };
+        /**
+         * AssemblyLine
+         * @description One line per definition and layer in use, the framing layer's fill included (D070, D082; ART-003 §7.1).
+         */
+        homedesign__estimating__estimate__AssemblyLine: {
+            /** Assembly Label */
+            assembly_label: string;
+            /** Key */
+            key: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "assembly";
+            labor: components["schemas"]["homedesign__estimating__estimate__Part"];
+            /** Layer */
+            layer: string;
+            /**
+             * Layer Function
+             * @enum {string}
+             */
+            layer_function: "FINISH" | "SHEATHING" | "INSULATION" | "FRAMING";
+            material: components["schemas"]["homedesign__estimating__estimate__Part"];
+            /** Material Name */
+            material_name: string;
+            /** Priced */
+            priced: boolean;
+            /**
+             * Quantity Unit
+             * @constant
+             */
+            quantity_unit: "m2";
+            /** Quantity Value */
+            quantity_value: number;
+        };
+        /** ConnectionLine */
+        homedesign__estimating__estimate__ConnectionLine: {
+            /**
+             * Connection Type
+             * @enum {string}
+             */
+            connection_type: "PEGGED_MORTISE_TENON" | "BRIDLE" | "HOUSED_DOVETAIL" | "STEEL_KNIFE_PLATE" | "JOIST_HANGER";
+            /** Key */
+            key: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "connection";
+            labor: components["schemas"]["homedesign__estimating__estimate__Part"];
+            material: components["schemas"]["homedesign__estimating__estimate__Part"];
+            /** Priced */
+            priced: boolean;
+            /**
+             * Quantity Unit
+             * @constant
+             */
+            quantity_unit: "each";
+            /** Quantity Value */
+            quantity_value: number;
+        };
+        /**
+         * MissingItem
+         * @description One missing item, for ALT-001's data readiness list and the browser's words (§10.3).
+         */
+        homedesign__estimating__estimate__MissingItem: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "materials" | "labor" | "subcontractors" | "site_work" | "permits" | "contingency";
+            /** Key */
+            key: string | null;
+            /** Part */
+            part: ("material" | "labor") | null;
+            /** Text */
+            text: string;
+        };
+        /**
+         * Part
+         * @description A line's material or labor (§7.1): ``priced`` with its unit and amount ranges; ``included`` (labor in the
+         *     material price); ``excluded`` (labor, D160, with the reason); or ``missing`` (every other field null, never 0).
+         */
+        homedesign__estimating__estimate__Part: {
+            /** As Of */
+            as_of: string | null;
+            /** From */
+            from: ("override" | "table") | null;
+            /** High Minor */
+            high_minor: number | null;
+            /** Low Minor */
+            low_minor: number | null;
+            /** Reason */
+            reason: string | null;
+            /** Region */
+            region: string | null;
+            /** Source */
+            source: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "priced" | "included" | "excluded" | "missing";
+            /** Unit High Minor */
+            unit_high_minor: number | null;
+            /** Unit Low Minor */
+            unit_low_minor: number | null;
+        };
+        /** Range */
+        homedesign__estimating__estimate__Range: {
+            /** High Minor */
+            high_minor: number;
+            /** Low Minor */
+            low_minor: number;
+        };
+        /** Scope */
+        homedesign__estimating__estimate__Scope: {
+            /**
+             * Label
+             * @constant
+             */
+            label: "Frame and walls only: not the cost of a whole house";
+            /** Not Included */
+            not_included: string[];
+        };
+        /** TimberLine */
+        homedesign__estimating__estimate__TimberLine: {
+            /** Key */
+            key: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "timber";
+            labor: components["schemas"]["homedesign__estimating__estimate__Part"];
+            material: components["schemas"]["homedesign__estimating__estimate__Part"];
+            /** Nominal Section */
+            nominal_section: string;
+            /** Priced */
+            priced: boolean;
+            /**
+             * Quantity Unit
+             * @constant
+             */
+            quantity_unit: "m";
+            /** Quantity Value */
+            quantity_value: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "POST" | "BEAM" | "SILL" | "FLOOR_JOIST" | "PRINCIPAL_RAFTER" | "PURLIN" | "KNEE_BRACE";
+        };
+        /**
+         * WallFramingLine
+         * @description One line per wall framing kind and section in use, priced per meter, with its count beside (D070).
+         */
+        homedesign__estimating__estimate__WallFramingLine: {
+            /** Count */
+            count: number;
+            /** Key */
+            key: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "wallframing";
+            labor: components["schemas"]["homedesign__estimating__estimate__Part"];
+            material: components["schemas"]["homedesign__estimating__estimate__Part"];
+            /** Nominal Section */
+            nominal_section: string;
+            /**
+             * Piece Kind
+             * @enum {string}
+             */
+            piece_kind: "STUD" | "GIRT" | "KING" | "JACK" | "HEADER" | "ROUGH_SILL" | "CRIPPLE" | "BUCK_JAMB" | "BUCK_HEAD" | "BUCK_SILL";
+            /** Priced */
+            priced: boolean;
+            /**
+             * Quantity Unit
+             * @constant
+             */
+            quantity_unit: "m";
+            /** Quantity Value */
+            quantity_value: number;
         };
     };
     responses: never;
@@ -4387,6 +4854,127 @@ export interface operations {
             };
             /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getCarbonBook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current version. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarbonBookResponse"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    setCarbonBook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The carbon book, format 1. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarbonBook"];
+            };
+        };
+        responses: {
+            /** @description The new version. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarbonBookSet"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

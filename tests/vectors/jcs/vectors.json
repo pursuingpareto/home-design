@@ -9634,50 +9634,64 @@
       }
     },
     "timber_schedule": {
-      "canonical_bytes": 173680,
-      "fingerprint": "sha256:a61174538e66064208f056833b28e75c9b556d92c545cdc15e579e50d5825953",
+      "canonical_bytes": 174148,
+      "fingerprint": "sha256:83eeb11a5d2718d553b503db36919383f55fd4ce37746b8fb08ef42ce7c4eb30",
       "aggregates": [
         {
           "role": "BEAM",
           "nominal_section": "8x12",
           "count": 34,
-          "total_length_m": 124.35840000000005
+          "total_length_m": 124.35840000000005,
+          "material_name": "Eastern white pine",
+          "volume_m3": 7.702182273023995
         },
         {
           "role": "FLOOR_JOIST",
           "nominal_section": "4x8",
           "count": 30,
-          "total_length_m": 109.72800000000004
+          "total_length_m": 109.72800000000004,
+          "material_name": "Eastern white pine",
+          "volume_m3": 2.2653477273599982
         },
         {
           "role": "KNEE_BRACE",
           "nominal_section": "4x6",
           "count": 68,
-          "total_length_m": 87.93466793750916
+          "total_length_m": 87.93466793750916,
+          "material_name": "Eastern white pine",
+          "volume_m3": 1.3615663287975224
         },
         {
           "role": "POST",
           "nominal_section": "8x8",
           "count": 24,
-          "total_length_m": 69.49440000000003
+          "total_length_m": 69.49440000000003,
+          "material_name": "Eastern white pine",
+          "volume_m3": 2.869440454655999
         },
         {
           "role": "PRINCIPAL_RAFTER",
           "nominal_section": "8x10",
           "count": 8,
-          "total_length_m": 36.576
+          "total_length_m": 36.576,
+          "material_name": "Eastern white pine",
+          "volume_m3": 1.8877897728
         },
         {
           "role": "PURLIN",
           "nominal_section": "6x8",
           "count": 12,
-          "total_length_m": 43.8912
+          "total_length_m": 43.8912,
+          "material_name": "Eastern white pine",
+          "volume_m3": 1.3592086364160003
         },
         {
           "role": "SILL",
           "nominal_section": "8x8",
           "count": 17,
-          "total_length_m": 62.179200000000016
+          "total_length_m": 62.179200000000016,
+          "material_name": "Eastern white pine",
+          "volume_m3": 2.5673940910079995
         }
       ],
       "connection_aggregates": [
@@ -19155,19 +19169,25 @@
             "piece_kind": "BUCK_HEAD",
             "nominal_section": "1.5x18",
             "count": 20,
-            "total_length_m": 19.507200000000008
+            "total_length_m": 19.507200000000008,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 0.33980215910399997
           },
           {
             "piece_kind": "BUCK_JAMB",
             "nominal_section": "1.5x18",
             "count": 40,
-            "total_length_m": 53.365400000000015
+            "total_length_m": 53.365400000000015,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 0.9295889795280005
           },
           {
             "piece_kind": "BUCK_SILL",
             "nominal_section": "1.5x18",
             "count": 19,
-            "total_length_m": 18.592800000000008
+            "total_length_m": 18.592800000000008,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 0.32387393289599997
           }
         ],
         "opening_aggregates": [
@@ -24173,43 +24193,57 @@
             "piece_kind": "CRIPPLE",
             "nominal_section": "2x6",
             "count": 47,
-            "total_length_m": 34.73450000000002
+            "total_length_m": 34.73450000000002,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 0.18487680766500006
           },
           {
             "piece_kind": "GIRT",
             "nominal_section": "2x6",
             "count": 40,
-            "total_length_m": 51.96840000000002
+            "total_length_m": 51.96840000000002,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 0.2766054467879998
           },
           {
             "piece_kind": "HEADER",
             "nominal_section": "2x8",
             "count": 20,
-            "total_length_m": 19.659600000000008
+            "total_length_m": 19.659600000000008,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 0.13793401445400005
           },
           {
             "piece_kind": "JACK",
             "nominal_section": "2x6",
             "count": 4,
-            "total_length_m": 8.5344
+            "total_length_m": 8.5344,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 0.045424941408
           },
           {
             "piece_kind": "KING",
             "nominal_section": "2x6",
             "count": 40,
-            "total_length_m": 115.82400000000005
+            "total_length_m": 115.82400000000005,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 0.6164813476800001
           },
           {
             "piece_kind": "ROUGH_SILL",
             "nominal_section": "2x6",
             "count": 19,
-            "total_length_m": 18.592800000000008
+            "total_length_m": 18.592800000000008,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 0.09896147949600001
           },
           {
             "piece_kind": "STUD",
             "nominal_section": "2x6",
             "count": 76,
-            "total_length_m": 207.2640000000001
+            "total_length_m": 207.2640000000001,
+            "material_name": "Spruce-pine-fir",
+            "volume_m3": 1.1031771484800004
           }
         ],
         "opening_aggregates": [

@@ -507,8 +507,10 @@ function timberSchedule(snapshot) {
     const dx = m.end_m[0] - m.start_m[0], dy = m.end_m[1] - m.start_m[1], dz = m.end_m[2] - m.start_m[2];
     const length = Math.sqrt(dx * dx + dy * dy + dz * dz);
     const key = m.member_role + "\u0000" + s.nominal_label;
-    const t = totals.get(key) || { role: m.member_role, nominal_section: s.nominal_label, count: 0, total_length_m: 0 };
-    t.count += 1; t.total_length_m += length; totals.set(key, t);
+    // ENV-001 (D165): the aggregate's material and volume, width × depth × length summed in key order.
+    const t = totals.get(key) || { role: m.member_role, nominal_section: s.nominal_label, count: 0, total_length_m: 0, material_name: mat.name, volume_m3: 0 };
+    if (t.material_name !== mat.name) throw new Error("two materials in one aggregate");
+    t.count += 1; t.total_length_m += length; t.volume_m3 += s.actual_width_m * s.actual_depth_m * length; totals.set(key, t);
     return { member_id: m.id, generation_key: m.generation_key, role: m.member_role, nominal_section: s.nominal_label,
       section_id: s.id, material_id: mat.id, species: mat.species, grade: mat.grade, length_m: length, quantity: 1 };
   });
@@ -586,8 +588,10 @@ function assemblyQuantities(snapshot, generated) {
   const totals = new Map();
   for (const p of generated.wall_framing) {
     const k = p.piece_kind + "\u0000" + p.section_label;
-    const t = totals.get(k) || { piece_kind: p.piece_kind, nominal_section: p.section_label, count: 0, total_length_m: 0 };
-    t.count += 1; t.total_length_m += len(p.start_m, p.end_m); totals.set(k, t);
+    const sec = section.get(p.section_label), l = len(p.start_m, p.end_m);  // ENV-001 (D165): material and volume too
+    const t = totals.get(k) || { piece_kind: p.piece_kind, nominal_section: p.section_label, count: 0, total_length_m: 0, material_name: p.material_name, volume_m3: 0 };
+    if (t.material_name !== p.material_name) throw new Error("two materials in one aggregate");
+    t.count += 1; t.total_length_m += l; t.volume_m3 += sec.actual_width_m * sec.actual_depth_m * l; totals.set(k, t);
   }
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   let gross = 0, opening = 0, net = 0, face = 0, fill = 0;

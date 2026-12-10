@@ -50,25 +50,27 @@ def commands_json_schema() -> dict[str, Any]:
 
 
 def artifacts_json_schema() -> dict[str, Any]:
-    """Envelope and manifest (ART-001), the six payloads (GEOM-001, EST-001, ART-003, ANL-001), and the price book."""
+    """Envelope and manifest (ART-001), the seven payloads (GEOM-001, EST-001, ART-003, ANL-001, ENV-001), the price book, and the carbon book."""
     from pydantic.json_schema import models_json_schema
 
     from homedesign.analysis.payload import StructuralChecksPayload
     from homedesign.assemblies.schedule import AssemblySchedulePayload
     from homedesign.dependencies.envelope import ArtifactEnvelope, Manifest
+    from homedesign.estimating.carbon import EmbodiedCarbonPayload
+    from homedesign.estimating.carbonbook import CarbonBook
     from homedesign.estimating.estimate import PreliminaryEstimatePayload
     from homedesign.estimating.pricebook import LegacyPriceBook, PriceBook
     from homedesign.geometry.payloads import Mesh3dPayload, Plan2dPayload
     from homedesign.timber.schedule import TimberSchedulePayload
 
     models = (ArtifactEnvelope, Manifest, Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload,
-              StructuralChecksPayload, PriceBook, LegacyPriceBook)
+              StructuralChecksPayload, EmbodiedCarbonPayload, PriceBook, LegacyPriceBook, CarbonBook)
     _, schema = models_json_schema([(m, "validation") for m in models])
     schema["$schema"] = JSON_SCHEMA_DIALECT
     schema["title"] = "VS-01 artifact envelope and manifest (ART-001)"
     schema["description"] = (
         "Definitions for artifacts.md §2-3, generated from backend/src/homedesign/dependencies/envelope.py; "
-        "do not edit by hand. Validate an envelope against #/$defs/ArtifactEnvelope, a manifest against #/$defs/Manifest, payloads against #/$defs/Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, and StructuralChecksPayload, and price books against #/$defs/PriceBook (a stored VS-01 book against #/$defs/LegacyPriceBook)."
+        "do not edit by hand. Validate an envelope against #/$defs/ArtifactEnvelope, a manifest against #/$defs/Manifest, payloads against #/$defs/Plan2dPayload, Mesh3dPayload, TimberSchedulePayload, AssemblySchedulePayload, PreliminaryEstimatePayload, StructuralChecksPayload, and EmbodiedCarbonPayload, price books against #/$defs/PriceBook (a stored VS-01 book against #/$defs/LegacyPriceBook), and carbon books against #/$defs/CarbonBook."
     )
     return schema
 

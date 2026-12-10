@@ -453,10 +453,12 @@ NEVER_REJECTED = {"SetMemberSection", "UndoToRevision"}  # their draws pick only
 # a switch to stud infill reaches SetFrameParameters 6. ANL-001 adds structural_checks, impacted by every frame, roof,
 # grid, and assembly edit and by an opening edit on a Level 1 wall that changes a framing volume, never by one on Level 0:
 # so a joist spacing edit reaches 3, an overhang 3 and a pitch 4, and an opening edit 5 on Level 1 and its old count
-# on Level 0 (measured on the `ci` draw).
+# on Level 0 (measured on the `ci` draw). ENV-001 adds embodied_carbon, impacted when a selected volume or a connection
+# count changes: one more wherever a frame, roof, grid, assembly, or opening size changes; not for a joist spacing that
+# keeps the joists, an overhang, or an opening's sill or offset alone (measured on the `ci` draw).
 REQUIRED_IMPACTS = {
-    "SetFrameParameters": {3, 6}, "SetMemberSection": {2}, "SetGableRoofParameters": {3, 4}, "SetTimberGrid": {6}, "AddSection": {0},
-    "AddOpening": {4, 5}, "SetOpening": {2, 3, 4, 5}, "RemoveOpening": {5}, "SetWallAssembly": {5},
+    "SetFrameParameters": {3, 7}, "SetMemberSection": {3}, "SetGableRoofParameters": {3, 5}, "SetTimberGrid": {7}, "AddSection": {0},
+    "AddOpening": {5, 6}, "SetOpening": {2, 3, 4, 5, 6}, "RemoveOpening": {6}, "SetWallAssembly": {6},
 }
 # A rejection that names a fit code also records "rejected (fit)"; the gate requires one for the two opening commands
 # and for at least one frame command (AC2b-04).

@@ -52,6 +52,11 @@ class TableSettings:
     def price_table(self):
         return self.table
 
+    def carbon_table(self):  # ENV-001 shares the setting; these tests read the test carbon table
+        from homedesign.estimating import carbon_table
+
+        return carbon_table("test")
+
 
 def service(store, table=TEST):
     from homedesign.dependencies import default_registry
@@ -558,7 +563,7 @@ def test_payload_never_claims_a_quote_or_a_saving():
 # --- 8. staleness (§13) -----------------------------------------------------------------------------------------
 
 
-OTHERS = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "structural_checks")
+OTHERS = ("plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "structural_checks", "embodied_carbon")
 
 
 def test_a_table_switch_stales_only_the_estimate(store):

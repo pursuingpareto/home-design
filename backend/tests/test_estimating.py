@@ -51,6 +51,11 @@ class TableSettings:
     def price_table(self):
         return self.table
 
+    def carbon_table(self):  # ENV-001 shares the setting; these tests read the test carbon table
+        from homedesign.estimating import carbon_table
+
+        return carbon_table("test")
+
 
 def registry_for(table):
     from homedesign.dependencies import default_registry
@@ -464,7 +469,7 @@ def test_book_change_makes_only_the_estimate_stale(store):
     assert svc.get_project(pid)["head_revision_id"] == head_id  # not a model command: no revision
     statuses = svc.artifacts.statuses(pid, head_id)
     assert statuses == {"plan2d": "CURRENT", "mesh3d": "CURRENT", "timber_schedule": "CURRENT", "assembly_schedule": "CURRENT", "preliminary_estimate": "STALE",
-                        "structural_checks": "CURRENT"}
+                        "structural_checks": "CURRENT", "embodied_carbon": "CURRENT"}
     refreshed = estimate(svc, pid, at(3))
     assert refreshed["status"] == "CURRENT" and refreshed["payload"]["price_book"]["price_book_version"] == 2
     assert refreshed["input_fingerprint"] != before["preliminary_estimate"]["input_fingerprint"]

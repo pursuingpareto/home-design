@@ -5,9 +5,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:261e739c680435d278677753b6e27a43ea39f7f739d789393fc4d8fd3be618fd",
+          "payload_fingerprint": "sha256:31eef5ff74afb4676a2be129e3e946ca36db12956b1b8eae80f0a7937ff50df2",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:bdd0ccbd08e6f3b5969479c77d4320c10c4bd95121a68428c55a9e80147fe5f7",
-          "payload_fingerprint": "sha256:7ab91f6ce1b8d990734c6a7d21b2159d562d644b1549f84ea8ce611f42abafca",
+          "input_fingerprint": "sha256:4b4fd4355d6df0a9bb2639289d034611a99e398f9c6fd789bdf0fde10869625a",
+          "payload_fingerprint": "sha256:8cb279848ccadc5828598602dd7de12d42f5a0245d19d6d3e407b5882642c4da",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -35,9 +41,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:85ceeb79d6aaf86b284e0c81fb85cdc2a593682abf6db7ccd069486a8d044ddb",
-          "payload_fingerprint": "sha256:d2e9fcdab3e9e86c466b6db58c243fda57063048415e88ec7b4f067844eb5d1f",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:33e62ae180409329f87d6bdd2b5953d3a63f8579012c3946c0dda73eb04c78f7",
+          "payload_fingerprint": "sha256:32987c4f3510dc8374eb917db9942d4d41faa727748a8c1f953d6e191b0562c9",
           "status": "CURRENT"
         }
       },
@@ -49,9 +55,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:41e7ae3b00d561d7e5c02e62f72b05e8534f9339420277a22892c7bfae70b78d",
+          "payload_fingerprint": "sha256:e788518115d38060108ce72f6c3726e2ba326b25d20a70fbd60d90c6627a5a56",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:805de27fa7efcb8ce6861252fc35b3a0ccabef79bb7e2b22c049fb1c3c79030d",
-          "payload_fingerprint": "sha256:c713edac586154268d5cb771fccde304eadfe36676ff9e6cda2deffdb2bb3445",
+          "input_fingerprint": "sha256:48710ce9ed55a7d11aa03e2a6b24815ce1d6b8d83cc8b5e63c6aba621727a791",
+          "payload_fingerprint": "sha256:055ac77912077b0d3e9f2f9986754adcba114bc0e8fd460c96c17cc620031392",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -79,9 +91,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:a54b269d0a0db7729daa2b453b95bc5d53999df441a5534e816825bb514a50a2",
-          "payload_fingerprint": "sha256:a18f53a456a105defb99527900560cb5dc9d0fc3fb3994a357fee4c722005982",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:a16ba6d1023204fa1819ff1cd0ec17278a911c891f92d5032ebaa40ee7c1d717",
+          "payload_fingerprint": "sha256:920cf53dca1a664c124dd6380add0f6f2bcd93df2ce846e4b37d46090ab496a7",
           "status": "CURRENT"
         }
       },
@@ -93,9 +105,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:fde6634b1a01e744e9ec3be55179e1136a1d7c1ecddfe1d9710644e0f94eebb3",
+          "payload_fingerprint": "sha256:be4528d8121544d5447db32f49f28ce502cb5aed5c69a8c0ce828d163ee65a4b",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:3d7e440e1fda89dabe33e790943b7d6c52af2da154736b0f021acfb7d0942719",
-          "payload_fingerprint": "sha256:fb6b4cdf38fff16eda452b0c376bb0556da981ff3ea84302cb20644e9516b55f",
+          "input_fingerprint": "sha256:fbaccda00cf05a682ec5b96a3b0e555bdaeeae96becd421db0c5349862ad46fd",
+          "payload_fingerprint": "sha256:c84cce293f0bf386a4aa897a12635f44c05455a714add5fc59c6d1a91cdc6b56",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -123,9 +141,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:c03aaa18c98d1425d88b85d0464e2e06d892afba50a6c6280dc626ec2cfc6dec",
-          "payload_fingerprint": "sha256:b382a0236393994efeeaa7e339c18de90ecae760c51aca958ec059ec7a983a3a",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:c919dce0bcc299bce270c0216ef62b531211f10f40d79397552834ba7cf1bfcc",
+          "payload_fingerprint": "sha256:f485737323d4f8c7b5fc6e79573d350f3a23a7298870992a3250ae7184dd6577",
           "status": "CURRENT"
         }
       },
@@ -137,9 +155,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:bcccc0262a8e439ffbfd88a8fd00cf36067d97b47713698a1f5395b4dd27b757",
+          "payload_fingerprint": "sha256:0cf9508fa42571f31423c99af50e0da3548bdfe8e83a739dac08040bda835364",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:8089083f8a8d7c236b34b6d400335dece608e0d7238a3bc6d7773e4fa5557c0a",
-          "payload_fingerprint": "sha256:7035e10b740355c7843d8d31a4cef7c954fbd10aab17d490a0f2ce4fce5a3ce3",
+          "input_fingerprint": "sha256:5af8f8309d35593b25c4f51ccadf14beddd5fbc183900712b249ad7be02632fb",
+          "payload_fingerprint": "sha256:d0bbaf99d166109b48b24155a86676a5d0054904a38671e756ec20d8d10f8a8c",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -167,9 +191,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:4b3d289901eefd4492fb4516bca26feca12d418236656956efbf751654b06f3f",
-          "payload_fingerprint": "sha256:1ef5cfd290d2d96ec2cfeb5f08f362ec105327d2e25a6a1a2c9ca09cde2088bd",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:7baeecedb069b7b685dc74baf1430655fd5b5ea6e2328feaeb3a73f3937beffc",
+          "payload_fingerprint": "sha256:cf7e5b3ca9e5d4b21949c03a26cd01422f234203c8602b89267202c304a90568",
           "status": "CURRENT"
         }
       },
@@ -181,9 +205,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:47b95da60f4c01ec61538b19f0c134d54d057c6e481d799eade06462cb416ece",
+          "payload_fingerprint": "sha256:39ce40d48d469a88d19cb139720226a4254282dbcbc7e797237529746ad4280d",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:cbb4ec0e102f14582850553353ca2829cfc626a80d195d7ace9ac93e64b566f0",
-          "payload_fingerprint": "sha256:3ca187f1efb79f762e4b4c7d97c3513d78250ea2b49e02deea851cd98be90cc8",
+          "input_fingerprint": "sha256:a6156fdb437a148212f4aca37a70ad005bb1d2b8f1be3c9206b17e2db60bfa69",
+          "payload_fingerprint": "sha256:4c0a7efc8fd8e87558cdd22e5c589f14a28463674390794b9f72902c4edf385b",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -211,9 +241,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:4c92dc26d649c3b45f51ddf871673ab51b6bff4f08a8e07d176ea1285fadce98",
-          "payload_fingerprint": "sha256:cfd9dc5b6a16fd842d3a8efd69b290e18158b1e3dfd70b9feaaabc7b118b1c59",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:68f2471af582154880f209bc1216aff5e6c95f87faf1e1e6e3f78b351b8aae32",
+          "payload_fingerprint": "sha256:9a82ae6fb258b22b1402ac93e132990756b6ef8aaed3978714939ae567b4fafb",
           "status": "CURRENT"
         }
       },
@@ -225,9 +255,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:47b95da60f4c01ec61538b19f0c134d54d057c6e481d799eade06462cb416ece",
+          "payload_fingerprint": "sha256:39ce40d48d469a88d19cb139720226a4254282dbcbc7e797237529746ad4280d",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:cbb4ec0e102f14582850553353ca2829cfc626a80d195d7ace9ac93e64b566f0",
-          "payload_fingerprint": "sha256:3ca187f1efb79f762e4b4c7d97c3513d78250ea2b49e02deea851cd98be90cc8",
+          "input_fingerprint": "sha256:a564844c6d8e1df3f8708ea4556c82662e59b4026999628568f50181f4094e97",
+          "payload_fingerprint": "sha256:ae3e4078747752949515e62e801682919512990d50db135386abee8d084ec1cd",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -255,9 +291,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:aebede6ffb9413cddac6597830786d000c5df6b395da1d90a7df943e145c7b8f",
-          "payload_fingerprint": "sha256:8716ab120b8a42fbf297ee79fc5684c78eb4c3443172c5327496c5bb80ce7336",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:83e85ce24b7e03da7f0746f3c48efd1cba8311fdff2e134fa2e7bec32933e3f7",
+          "payload_fingerprint": "sha256:6a4c8f7153859abeb249a6438073ee338e75bfa0153d7e93c345eff62317b357",
           "status": "CURRENT"
         }
       },
@@ -269,9 +305,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:47b95da60f4c01ec61538b19f0c134d54d057c6e481d799eade06462cb416ece",
+          "payload_fingerprint": "sha256:39ce40d48d469a88d19cb139720226a4254282dbcbc7e797237529746ad4280d",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:cbb4ec0e102f14582850553353ca2829cfc626a80d195d7ace9ac93e64b566f0",
-          "payload_fingerprint": "sha256:3ca187f1efb79f762e4b4c7d97c3513d78250ea2b49e02deea851cd98be90cc8",
+          "input_fingerprint": "sha256:a564844c6d8e1df3f8708ea4556c82662e59b4026999628568f50181f4094e97",
+          "payload_fingerprint": "sha256:ae3e4078747752949515e62e801682919512990d50db135386abee8d084ec1cd",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -299,9 +341,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:aebede6ffb9413cddac6597830786d000c5df6b395da1d90a7df943e145c7b8f",
-          "payload_fingerprint": "sha256:8716ab120b8a42fbf297ee79fc5684c78eb4c3443172c5327496c5bb80ce7336",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:83e85ce24b7e03da7f0746f3c48efd1cba8311fdff2e134fa2e7bec32933e3f7",
+          "payload_fingerprint": "sha256:6a4c8f7153859abeb249a6438073ee338e75bfa0153d7e93c345eff62317b357",
           "status": "CURRENT"
         }
       },
@@ -313,9 +355,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:47b95da60f4c01ec61538b19f0c134d54d057c6e481d799eade06462cb416ece",
+          "payload_fingerprint": "sha256:39ce40d48d469a88d19cb139720226a4254282dbcbc7e797237529746ad4280d",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:cbb4ec0e102f14582850553353ca2829cfc626a80d195d7ace9ac93e64b566f0",
-          "payload_fingerprint": "sha256:3ca187f1efb79f762e4b4c7d97c3513d78250ea2b49e02deea851cd98be90cc8",
+          "input_fingerprint": "sha256:0d7379ed6ab5578e5bf36fbb434ef69427aa1d3e699f14fd6dadc8c4a8af2e9c",
+          "payload_fingerprint": "sha256:2228efa8c90bbaeebc6f0538a70503874405b9de0154e4c2174bd7dd6c075496",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -343,9 +391,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:8b71820ee4de11c23372f132e450e87d25f48df1daf0eabc93d719fc5a6b44a8",
-          "payload_fingerprint": "sha256:fac45468da97e4646f2147914c210c63bbc5302f04abe0f6d84f1820a30f39c8",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:82185507c08f4a47f9301a3fa49d0cd929cfe5b861ff9d30dc91eb0c6a6d66d3",
+          "payload_fingerprint": "sha256:fff557ae6a5e0184f1af1c75012e1927fccad48ad05f807729c3bc19f85e82ff",
           "status": "CURRENT"
         }
       },
@@ -357,9 +405,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:47b95da60f4c01ec61538b19f0c134d54d057c6e481d799eade06462cb416ece",
+          "payload_fingerprint": "sha256:39ce40d48d469a88d19cb139720226a4254282dbcbc7e797237529746ad4280d",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:cbb4ec0e102f14582850553353ca2829cfc626a80d195d7ace9ac93e64b566f0",
-          "payload_fingerprint": "sha256:3ca187f1efb79f762e4b4c7d97c3513d78250ea2b49e02deea851cd98be90cc8",
+          "input_fingerprint": "sha256:0d7379ed6ab5578e5bf36fbb434ef69427aa1d3e699f14fd6dadc8c4a8af2e9c",
+          "payload_fingerprint": "sha256:2228efa8c90bbaeebc6f0538a70503874405b9de0154e4c2174bd7dd6c075496",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -387,9 +441,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:8b71820ee4de11c23372f132e450e87d25f48df1daf0eabc93d719fc5a6b44a8",
-          "payload_fingerprint": "sha256:fac45468da97e4646f2147914c210c63bbc5302f04abe0f6d84f1820a30f39c8",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:82185507c08f4a47f9301a3fa49d0cd929cfe5b861ff9d30dc91eb0c6a6d66d3",
+          "payload_fingerprint": "sha256:fff557ae6a5e0184f1af1c75012e1927fccad48ad05f807729c3bc19f85e82ff",
           "status": "CURRENT"
         }
       },
@@ -401,9 +455,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:47b95da60f4c01ec61538b19f0c134d54d057c6e481d799eade06462cb416ece",
+          "payload_fingerprint": "sha256:39ce40d48d469a88d19cb139720226a4254282dbcbc7e797237529746ad4280d",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:cbb4ec0e102f14582850553353ca2829cfc626a80d195d7ace9ac93e64b566f0",
-          "payload_fingerprint": "sha256:3ca187f1efb79f762e4b4c7d97c3513d78250ea2b49e02deea851cd98be90cc8",
+          "input_fingerprint": "sha256:3330ae8687d3ac10396eb4c2bd87d10193b89b7d59a7f06350d915d7b9f29881",
+          "payload_fingerprint": "sha256:77a5421b7cc0062947bfdbd867a4f7a221a560b2507d73ec54157a65c2797e77",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -431,9 +491,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:e2b1ce8a7ec97f8954101644eaa1ee4335596bd89da5c16e79723eb2bab80296",
-          "payload_fingerprint": "sha256:ef022a2839ec1a83e2b145b4629bc3c3fb974cf4f2cf3f77b595b71f84bbb3a7",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:106a2e22ce7f20285793a2564f4e4eee83c972058c21bb8c684f5a99b4db64e1",
+          "payload_fingerprint": "sha256:f9fae320a46527c41f7f47200ade357450aa80466b562055c51ebe5a30a75452",
           "status": "CURRENT"
         }
       },
@@ -445,9 +505,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:47b95da60f4c01ec61538b19f0c134d54d057c6e481d799eade06462cb416ece",
+          "payload_fingerprint": "sha256:39ce40d48d469a88d19cb139720226a4254282dbcbc7e797237529746ad4280d",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:cbb4ec0e102f14582850553353ca2829cfc626a80d195d7ace9ac93e64b566f0",
-          "payload_fingerprint": "sha256:3ca187f1efb79f762e4b4c7d97c3513d78250ea2b49e02deea851cd98be90cc8",
+          "input_fingerprint": "sha256:2e4b24553e8fadac059dc116b2971206fe06c8c11649cc40e4221fffb9881a6d",
+          "payload_fingerprint": "sha256:7adb1407bc384d1e3ad912a9e5f1642456d18832095595a30e4cb25f3a0975cb",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -475,9 +541,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:a11ea274989995903698a6b06266eb215e45a579ccda3e0e8d9c2111262a5318",
-          "payload_fingerprint": "sha256:e7bf213a3149bfcc4739686c26b268fa742573571e2854ae0773fa36cf6147eb",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:1a385f53d55efc474de666e89841cf4bb863355834fd5b0d2aa77e6281ad51bb",
+          "payload_fingerprint": "sha256:98e1b6d2a90162c0b3496e3d8170c25dfb549c75cb081b74a01b28f32e279a3e",
           "status": "CURRENT"
         }
       },
@@ -489,9 +555,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:e3215c04ab931a5b30694dbcf21b77bdface207717e39b0633494ed6d83fa19c",
+          "payload_fingerprint": "sha256:aa28637c4ae8d2e1717a45c6a8cf3f4355ac665709aa0b8bdaf598b4d428b436",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:02172140d8538759d403c5a49b00bc3756b155a4581a6e58902ecae30b3bedff",
-          "payload_fingerprint": "sha256:029b0127be47e98b8d98aa90254a4f4e77c0819285fd712835d0d791c49d8304",
+          "input_fingerprint": "sha256:7e25e778ecae28514d61beead6351bcae3e8b70caab4117a55cd4a0bb6b22b44",
+          "payload_fingerprint": "sha256:f62b5316d8b75ebc69501ad9b2f37f0e3d3b2d995b5fc638bf8cab233fcd3e57",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -519,9 +591,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:a11ea274989995903698a6b06266eb215e45a579ccda3e0e8d9c2111262a5318",
-          "payload_fingerprint": "sha256:e7bf213a3149bfcc4739686c26b268fa742573571e2854ae0773fa36cf6147eb",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:1a385f53d55efc474de666e89841cf4bb863355834fd5b0d2aa77e6281ad51bb",
+          "payload_fingerprint": "sha256:98e1b6d2a90162c0b3496e3d8170c25dfb549c75cb081b74a01b28f32e279a3e",
           "status": "CURRENT"
         }
       },
@@ -533,9 +605,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:eb4db43ecd9c02f63cca54009441e1f4701e51bb17344ab11f0114e17c8a2b21",
+          "payload_fingerprint": "sha256:fb9ab452601285ca8bbe0fbd9e5896b8b735e37c8fd20b9751268412ed08efda",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:b870854f90a70459f6cac7e52be46f5f49c81c59bea09b76dd018c1620845f24",
-          "payload_fingerprint": "sha256:5a1c6ab1a76e7ae20c1670fd5565f2a3e097b32ddb554f3ba1a413965c970a34",
+          "input_fingerprint": "sha256:8211037cf29858ad99b1ea24ff587caeb1f12d3da69f48b409e65be5f6095ebf",
+          "payload_fingerprint": "sha256:200fc419bbce4af9b22144d39157beebd2e483d4c61f68001ddc8da10d364568",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -563,9 +641,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:a11ea274989995903698a6b06266eb215e45a579ccda3e0e8d9c2111262a5318",
-          "payload_fingerprint": "sha256:e7bf213a3149bfcc4739686c26b268fa742573571e2854ae0773fa36cf6147eb",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:1a385f53d55efc474de666e89841cf4bb863355834fd5b0d2aa77e6281ad51bb",
+          "payload_fingerprint": "sha256:98e1b6d2a90162c0b3496e3d8170c25dfb549c75cb081b74a01b28f32e279a3e",
           "status": "CURRENT"
         }
       },
@@ -577,9 +655,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:92a4cc5fbf3002dc7c2413f6d9512701f5d65918a3e5d53e0d7f7f72de2d486a",
+          "payload_fingerprint": "sha256:094eeaa34483b647fc35028fabe8e32e5543cc771b1945017c2d0470faa24939",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:3c678d6a60b34a1ec0348da1894201c307b310036f63c6fd628223a5cd8e9ddb",
-          "payload_fingerprint": "sha256:416afd2f0db9e5630a358270485ed7f37bc8d7c38edd20b372202055d456fe3c",
+          "input_fingerprint": "sha256:1b9ec0318a66e50453c07641a188dad110402c5739d5c107a5cfc5f6f4edc0e0",
+          "payload_fingerprint": "sha256:90c6555009d0caf01813b298b08d87d24341595860a8dfb88d6f1972d6fe80c4",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -607,9 +691,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:a11ea274989995903698a6b06266eb215e45a579ccda3e0e8d9c2111262a5318",
-          "payload_fingerprint": "sha256:e7bf213a3149bfcc4739686c26b268fa742573571e2854ae0773fa36cf6147eb",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:1a385f53d55efc474de666e89841cf4bb863355834fd5b0d2aa77e6281ad51bb",
+          "payload_fingerprint": "sha256:98e1b6d2a90162c0b3496e3d8170c25dfb549c75cb081b74a01b28f32e279a3e",
           "status": "CURRENT"
         }
       },
@@ -621,9 +705,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:e6ece2882ec381f837381f1aed54c553ac9ce3f9965d24f4e077a2788919522b",
+          "payload_fingerprint": "sha256:138e857298a738b049646f225a4ddf076daa8d6bac1f669008a1450622521cb1",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:d2a423c7bc76caa429892d36cc110f835f2ec85cad9e8c2569c90c969ba8d754",
-          "payload_fingerprint": "sha256:0051d362098492b9c63bad845d4ede44cc83a0a1aa96d53e58e6aa89afa6ed24",
+          "input_fingerprint": "sha256:4a2c4aff8428ba73282559adc98dda6955d49f0901cc45b213adb66303972702",
+          "payload_fingerprint": "sha256:1e1bd7a4fbc6aef037aecc7b518e177dc0fff0cb8fd0bc69626bf9af96afd054",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -651,9 +741,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:a11ea274989995903698a6b06266eb215e45a579ccda3e0e8d9c2111262a5318",
-          "payload_fingerprint": "sha256:e7bf213a3149bfcc4739686c26b268fa742573571e2854ae0773fa36cf6147eb",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:1a385f53d55efc474de666e89841cf4bb863355834fd5b0d2aa77e6281ad51bb",
+          "payload_fingerprint": "sha256:98e1b6d2a90162c0b3496e3d8170c25dfb549c75cb081b74a01b28f32e279a3e",
           "status": "CURRENT"
         }
       },
@@ -665,9 +755,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:e6ece2882ec381f837381f1aed54c553ac9ce3f9965d24f4e077a2788919522b",
+          "payload_fingerprint": "sha256:138e857298a738b049646f225a4ddf076daa8d6bac1f669008a1450622521cb1",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:d2a423c7bc76caa429892d36cc110f835f2ec85cad9e8c2569c90c969ba8d754",
-          "payload_fingerprint": "sha256:0051d362098492b9c63bad845d4ede44cc83a0a1aa96d53e58e6aa89afa6ed24",
+          "input_fingerprint": "sha256:927e7c394d6511c6d3546d47a9ab7e9a9f35c0d61b32546672d5fc37c8f86b6b",
+          "payload_fingerprint": "sha256:e8150dc6076f9fe0737fddf911e9b5db24946a140cdf1a849b78615e8465cefd",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -695,9 +791,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:d487a8b9a693a4db9b175a1a1467f37e6e5155cc5db9b7b37db6576ea942b385",
-          "payload_fingerprint": "sha256:cededf04cc630cb07fa4de2049525266bdbffb5f046fc811d4e1cdfcd6f74834",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:54873625cf99363a4b0af136a7abf3eb63c650fb9a9965230bf60c36deb74e14",
+          "payload_fingerprint": "sha256:a8e1512783f1bd327de1c44f8866a7bcb7b2466160c0d4328a9ecf1d3a75b6ba",
           "status": "CURRENT"
         }
       },
@@ -709,9 +805,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:e6ece2882ec381f837381f1aed54c553ac9ce3f9965d24f4e077a2788919522b",
+          "payload_fingerprint": "sha256:138e857298a738b049646f225a4ddf076daa8d6bac1f669008a1450622521cb1",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:d2a423c7bc76caa429892d36cc110f835f2ec85cad9e8c2569c90c969ba8d754",
-          "payload_fingerprint": "sha256:0051d362098492b9c63bad845d4ede44cc83a0a1aa96d53e58e6aa89afa6ed24",
+          "input_fingerprint": "sha256:4a2c4aff8428ba73282559adc98dda6955d49f0901cc45b213adb66303972702",
+          "payload_fingerprint": "sha256:1e1bd7a4fbc6aef037aecc7b518e177dc0fff0cb8fd0bc69626bf9af96afd054",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -739,9 +841,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:a11ea274989995903698a6b06266eb215e45a579ccda3e0e8d9c2111262a5318",
-          "payload_fingerprint": "sha256:e7bf213a3149bfcc4739686c26b268fa742573571e2854ae0773fa36cf6147eb",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:1a385f53d55efc474de666e89841cf4bb863355834fd5b0d2aa77e6281ad51bb",
+          "payload_fingerprint": "sha256:98e1b6d2a90162c0b3496e3d8170c25dfb549c75cb081b74a01b28f32e279a3e",
           "status": "CURRENT"
         }
       },
@@ -753,9 +855,15 @@
     {
       "artifacts": {
         "assembly_schedule": {
+          "generator_version": "2",
+          "input_fingerprint": "sha256:41e7ae3b00d561d7e5c02e62f72b05e8534f9339420277a22892c7bfae70b78d",
+          "payload_fingerprint": "sha256:e788518115d38060108ce72f6c3726e2ba326b25d20a70fbd60d90c6627a5a56",
+          "status": "CURRENT"
+        },
+        "embodied_carbon": {
           "generator_version": "1",
-          "input_fingerprint": "sha256:805de27fa7efcb8ce6861252fc35b3a0ccabef79bb7e2b22c049fb1c3c79030d",
-          "payload_fingerprint": "sha256:c713edac586154268d5cb771fccde304eadfe36676ff9e6cda2deffdb2bb3445",
+          "input_fingerprint": "sha256:48710ce9ed55a7d11aa03e2a6b24815ce1d6b8d83cc8b5e63c6aba621727a791",
+          "payload_fingerprint": "sha256:055ac77912077b0d3e9f2f9986754adcba114bc0e8fd460c96c17cc620031392",
           "status": "CURRENT"
         },
         "mesh3d": {
@@ -783,9 +891,9 @@
           "status": "CURRENT"
         },
         "timber_schedule": {
-          "generator_version": "2",
-          "input_fingerprint": "sha256:a54b269d0a0db7729daa2b453b95bc5d53999df441a5534e816825bb514a50a2",
-          "payload_fingerprint": "sha256:a18f53a456a105defb99527900560cb5dc9d0fc3fb3994a357fee4c722005982",
+          "generator_version": "3",
+          "input_fingerprint": "sha256:a16ba6d1023204fa1819ff1cd0ec17278a911c891f92d5032ebaa40ee7c1d717",
+          "payload_fingerprint": "sha256:920cf53dca1a664c124dd6380add0f6f2bcd93df2ce846e4b37d46090ab496a7",
           "status": "CURRENT"
         }
       },
@@ -812,6 +920,7 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
@@ -826,6 +935,7 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
@@ -840,6 +950,7 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
@@ -860,6 +971,7 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
@@ -873,6 +985,7 @@
     {
       "code": null,
       "impacted_artifacts": [
+        "embodied_carbon",
         "mesh3d",
         "preliminary_estimate",
         "structural_checks",
@@ -892,6 +1005,7 @@
     {
       "code": null,
       "impacted_artifacts": [
+        "embodied_carbon",
         "mesh3d",
         "preliminary_estimate",
         "structural_checks",
@@ -915,6 +1029,7 @@
     {
       "code": null,
       "impacted_artifacts": [
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
@@ -928,6 +1043,7 @@
     {
       "code": null,
       "impacted_artifacts": [
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
@@ -953,6 +1069,7 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate"
@@ -971,6 +1088,7 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate"
@@ -983,6 +1101,7 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
@@ -1008,6 +1127,7 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
@@ -1145,13 +1265,14 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
         "structural_checks",
         "timber_schedule"
       ],
-      "preview_fingerprint": "sha256:18728abef298357d366da9adabac7637e0e0381af93283faf0860b5e08048e58",
+      "preview_fingerprint": "sha256:21a37d9be7dfafb3bdd68a20a3af3f7d6aa79cee6a334afea1e5630fe080977e",
       "proposal_id": "b9b174d0-39d8-5c45-b4c3-ec90ff523fbf",
       "replayed": false,
       "status": 200,
@@ -1175,12 +1296,13 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",
         "structural_checks"
       ],
-      "preview_fingerprint": "sha256:5763cf361e7b7807a9014c1a4511cea80f436672d2817281b06d722faf43d66d",
+      "preview_fingerprint": "sha256:182fb8616cf1c1e93576a329ddca3f3ad66ce71f864bd88b24a0852b316f3be9",
       "proposal_id": "b4c9fe40-fbda-58c7-ab01-f05541e61f5c",
       "replayed": false,
       "status": 200,
@@ -1204,12 +1326,13 @@
     {
       "code": null,
       "impacted_artifacts": [
+        "embodied_carbon",
         "mesh3d",
         "preliminary_estimate",
         "structural_checks",
         "timber_schedule"
       ],
-      "preview_fingerprint": "sha256:e258bfcb7954ae1b3242f3ddc5821750e8af6d355d3d40fef22580cdb961a698",
+      "preview_fingerprint": "sha256:8fee45e441cdfdc8fc55829f32886dbbdf67205628d4825eb358278826f58b79",
       "proposal_id": "fa4cc9c6-b81d-579c-ad8b-2a547e7a864c",
       "replayed": false,
       "status": 201,
@@ -1224,6 +1347,7 @@
     {
       "code": null,
       "impacted_artifacts": [
+        "embodied_carbon",
         "mesh3d",
         "preliminary_estimate",
         "structural_checks",
@@ -1249,6 +1373,7 @@
       "code": null,
       "impacted_artifacts": [
         "assembly_schedule",
+        "embodied_carbon",
         "mesh3d",
         "plan2d",
         "preliminary_estimate",

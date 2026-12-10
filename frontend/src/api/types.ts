@@ -14,6 +14,7 @@ export type TimberSchedulePayload = S["TimberSchedulePayload"];
 export type AssemblySchedulePayload = S["AssemblySchedulePayload"];
 export type EstimatePayload = S["PreliminaryEstimatePayload"];
 export type StructuralChecksPayload = S["StructuralChecksPayload"];
+export type EmbodiedCarbonPayload = S["EmbodiedCarbonPayload"];
 export type ProjectSummary = S["ProjectSummary"];
 export type ProjectResponse = S["ProjectResponse"];
 export type RevisionSummary = S["RevisionSummary"];
@@ -25,6 +26,10 @@ export type PriceRow = S["OverrideRow"];
 export type LegacyPriceBook = S["LegacyPriceBook"];
 export type StoredPriceBook = S["StoredPriceBook"];
 export type PriceBookSet = S["PriceBookSet"];
+// ENV-001: the owner's carbon factors (D167); the editor is UI-006's.
+export type CarbonBook = S["CarbonBook"];
+export type StoredCarbonBook = S["StoredCarbonBook"];
+export type CarbonBookSet = S["CarbonBookSet"];
 export type ErrorBody = S["ErrorBody"];
 export type ErrorDetail = S["ErrorDetail"];
 export type Command = S["CommitRequest"]["command"];
@@ -59,7 +64,8 @@ export interface PayloadByType {
   assembly_schedule: AssemblySchedulePayload;
   preliminary_estimate: EstimatePayload;
   structural_checks: StructuralChecksPayload;
+  embodied_carbon: EmbodiedCarbonPayload;
 }
 
-/** The artifacts the workspace shows today. `structural_checks` (ANL-001) gets its panel in UI-006. */
+/** The artifacts the workspace shows today. `structural_checks` (ANL-001) and `embodied_carbon` (ENV-001) get their panels in UI-006. */
 export const ARTIFACT_TYPES: readonly ArtifactType[] = ["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate"];

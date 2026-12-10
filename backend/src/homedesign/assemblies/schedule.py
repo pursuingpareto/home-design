@@ -4,7 +4,8 @@ One row per wall, opening, and wall framing piece; aggregates per definition, la
 section, and opening kind; the assumption lines; and D071's thermal figures (method `parallel-path-1`).
 Areas are reference areas and lengths reference-axis lengths, evaluated exactly as written in IEEE-754
 doubles. The builder reads only its selection (D061): framing face areas are computed by the selector,
-which reads piece positions without selecting them.
+which reads piece positions without selecting them. Version 2 (ENV-001, D165) gives each framing aggregate its
+material's name and its volume, and fails on two materials in one aggregate.
 """
 
 from __future__ import annotations
@@ -186,6 +187,8 @@ class FramingAggregate(_Strict):
     nominal_section: str
     count: Annotated[SafeInt, Field(ge=1)]
     total_length_m: float
+    material_name: str  # D165: every piece of an aggregate has one material, else the schedule fails
+    volume_m3: float  # D165: sum of actual_width_m × actual_depth_m × length_m, in piece row order
 
 
 class OpeningAggregate(_Strict):
@@ -387,8 +390,11 @@ def select_assembly_schedule(snapshot: Snapshot) -> dict[str, Any]:
             "section_id": section.id,
             "nominal_label": section.nominal_label,
             "material_id": material.id,
+            "material_name": material.name,
             "species": material.species,
             "grade": material.grade,
+            "actual_width_m": section.actual_width_m,
+            "actual_depth_m": section.actual_depth_m,
             "length_m": reference_length(piece.start_m, piece.end_m),
         })
     in_use = {wall.assembly_definition_id for wall in r.walls}
@@ -471,9 +477,12 @@ def build_assembly_schedule(selection: dict[str, Any]) -> dict[str, Any]:
             "length_m": p["length_m"],
             "quantity": 1,
         })
-        entry = framing_totals.setdefault((p["piece_kind"], p["nominal_label"]), [0, 0.0])
+        entry = framing_totals.setdefault((p["piece_kind"], p["nominal_label"]), [0, 0.0, p["material_name"], 0.0])
+        if entry[2] != p["material_name"]:  # D165: never guess between two materials
+            raise ValueError(f"framing aggregate {p['piece_kind']} {p['nominal_label']} has two materials")
         entry[0] += 1
         entry[1] += p["length_m"]  # summed in piece row order
+        entry[3] += p["actual_width_m"] * p["actual_depth_m"] * p["length_m"]  # D165, in the same order
 
     definition_aggregates = []
     layer_aggregates = []
@@ -502,8 +511,8 @@ def build_assembly_schedule(selection: dict[str, Any]) -> dict[str, Any]:
             })
 
     framing_aggregates = [
-        {"piece_kind": kind, "nominal_section": label, "count": count, "total_length_m": total}
-        for (kind, label), (count, total) in sorted(framing_totals.items(), key=lambda kv: (_utf16(kv[0][0]), _utf16(kv[0][1])))
+        {"piece_kind": kind, "nominal_section": label, "count": count, "total_length_m": total, "material_name": material, "volume_m3": volume}
+        for (kind, label), (count, total, material, volume) in sorted(framing_totals.items(), key=lambda kv: (_utf16(kv[0][0]), _utf16(kv[0][1])))
     ]
     by_kind: dict[str, list] = {}
     for o in openings:  # row order
@@ -539,4 +548,4 @@ def _derive(context: DerivationContext) -> Outcome:
     return Outcome("CURRENT", build_assembly_schedule(context.selection))
 
 
-ASSEMBLY_SCHEDULE = Derivation("assembly_schedule", "assembly-schedule-vs02b", "1", select_assembly_schedule, _derive)
+ASSEMBLY_SCHEDULE = Derivation("assembly_schedule", "assembly-schedule-vs02b", "2", select_assembly_schedule, _derive)
