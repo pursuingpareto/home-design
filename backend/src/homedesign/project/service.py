@@ -16,7 +16,7 @@ from typing import Any
 
 from homedesign.dependencies.registry import ARTIFACT_TYPES  # artifacts.md §1
 from homedesign.model.canonical import snapshot_fingerprint
-from homedesign.model.commands import CandidateChange, ProposalInput, command_hash, parse_command, propose, propose_create
+from homedesign.model.commands import AlternativeInput, CandidateChange, ProposalInput, command_hash, parse_command, propose, propose_create
 from homedesign.model.paths import is_canonical_uuid
 from homedesign.model.schema import Snapshot
 from homedesign.model.validation import ValidationResult
@@ -42,7 +42,7 @@ from .errors import (
     RevisionConflict,
     SiteLookupLimited,
 )
-from .store import DuplicateCommand, OperationRow, ProjectRow, ProposalEventRow, RevisionRow, RevisionStore, SiteRow
+from .store import AlternativeEventRow, DuplicateCommand, OperationRow, ProjectRow, ProposalEventRow, RevisionRow, RevisionStore, SiteRow
 from .loading import load_snapshot
 from .proposals import ProposalSource
 from .timefmt import format_timestamp
@@ -105,6 +105,7 @@ class ProjectService:
         registry: Any = None,
         proposals: ProposalSource | None = None,
         site: SiteLookup | None = None,
+        alternatives: Any = None,
     ) -> None:
         if not token_key:
             raise ValueError("token_key must be a non-empty secret (D047)")
@@ -118,6 +119,9 @@ class ProjectService:
         # D099: where ApplyProposal reads a proposal's steps. The application configures the
         # store-backed source (API-002 §5.2); without one, every ApplyProposal names an unknown proposal.
         self.proposals = proposals
+        # ALT-001 §7: where ApplyAlternative reads an alternative's steps (``StoreAlternativeSource``, configured by the
+        # application); without one, every ApplyAlternative names an unknown alternative.
+        self.alternatives = alternatives
         # SITE-001 §7: the site lookup's providers and limit. The application configures them from the
         # environment; without them, both services are `none` (results `not_configured`, no call).
         self.site = site or SiteLookup(NoSnowProvider(), NoElevationProvider(), SlidingWindowLimiter())
@@ -169,7 +173,8 @@ class ProjectService:
             head = _load(tx, project_id, project.head_revision_id)
             target = _undo_target(tx, project_id, command)
             proposal = self._proposal(tx, project_id, command)
-        proposed = propose(head, command, actor_id=actor_id, at=format_timestamp(now), target=target, proposal=proposal)
+            alternative = self._alternative(tx, project_id, command)
+        proposed = propose(head, command, actor_id=actor_id, at=format_timestamp(now), target=target, proposal=proposal, alternative=alternative)
         if not proposed.accepted:
             raise _rejection_error(proposed.rejection)
         change = proposed.change
@@ -219,10 +224,11 @@ class ProjectService:
     def _commit_in(self, tx, project_id, command, preview_token, actor_id, now) -> CommitResult | _Failure:
         project = _project(tx, project_id, lock=True)
         proposal: ProposalInput | None = None
+        alternative: AlternativeInput | None = None
 
         def fail(error: ProjectError, parsed: Any = None) -> _Failure:
             tx.insert_operation(_rejected_row(project_id, actor_id, parsed, project.head_revision_id, error.code, now,
-                                              self._audited(proposal)))
+                                              self._audited(proposal), self._audited_alternative(alternative)))
             return _Failure(error)
 
         parsed, error = parse_command(command)
@@ -239,6 +245,7 @@ class ProjectService:
         # A proposal is read under the row lock and after the idempotency check (MODEL-007 §9.2), so a
         # retry never rereads it, and every later attempt names it in its audit row (API-002 §4.3).
         proposal = self._proposal(tx, project_id, command)
+        alternative = self._alternative(tx, project_id, command)  # ALT-001 §7, likewise
 
         # 2. Base revision.
         base = getattr(parsed, "base_revision_id", None)
@@ -254,6 +261,7 @@ class ProjectService:
             at=format_timestamp(now),
             target=_undo_target(tx, project_id, command),
             proposal=proposal,
+            alternative=alternative,
         )
         if not proposed.accepted:
             return fail(_rejection_error(proposed.rejection), parsed)
@@ -276,17 +284,19 @@ class ProjectService:
         except ProjectError as exc:
             return fail(exc, parsed)
 
-        audited = self._audited(proposal)
-        if change.is_noop:  # D045: no revision
-            tx.insert_operation(_operation_row(change, project_id, actor_id, parsed, head.revision_id, "noop", now, audited))
+        audited, chosen = self._audited(proposal), self._audited_alternative(alternative)
+        if change.is_noop:  # D045: no revision, and no event (ALT-001 §7: the alternative stays open)
+            tx.insert_operation(_operation_row(change, project_id, actor_id, parsed, head.revision_id, "noop", now, audited, chosen))
             return CommitResult(200, project_id, head.revision_id, head.parent_revision_id, change.operation_id, project.head_sequence, True)
 
         sequence = project.head_sequence + 1
         tx.insert_revision(_revision_row(change, project_id, sequence, now))
-        tx.insert_operation(_operation_row(change, project_id, actor_id, parsed, head.revision_id, "committed", now, audited))
+        tx.insert_operation(_operation_row(change, project_id, actor_id, parsed, head.revision_id, "committed", now, audited, chosen))
         tx.set_head(project_id, change.revision_id, sequence)
         if audited is not None:
             self._proposal_applied(tx, project_id, audited, change.revision_id, change.operation_id, actor_id, now)
+        if chosen is not None:
+            self._alternative_chosen(tx, project_id, chosen, parsed.args.version, change.revision_id, change.operation_id, actor_id, now)
         return CommitResult(201, project_id, change.revision_id, head.revision_id, change.operation_id, sequence, False)
 
     def _proposal(self, tx, project_id: str, command: Any) -> ProposalInput | None:
@@ -297,6 +307,30 @@ class ProjectService:
         if not (isinstance(proposal_id, str) and is_canonical_uuid(proposal_id)):
             return None  # propose reports the argument
         return self.proposals.get(tx, project_id, proposal_id)
+
+    def _alternative(self, tx, project_id: str, command: Any) -> AlternativeInput | None:
+        """The alternative an ``ApplyAlternative`` names, read through the step source (ALT-001 §7), with its version's steps."""
+        if self.alternatives is None or not (isinstance(command, dict) and command.get("type") == "ApplyAlternative"
+                                             and isinstance(command.get("args"), dict)):
+            return None
+        alternative_id, version = command["args"].get("alternative_id"), command["args"].get("version")
+        if not (isinstance(alternative_id, str) and is_canonical_uuid(alternative_id)):
+            return None  # propose reports the argument
+        if not (type(version) is int and version >= 1):
+            version = None  # propose reports the argument; the latest is read
+        return self.alternatives.get(tx, project_id, alternative_id, version)
+
+    def _audited_alternative(self, alternative: AlternativeInput | None) -> str | None:
+        """The ID ``operations.alternative_id`` names (§4): an alternative found in the store's own records."""
+        if alternative is None or not getattr(self.alternatives, "records_in_store", False):
+            return None
+        return alternative.alternative_id
+
+    def _alternative_chosen(self, tx, project_id: str, alternative_id: str, version: int, revision_id: str, operation_id: str,
+                            actor_id: str, now: datetime) -> None:
+        """In the commit transaction, after the revision (§7): the ``chosen`` event. A second event raises and rolls back."""
+        tx.insert_alternative_event(AlternativeEventRow(str(uuid.uuid4()), alternative_id, project_id, "chosen", actor_id, version, revision_id,
+                                                        operation_id, now))
 
     def _audited(self, proposal: ProposalInput | None) -> str | None:
         """The ID an audit row names (API-002 §4.3): a proposal found in the store's own records.
@@ -489,6 +523,7 @@ class ProjectService:
                 "operation_id": op.operation_id if op else None,
                 "command_type": op.command_type if op else None,
                 "proposal_id": op.proposal_id if op else None,  # API-002 §10.1
+                "alternative_id": op.alternative_id if op else None,  # ALT-001 §7 (AC4-12)
             }
             for r, op in rows
         ]
@@ -540,7 +575,7 @@ def _undo_target(tx, project_id: str, command: Any) -> Snapshot | None:
 
 
 def _rejection_error(result: ValidationResult) -> ProjectError:
-    if result.code == "REVISION_CONFLICT":
+    if result.code == "REVISION_CONFLICT" and not result.issues:
         return RevisionConflict("base_revision_id is not the project head.")
     return CommandRejected(result)
 
@@ -570,7 +605,7 @@ def _command_fields(parsed: Any) -> dict[str, Any]:
     }
 
 
-def _operation_row(change, project_id, actor_id, parsed, base_revision_id, result, now, proposal_id=None) -> OperationRow:
+def _operation_row(change, project_id, actor_id, parsed, base_revision_id, result, now, proposal_id=None, alternative_id=None) -> OperationRow:
     return OperationRow(
         operation_id=change.operation_id,
         project_id=project_id,
@@ -583,11 +618,12 @@ def _operation_row(change, project_id, actor_id, parsed, base_revision_id, resul
         classification_version=change.classification_version,
         created_at=now,
         proposal_id=proposal_id,
+        alternative_id=alternative_id,
         **_command_fields(parsed),
     )
 
 
-def _rejected_row(project_id, actor_id, parsed, base_revision_id, code, now, proposal_id=None) -> OperationRow:
+def _rejected_row(project_id, actor_id, parsed, base_revision_id, code, now, proposal_id=None, alternative_id=None) -> OperationRow:
     # Rejected attempts get a random ID: a later successful retry under the same command_id
     # mints its own deterministic operation ID (D041) and must not collide.
     return OperationRow(
@@ -602,6 +638,7 @@ def _rejected_row(project_id, actor_id, parsed, base_revision_id, code, now, pro
         classification_version=None,
         created_at=now,
         proposal_id=proposal_id,
+        alternative_id=alternative_id,
         **_command_fields(parsed),
     )
 

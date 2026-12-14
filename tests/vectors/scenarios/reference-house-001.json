@@ -1165,7 +1165,7 @@
         "plan2d",
         "preliminary_estimate"
       ],
-      "preview_fingerprint": "sha256:00cd1800ecf1aae34cc18720dc94efda7ab4af24a3ec5e47937eb9a2197d8303",
+      "preview_fingerprint": "sha256:5a648b6929922d50ee7371f3781f7e5d98aef2224f8c42ead9f1de81c734e55c",
       "proposal_id": "6e30c654-bf4d-57fa-b668-12f4d1333d69",
       "replayed": false,
       "status": 200,
@@ -1272,7 +1272,7 @@
         "structural_checks",
         "timber_schedule"
       ],
-      "preview_fingerprint": "sha256:21a37d9be7dfafb3bdd68a20a3af3f7d6aa79cee6a334afea1e5630fe080977e",
+      "preview_fingerprint": "sha256:5fff4c70a361edf234fe22d6da660f6264211a4c57838ef7b52b3d5b4f797348",
       "proposal_id": "b9b174d0-39d8-5c45-b4c3-ec90ff523fbf",
       "replayed": false,
       "status": 200,
@@ -1302,7 +1302,7 @@
         "preliminary_estimate",
         "structural_checks"
       ],
-      "preview_fingerprint": "sha256:182fb8616cf1c1e93576a329ddca3f3ad66ce71f864bd88b24a0852b316f3be9",
+      "preview_fingerprint": "sha256:f6814c7c0826516a95ef2f9f0bfaeb5573f6e81dfbc666de9b2c9947e1625d3b",
       "proposal_id": "b4c9fe40-fbda-58c7-ab01-f05541e61f5c",
       "replayed": false,
       "status": 200,
@@ -1332,7 +1332,7 @@
         "structural_checks",
         "timber_schedule"
       ],
-      "preview_fingerprint": "sha256:8fee45e441cdfdc8fc55829f32886dbbdf67205628d4825eb358278826f58b79",
+      "preview_fingerprint": "sha256:95036402d6e36311c6c89ad99e00a23cfc349ba094ccb95d8fc180e72919536a",
       "proposal_id": "fa4cc9c6-b81d-579c-ad8b-2a547e7a864c",
       "replayed": false,
       "status": 201,

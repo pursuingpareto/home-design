@@ -1,4 +1,4 @@
-"""Validation codes (D035; stage 5 added by D046; version 2 codes from MODEL-005 §6; version 3 from MODEL-006 §5–6; proposal codes from MODEL-007 §7.1; proposal request codes from API-002 §11; INVALID_CHARACTER from API-003).
+"""Validation codes (D035; stage 5 added by D046; version 2 codes from MODEL-005 §6; version 3 from MODEL-006 §5–6; proposal codes from MODEL-007 §7.1; proposal request codes from API-002 §11; INVALID_CHARACTER from API-003; alternative codes from ALT-001 §11).
 
 The detail-code catalog here must match building-model.md §6.1 exactly; a test
 enforces that. Each detail code belongs to one stage, and the stage determines
@@ -73,6 +73,12 @@ DUPLICATE_LAYER_NAME = "DUPLICATE_LAYER_NAME"
 PROPOSAL_NOT_OPEN = "PROPOSAL_NOT_OPEN"  # MODEL-007 §7.1 (D093)
 INVALID_STEP_REFERENCE = "INVALID_STEP_REFERENCE"  # MODEL-007 §7.1 (D101)
 PROPOSAL_NOT_LATEST = "PROPOSAL_NOT_LATEST"  # API-002 §6.4 (D110): a follow-up names an earlier proposal of its thread
+ALTERNATIVE_NOT_OPEN = "ALTERNATIVE_NOT_OPEN"  # ALT-001 §11: a chosen or discarded alternative
+ALTERNATIVE_NOT_OUT_OF_DATE = "ALTERNATIVE_NOT_OUT_OF_DATE"  # ALT-001 §6.2: only an out-of-date alternative is recreated
+ALTERNATIVE_VERSION_CONFLICT = "ALTERNATIVE_VERSION_CONFLICT"  # ALT-001 §5.2, §7: not the latest version (top-level 409)
+ALTERNATIVE_LIMIT = "ALTERNATIVE_LIMIT"  # ALT-001 §6.1 (D169): at most 3 open alternatives
+ALTERNATIVE_STEP_NOOP = "ALTERNATIVE_STEP_NOOP"  # ALT-001 §5.2: a step that changes nothing on the candidate
+READY_MADE_NOT_OFFERED = "READY_MADE_NOT_OFFERED"  # ALT-001 §5.5: a ready-made switch that would change nothing
 
 # Stage 3 — geometric
 OUT_OF_RANGE = "OUT_OF_RANGE"
@@ -157,6 +163,12 @@ CATALOG: dict[str, Stage] = {
     PROPOSAL_NOT_OPEN: Stage.REFERENTIAL,
     INVALID_STEP_REFERENCE: Stage.REFERENTIAL,
     PROPOSAL_NOT_LATEST: Stage.REFERENTIAL,
+    ALTERNATIVE_NOT_OPEN: Stage.REFERENTIAL,
+    ALTERNATIVE_NOT_OUT_OF_DATE: Stage.REFERENTIAL,
+    ALTERNATIVE_VERSION_CONFLICT: Stage.REFERENTIAL,
+    ALTERNATIVE_LIMIT: Stage.REFERENTIAL,
+    ALTERNATIVE_STEP_NOOP: Stage.REFERENTIAL,
+    READY_MADE_NOT_OFFERED: Stage.REFERENTIAL,
     OUT_OF_RANGE: Stage.GEOMETRIC,
     NOT_STRICTLY_ASCENDING: Stage.GEOMETRIC,
     GRID_ENDPOINT_MISSING: Stage.GEOMETRIC,

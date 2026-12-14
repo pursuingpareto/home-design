@@ -1,6 +1,7 @@
 """Typed commands and candidate snapshots (MODEL-003)."""
 
 from .envelope import (
+    AlternativeInput,
     COMMAND_ADAPTER,
     COMMAND_TYPES,
     PROPOSAL_STEP_ADAPTER,
@@ -21,9 +22,14 @@ from .propose import (
     propose_create,
     template_value,
 )
-from .proposal import StepResult, StepsResult, run_steps, step_command_id
+from .proposal import StepResult, StepsResult, alternative_steps_id, created_ids, run_steps, step_command_id, version_conflict, with_references
 
 __all__ = [
+    "AlternativeInput",
+    "alternative_steps_id",
+    "created_ids",
+    "version_conflict",
+    "with_references",
     "CLASSIFICATION",
     "CLASSIFICATION_VERSION",
     "COMMAND_ADAPTER",

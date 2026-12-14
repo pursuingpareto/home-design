@@ -16,12 +16,28 @@ from homedesign.model.codes import Stage
 from homedesign.model.paths import render
 from homedesign.model.schema import Snapshot
 from homedesign.model.validation import ValidationResult, _Collector
-from homedesign.project import ProjectService, ProposalService
+from homedesign.project import AlternativeService, ComparisonService, ProjectService, ProposalService, ReadinessService
 from homedesign.project.errors import CommandRejected
 
 from .body import read_json
 from .models import (
     AiStatus,
+    AlternativeList,
+    AlternativeRecord,
+    AlternativeStepPreview,
+    AlternativeStepPreviewRequest,
+    AlternativeViews,
+    AppendAlternativeStepRequest,
+    Comparison,
+    CreateAlternativeRequest,
+    DataReadiness,
+    DiscardAlternativeRequest,
+    ReadyMadeOffers,
+    RecreateAlternativeRequest,
+    RemoveLastStepRequest,
+    SetTargetsRequest,
+    TargetsResponse,
+    TargetsSet,
     CommitRequest,
     CreateProposalRequest,
     CarbonBookResponse,
@@ -56,7 +72,7 @@ def _errors(*statuses: int) -> dict[int | str, dict[str, Any]]:
     described = {
         401: "Missing or unknown bearer token (UNAUTHORIZED).",
         404: "Project, revision, or artifact type not found, or not visible to the caller (D050).",
-        409: "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED.",
+        409: "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED.",
         415: "The body is not application/json.",
         422: "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details.",
         428: "PREVIEW_REQUIRED: a consequential command needs a preview token.",
@@ -73,7 +89,9 @@ def _body(component: str, description: str) -> dict[str, Any]:
     return {"requestBody": {"required": True, "description": description, "content": {"application/json": {"schema": schema}}}}
 
 
-REQUEST_COMPONENTS = (Command, CreateProjectRequest, CommitRequest, CreateProposalRequest, RejectProposalRequest, SetSiteRequest)  # added by openapi.py
+REQUEST_COMPONENTS = (Command, CreateProjectRequest, CommitRequest, CreateProposalRequest, RejectProposalRequest, SetSiteRequest,
+                      CreateAlternativeRequest, AlternativeStepPreviewRequest, AppendAlternativeStepRequest, RemoveLastStepRequest,
+                      DiscardAlternativeRequest, RecreateAlternativeRequest, SetTargetsRequest)  # added by openapi.py
 
 # --- plumbing -------------------------------------------------------------------------
 
@@ -84,6 +102,18 @@ def _service(request: Request) -> ProjectService:
 
 def _proposals(request: Request) -> ProposalService:
     return request.app.state.proposals
+
+
+def _alternatives(request: Request) -> AlternativeService:
+    return request.app.state.alternatives
+
+
+def _comparison(request: Request) -> ComparisonService:
+    return request.app.state.comparison
+
+
+def _readiness(request: Request) -> ReadinessService:
+    return request.app.state.readiness
 
 
 async def _run(fn: Callable[..., T], *args: Any, **kwargs: Any) -> T:
@@ -435,3 +465,226 @@ async def delete_site(request: Request, project_id: str) -> Response:
 async def get_site_lookup_status(request: Request) -> Response:
     _actor(request)
     return JSONResponse(_service(request).site_status())
+
+
+# --- alternatives, the comparison, targets, data readiness (ALT-001; alternatives.md) -------------------------------------
+
+_ALT = "/projects/{project_id}/alternatives"
+
+
+@router.post(
+    _ALT,
+    status_code=201,
+    operation_id="createAlternative",
+    summary="Create an alternative on the current design: empty, ready-made, or kept from an open proposal (ALT-001 §5.1)",
+    responses={
+        201: {"model": AlternativeRecord, "description": "The new alternative."},
+        200: {"model": AlternativeRecord, "description": "An idempotent retry with the same `request_key` (`replayed: true`)."},
+        **_errors(401, 404, 409, 415, 422),
+    },
+    openapi_extra=_body("CreateAlternativeRequest", "The label and the origin."),
+)
+async def create_alternative(request: Request, project_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    body = await read_json(request)
+    status, record = await _run(_alternatives(request).create, project_id, body, actor_id=actor, now=_now(request))
+    return JSONResponse(record, status_code=status)
+
+
+@router.get(
+    _ALT,
+    operation_id="listAlternatives",
+    summary="Alternative summaries, newest first, every status (ALT-001 §11)",
+    responses={200: {"model": AlternativeList, "description": "One page."}, **_errors(401, 404, 422)},
+)
+async def list_alternatives(request: Request, project_id: str, limit: str | None = None, before: str | None = None) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse(await _run(_alternatives(request).list, project_id, limit, before))
+
+
+@router.get(
+    _ALT + "/ready-made",
+    operation_id="getReadyMadeAlternatives",
+    summary="The ready-made switches that change the current design, with their steps (ALT-001 §5.5)",
+    responses={200: {"model": ReadyMadeOffers, "description": "The offers."}, **_errors(401, 404)},
+)
+async def get_ready_made(request: Request, project_id: str) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse(await _run(_alternatives(request).ready_made, project_id))
+
+
+@router.get(
+    _ALT + "/{alternative_id}",
+    operation_id="getAlternative",
+    summary="An alternative with one version's steps (the latest by default) and its derived status (ALT-001 §11)",
+    responses={200: {"model": AlternativeRecord, "description": "The record."}, **_errors(401, 404, 422)},
+)
+async def get_alternative(request: Request, project_id: str, alternative_id: str, version: str | None = None) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse(await _run(_alternatives(request).get, project_id, alternative_id, version))
+
+
+@router.post(
+    _ALT + "/{alternative_id}/steps/preview",
+    operation_id="previewAlternativeStep",
+    summary="Preview one step on the alternative's candidate, as if sent alone; writes nothing, issues no token (ALT-001 §5.2)",
+    responses={200: {"model": AlternativeStepPreview, "description": "The preview body."}, **_errors(401, 404, 415, 422)},
+    openapi_extra=_body("AlternativeStepPreviewRequest", "The version and the step."),
+)
+async def preview_alternative_step(request: Request, project_id: str, alternative_id: str) -> Response:
+    await _owner(request, project_id)
+    body = await read_json(request)
+    return JSONResponse(await _run(_alternatives(request).preview_step, project_id, alternative_id, body, now=_now(request)))
+
+
+@router.post(
+    _ALT + "/{alternative_id}/steps",
+    status_code=201,
+    operation_id="appendAlternativeStep",
+    summary="Append a step: validated on the candidate, stored as the next version (ALT-001 §5.2)",
+    responses={
+        201: {"model": AlternativeRecord, "description": "The record at its new version."},
+        200: {"model": AlternativeRecord, "description": "An idempotent retry (`replayed: true`)."},
+        **_errors(401, 404, 409, 415, 422),
+    },
+    openapi_extra=_body("AppendAlternativeStepRequest", "The key, the version the editor read, and the step."),
+)
+async def append_alternative_step(request: Request, project_id: str, alternative_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    body = await read_json(request)
+    status, record = await _run(_alternatives(request).append, project_id, alternative_id, body, actor_id=actor, now=_now(request))
+    return JSONResponse(record, status_code=status)
+
+
+@router.post(
+    _ALT + "/{alternative_id}/steps/remove-last",
+    status_code=201,
+    operation_id="removeLastAlternativeStep",
+    summary="Store the next version without the last step (ALT-001 §6.4; D170)",
+    responses={
+        201: {"model": AlternativeRecord, "description": "The record at its new version."},
+        200: {"model": AlternativeRecord, "description": "An idempotent retry (`replayed: true`)."},
+        **_errors(401, 404, 409, 415, 422),
+    },
+    openapi_extra=_body("RemoveLastStepRequest", "The key and the version the editor read."),
+)
+async def remove_last_alternative_step(request: Request, project_id: str, alternative_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    body = await read_json(request)
+    status, record = await _run(_alternatives(request).remove_last, project_id, alternative_id, body, actor_id=actor, now=_now(request))
+    return JSONResponse(record, status_code=status)
+
+
+@router.post(
+    _ALT + "/{alternative_id}/discard",
+    operation_id="discardAlternative",
+    summary="Discard an open or out-of-date alternative; a repeated discard returns the record unchanged (ALT-001 §6.3)",
+    responses={200: {"model": AlternativeRecord, "description": "The record, now `discarded`."}, **_errors(401, 404, 415, 422)},
+    openapi_extra=_body("DiscardAlternativeRequest", "An empty object."),
+)
+async def discard_alternative(request: Request, project_id: str, alternative_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    body = await read_json(request)
+    return JSONResponse(await _run(_alternatives(request).discard, project_id, alternative_id, body, actor_id=actor, now=_now(request)))
+
+
+@router.post(
+    _ALT + "/{alternative_id}/recreate",
+    status_code=201,
+    operation_id="recreateAlternative",
+    summary="Recreate an out-of-date alternative on the current design, all steps or nothing (ALT-001 §6.2; D171)",
+    responses={
+        201: {"model": AlternativeRecord, "description": "The new alternative (origin `recreated`)."},
+        200: {"model": AlternativeRecord, "description": "An idempotent retry (`replayed: true`)."},
+        **_errors(401, 404, 409, 415, 422),
+    },
+    openapi_extra=_body("RecreateAlternativeRequest", "The key and an optional new label."),
+)
+async def recreate_alternative(request: Request, project_id: str, alternative_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    body = await read_json(request)
+    status, record = await _run(_alternatives(request).recreate, project_id, alternative_id, body, actor_id=actor, now=_now(request))
+    return JSONResponse(record, status_code=status)
+
+
+@router.get(
+    _ALT + "/{alternative_id}/snapshot",
+    operation_id="getAlternativeSnapshot",
+    summary="The alternative's candidate snapshot, as RFC 8785 canonical bytes; not a stored revision (ALT-001 §8.7)",
+    responses={200: {"model": Snapshot, "description": "The candidate."}, **_errors(401, 404, 422)},
+)
+async def get_alternative_snapshot(request: Request, project_id: str, alternative_id: str, version: str | None = None) -> Response:
+    await _owner(request, project_id)
+    data = await _run(_alternatives(request).snapshot, project_id, alternative_id, version, now=_now(request))
+    return Response(data, media_type="application/json")
+
+
+@router.get(
+    _ALT + "/{alternative_id}/views",
+    operation_id="getAlternativeViews",
+    summary="The candidate's plan2d and mesh3d, not stored (ALT-001 §8.7; D094, D117)",
+    responses={200: {"model": AlternativeViews, "description": "Both views."}, **_errors(401, 404, 422)},
+)
+async def get_alternative_views(request: Request, project_id: str, alternative_id: str, version: str | None = None) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse(await _run(_alternatives(request).views, project_id, alternative_id, version, now=_now(request)))
+
+
+@router.get(
+    _ALT + "/{alternative_id}/artifacts/{artifact_type}",
+    operation_id="getAlternativeArtifact",
+    summary="One artifact of the candidate, not stored, `head: false`: the comparison's detailed view (ALT-001 §8.7)",
+    responses={200: {"model": ArtifactEnvelope, "description": "The envelope."}, **_errors(401, 404, 422)},
+)
+async def get_alternative_artifact(request: Request, project_id: str, alternative_id: str, artifact_type: str,
+                                   version: str | None = None) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse(await _run(_alternatives(request).artifact, project_id, alternative_id, artifact_type, version, now=_now(request)))
+
+
+@router.get(
+    "/projects/{project_id}/comparison",
+    operation_id="getComparison",
+    summary="The current design beside up to three open alternatives, derived on request and never stored (ALT-001 §8; D139)",
+    responses={200: {"model": Comparison, "description": "The comparison."}, **_errors(401, 404, 422)},
+)
+async def get_comparison(request: Request, project_id: str, alternatives: str | None = None) -> Response:
+    actor = await _owner(request, project_id)
+    return JSONResponse(await _run(_comparison(request).compare, project_id, alternatives, actor_id=actor, now=_now(request)))
+
+
+@router.put(
+    "/projects/{project_id}/targets",
+    status_code=201,
+    operation_id="setTargets",
+    summary="Set a new version of the owner's targets: compared, never enforced; not a command (ALT-001 §9; D141)",
+    responses={201: {"model": TargetsSet, "description": "The new version."}, **_errors(401, 404, 415, 422)},
+    openapi_extra=_body("SetTargetsRequest", "The targets, format 1."),
+)
+async def set_targets(request: Request, project_id: str) -> Response:
+    actor = await _owner(request, project_id)
+    body = await read_json(request)
+    return JSONResponse(await _run(_comparison(request).set_targets, project_id, body, actor_id=actor, now=_now(request)), status_code=201)
+
+
+@router.get(
+    "/projects/{project_id}/targets",
+    operation_id="getTargets",
+    summary="The current targets, or null",
+    responses={200: {"model": TargetsResponse, "description": "The current version."}, **_errors(401, 404)},
+)
+async def get_targets(request: Request, project_id: str) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse(await _run(_comparison(request).get_targets, project_id))
+
+
+@router.get(
+    "/projects/{project_id}/data-readiness",
+    operation_id="getDataReadiness",
+    summary="What a revision's figures still lack: missing prices, carbon factors, and check inputs, and which tables hold test values "
+            "(ALT-001 §10; D172)",
+    responses={200: {"model": DataReadiness, "description": "The list."}, **_errors(401, 404)},
+)
+async def get_data_readiness(request: Request, project_id: str, revision_id: str | None = None) -> Response:
+    await _owner(request, project_id)
+    return JSONResponse(await _run(_readiness(request).get, project_id, revision_id, now=_now(request)))

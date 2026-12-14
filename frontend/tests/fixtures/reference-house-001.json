@@ -33,7 +33,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs03-change-classes-1",
+    "classification_version": "vs04-change-classes-1",
     "command_hash": "sha256:abc8937962318e30752233a8ab1056b2703f70abb0e7cd2a78534d32d21fac1b",
     "confirmation_required": true,
     "connections": {
@@ -181,7 +181,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs03-change-classes-1",
+    "classification_version": "vs04-change-classes-1",
     "command_hash": "sha256:dd60e25a49ffeb020f6a53f18c3c4ed797b0becdc33b7a8b848327920b344624",
     "confirmation_required": true,
     "connections": {
@@ -632,7 +632,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs03-change-classes-1",
+    "classification_version": "vs04-change-classes-1",
     "command_hash": "sha256:f243ff73e30fd1f799120c43e47d831c921e083ab245fc7011611b2ce8c13c27",
     "confirmation_required": true,
     "connections": {
@@ -2222,7 +2222,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs03-change-classes-1",
+    "classification_version": "vs04-change-classes-1",
     "command_hash": "sha256:72349e2014a87ca63bb0d276675b5c02b54b7487eb6503425d770c525dc1321c",
     "confirmation_required": true,
     "connections": {
@@ -4151,7 +4151,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs03-change-classes-1",
+    "classification_version": "vs04-change-classes-1",
     "command_hash": "sha256:d4f0e0e25d8ca61b03ecdcff0c1c3c079e24d938bb4e6fac376cc84b609bb342",
     "confirmation_required": true,
     "connections": {
@@ -39557,7 +39557,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs03-change-classes-1",
+    "classification_version": "vs04-change-classes-1",
     "command_hash": "sha256:79f19014c919054ea57b5e298c4f89bc975a9697fdac44ed95b60a9e273eef34",
     "confirmation_required": true,
     "connections": {
@@ -40296,6 +40296,7 @@
     "next_before": null,
     "proposals": [
       {
+        "alternative_id": null,
         "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "closed_at": "2026-11-19T12:00:00.000000Z",
         "created_at": "2026-11-19T12:00:00.000000Z",
@@ -40316,6 +40317,7 @@
         "thread_position": 1
       },
       {
+        "alternative_id": null,
         "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "closed_at": null,
         "created_at": "2026-11-19T12:00:00.000000Z",
@@ -40336,6 +40338,7 @@
         "thread_position": 1
       },
       {
+        "alternative_id": null,
         "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "closed_at": null,
         "created_at": "2026-11-19T12:00:00.000000Z",
@@ -40356,6 +40359,7 @@
         "thread_position": 1
       },
       {
+        "alternative_id": null,
         "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "closed_at": null,
         "created_at": "2026-11-19T12:00:00.000000Z",
@@ -40376,6 +40380,7 @@
         "thread_position": 2
       },
       {
+        "alternative_id": null,
         "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "closed_at": null,
         "created_at": "2026-11-19T12:00:00.000000Z",
@@ -40396,6 +40401,7 @@
         "thread_position": 1
       },
       {
+        "alternative_id": null,
         "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "closed_at": null,
         "created_at": "2026-11-19T12:00:00.000000Z",
@@ -40416,6 +40422,7 @@
         "thread_position": 1
       },
       {
+        "alternative_id": null,
         "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "closed_at": null,
         "created_at": "2026-11-19T12:00:00.000000Z",
@@ -40436,6 +40443,7 @@
         "thread_position": 1
       },
       {
+        "alternative_id": null,
         "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "closed_at": null,
         "created_at": "2026-11-19T12:00:00.000000Z",
@@ -40456,6 +40464,7 @@
         "thread_position": 1
       },
       {
+        "alternative_id": null,
         "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
         "closed_at": null,
         "created_at": "2026-11-19T12:00:00.000000Z",
@@ -62088,6 +62097,7 @@
   "proposals": {
     "applied_stud_40ft": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [],
       "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "closed_at": "2026-11-19T12:00:00.000000Z",
@@ -62141,6 +62151,7 @@
     },
     "invalid_90ft": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [
         {
           "code": "UNSUPPORTED_CONFIGURATION",
@@ -62250,6 +62261,7 @@
     },
     "no_change_bathroom": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [],
       "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "closed_at": null,
@@ -62289,6 +62301,7 @@
     },
     "open_move_window": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [],
       "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "closed_at": null,
@@ -62339,6 +62352,7 @@
     },
     "open_posts": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [],
       "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "closed_at": null,
@@ -62396,6 +62410,7 @@
     },
     "open_remove_windows": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [],
       "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "closed_at": null,
@@ -62550,6 +62565,7 @@
     },
     "open_stud_40ft": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [],
       "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "closed_at": null,
@@ -62603,6 +62619,7 @@
     },
     "out_of_date_remove_windows": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [],
       "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "closed_at": null,
@@ -62757,6 +62774,7 @@
     },
     "partial_bathroom": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [],
       "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "closed_at": null,
@@ -62808,6 +62826,7 @@
     },
     "rejected_move_window": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [],
       "base_revision_id": "7db093d4-d5b6-58da-a833-f88f79e11a12",
       "closed_at": "2026-11-19T12:00:00.000000Z",
@@ -62858,6 +62877,7 @@
     },
     "repaired_90ft": {
       "actor_id": "00000000-0000-4000-8000-000000000001",
+      "alternative_id": null,
       "attempts": [
         {
           "code": "UNSUPPORTED_CONFIGURATION",
@@ -64259,7 +64279,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs03-change-classes-1",
+    "classification_version": "vs04-change-classes-1",
     "command_hash": "sha256:72f576af3d06545e5a690c47774b7c804cd49ea9f97c883f4244b0d8feac0c2f",
     "confirmation_required": true,
     "connections": {
@@ -67120,6 +67140,7 @@
   },
   "revisions": [
     {
+      "alternative_id": null,
       "command_type": "CreateReferenceProject",
       "created_at": "2026-11-19T12:00:00.000000Z",
       "operation_id": "0f91cca2-f1a9-5b98-9f99-c6cb895c388e",
@@ -67131,6 +67152,7 @@
   ],
   "revisions_with_proposal": [
     {
+      "alternative_id": null,
       "command_type": "CreateReferenceProject",
       "created_at": "2026-11-19T12:00:00.000000Z",
       "operation_id": "0f91cca2-f1a9-5b98-9f99-c6cb895c388e",
@@ -67140,6 +67162,7 @@
       "sequence": 1
     },
     {
+      "alternative_id": null,
       "command_type": "ApplyProposal",
       "created_at": "2026-11-19T12:00:00.000000Z",
       "operation_id": "48bab106-4344-5e4c-863b-42be281237bc",
@@ -116216,7 +116239,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs03-change-classes-1",
+    "classification_version": "vs04-change-classes-1",
     "command_hash": "sha256:66a6c2bf9aec40720f853d390457f6fa57fcea481ba299e6e8530028a05b8441",
     "confirmation_required": true,
     "connections": {
@@ -117387,7 +117410,7 @@
       }
     ],
     "classification": "consequential",
-    "classification_version": "vs03-change-classes-1",
+    "classification_version": "vs04-change-classes-1",
     "command_hash": "sha256:d285e4d00e27a2decccee403429fd2877e81cbdf554e4bc407ff8193e4e45d3d",
     "confirmation_required": true,
     "connections": {

@@ -39,7 +39,7 @@ log = logging.getLogger("homedesign.ai")
 logging.getLogger("anthropic").setLevel(logging.INFO)
 
 PROVIDER = "anthropic"
-PROMPT_VERSION = 1  # ai/prompts/proposal-<n>.md; part of the engine version (§4.1, §7.3)
+PROMPT_VERSION = 2  # ai/prompts/proposal-<n>.md; part of the engine version (§4.1, §7.3)
 BASE_URL = "https://api.anthropic.com"  # fixed, so ANTHROPIC_BASE_URL in the environment is not used
 MAX_TOKENS = 16_000
 EFFORT = "medium"  # Claude Opus 5.5's default, set explicitly; versioned with the prompt

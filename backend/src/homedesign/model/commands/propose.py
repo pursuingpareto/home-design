@@ -22,10 +22,10 @@ from ..limits import RECORD_SCHEMA_VERSIONS
 from ..paths import EntityStep, render
 from ..schema import Snapshot
 from ..validation import Issue, ValidationResult, _Collector, validate_value
-from .envelope import ProposalInput, parse_command, reject
+from .envelope import AlternativeInput, ProposalInput, parse_command, reject
 from .mint import mint
 
-CLASSIFICATION_VERSION = "vs03-change-classes-1"  # dependencies.md §4.1, D057, MODEL-006 §8.4, MODEL-007 §8
+CLASSIFICATION_VERSION = "vs04-change-classes-1"  # dependencies.md §4.1, D057, MODEL-006 §8.4, MODEL-007 §8, ALT-001 §7
 CLASSIFICATION = {
     "AddSection": "routine",
     # D069: regenerate only their own wall's framing; no member, connection, or other wall changes.
@@ -47,6 +47,8 @@ CLASSIFICATION = {
     "CreateReferenceProject": "consequential",
     # D092: the AI, not the user, chose the edit, so approval always goes through the preview token.
     "ApplyProposal": "consequential",
+    # ALT-001 §7 (D138): choosing an alternative applies every step at once; confirmed as a whole.
+    "ApplyAlternative": "consequential",
 }
 WARNINGS = (
     {
@@ -101,7 +103,7 @@ class CandidateChange:
     wall_framing: _GeneratedDiff
     classification_version: str = CLASSIFICATION_VERSION
     warnings: tuple[dict[str, str], ...] = WARNINGS
-    steps: tuple[dict[str, Any], ...] | None = None  # ApplyProposal only (MODEL-007 §6)
+    steps: tuple[dict[str, Any], ...] | None = None  # ApplyProposal and ApplyAlternative only (MODEL-007 §6, ALT-001 §7)
 
     @property
     def confirmation_required(self) -> bool:
@@ -578,12 +580,14 @@ def propose(
     at: str,
     target: Snapshot | None = None,
     proposal: ProposalInput | None = None,
+    alternative: AlternativeInput | None = None,
 ) -> ProposeResult:
     """Apply a command to ``base`` and return the validated candidate or a rejection.
 
     ``command`` is the parsed JSON envelope. ``at`` (RFC 3339 UTC) becomes ``created_at``.
     ``target`` is the snapshot of ``args.target_revision_id`` for ``UndoToRevision``, and
-    ``proposal`` the stored proposal ``args.proposal_id`` names for ``ApplyProposal`` (D099).
+    ``proposal`` the stored proposal ``args.proposal_id`` names for ``ApplyProposal`` (D099), and
+    ``alternative`` the stored alternative ``args.alternative_id`` names for ``ApplyAlternative`` (ALT-001 §7).
     Never raises for any ``command`` value.
     """
     # interfaces.md §7.1: a stale base is rejected before anything is computed.
@@ -600,6 +604,10 @@ def propose(
         from .proposal import apply_proposal  # MODEL-007: runs propose() per step
 
         return apply_proposal(base, parsed, actor_id=actor_id, at=at, proposal=proposal)
+    if parsed.type == "ApplyAlternative":
+        from .proposal import apply_alternative  # ALT-001 §7: the same step runner
+
+        return apply_alternative(base, parsed, actor_id=actor_id, at=at, alternative=alternative)
 
     ctx = _Context(base, parsed, actor_id, target)
     draft = base.model_dump(mode="json")

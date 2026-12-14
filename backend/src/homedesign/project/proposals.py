@@ -51,7 +51,7 @@ class ProposalSource(Protocol):
         """The proposal ``proposal_id`` of project ``project_id`` as of ``tx``, or ``None``.
 
         ``is_open`` is true when the record's outcome is ``proposal`` and no ``applied``,
-        ``rejected``, or follow-up ``superseded`` event exists (D093). Another project's proposal
+        ``rejected``, follow-up ``superseded``, or ``kept`` event exists (D093, ALT-001 §5.4). Another project's proposal
         is ``None``, like a missing one (D050).
 
         A source whose records are the store's own sets ``records_in_store = True``; only then do
@@ -99,7 +99,7 @@ class MemoryProposalSource:
 
 def derive_status(row: ProposalRow, event: ProposalEventRow | None, head_revision_id: str) -> dict[str, Any]:
     """``status``, ``superseded_reason``, ``superseded_by``, ``revision_id``, and ``closed_at``, derived on read."""
-    status: dict[str, Any] = {"status": None, "superseded_reason": None, "superseded_by": None, "revision_id": None,
+    status: dict[str, Any] = {"status": None, "superseded_reason": None, "superseded_by": None, "revision_id": None, "alternative_id": None,
                               "closed_at": format_timestamp(event.created_at) if event else None}
     if row.outcome != "proposal":
         return status
@@ -109,6 +109,8 @@ def derive_status(row: ProposalRow, event: ProposalEventRow | None, head_revisio
             status["revision_id"] = event.revision_id
         elif event.kind == "superseded":
             status |= {"superseded_reason": "follow_up", "superseded_by": event.superseded_by}
+        elif event.kind == "kept":  # ALT-001 §5.4 (D140): kept as an alternative
+            status["alternative_id"] = event.alternative_id
     elif row.base_revision_id != head_revision_id:  # the head only moves forward, so this never reverts
         status |= {"status": "superseded", "superseded_reason": "head_moved"}
     else:
@@ -141,7 +143,7 @@ def record_body(row: ProposalRow, event: ProposalEventRow | None, head_revision_
         "attempts": row.attempts,
         "engine": _engine(row),
         "context_format": row.context_format,
-        **{k: status[k] for k in ("status", "superseded_reason", "superseded_by", "revision_id", "closed_at")},
+        **{k: status[k] for k in ("status", "superseded_reason", "superseded_by", "revision_id", "alternative_id", "closed_at")},
         "warnings": [dict(w) for w in RECORD_WARNINGS],
         "requested_at": format_timestamp(row.requested_at),
         "created_at": format_timestamp(row.created_at),
@@ -162,6 +164,7 @@ def summary_body(row: ProposalRow, event: ProposalEventRow | None, head_revision
         "superseded_reason": status["superseded_reason"],
         "superseded_by": status["superseded_by"],
         "revision_id": status["revision_id"],
+        "alternative_id": status["alternative_id"],
         "step_count": len(row.steps),
         "engine": _engine(row),
         "base_revision_id": row.base_revision_id,

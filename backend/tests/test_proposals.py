@@ -827,10 +827,10 @@ def test_other_projects_proposal_through_the_service(store, source):
 
 
 def test_classification_recorded_everywhere(store, source):
-    """§11 item 16: every preview and commit records vs03-change-classes-1, the 14 commands too."""
+    """§11 item 16: every preview and commit records the current table, the 14 commands too (ALT-001 §7: vs04-change-classes-1)."""
     s = Setup(store, source)
     routine = {**apply_cmd(s.head(), command_id=str(uuid.uuid4())), "type": "AddSection", "args": add_section()["args"]}
-    assert s.svc.preview(s.pid, routine, actor_id=ACTOR, now=T0).body["classification_version"] == CLASSIFICATION_VERSION == "vs03-change-classes-1"
+    assert s.svc.preview(s.pid, routine, actor_id=ACTOR, now=T0).body["classification_version"] == CLASSIFICATION_VERSION == "vs04-change-classes-1"
     s.svc.commit(s.pid, routine, None, actor_id=ACTOR, now=T0)
     assert {o.classification_version for o in s.svc.list_operations(s.pid)} == {CLASSIFICATION_VERSION}
 

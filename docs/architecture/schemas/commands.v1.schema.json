@@ -143,6 +143,66 @@
       "title": "AddSectionArgs",
       "type": "object"
     },
+    "ApplyAlternative": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "$ref": "#/$defs/ApplyAlternativeArgs"
+        },
+        "base_revision_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Base Revision Id",
+          "type": "string"
+        },
+        "command_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "project_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "ApplyAlternative",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command_id",
+        "project_id",
+        "base_revision_id",
+        "type",
+        "args"
+      ],
+      "title": "ApplyAlternative",
+      "type": "object"
+    },
+    "ApplyAlternativeArgs": {
+      "additionalProperties": false,
+      "description": "ALT-001 §7 (D138): the alternative whose steps are applied, and the version the user confirmed.",
+      "properties": {
+        "alternative_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Alternative Id",
+          "type": "string"
+        },
+        "version": {
+          "ge": 1,
+          "le": 9007199254740991,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "alternative_id",
+        "version"
+      ],
+      "title": "ApplyAlternativeArgs",
+      "type": "object"
+    },
     "ApplyProposal": {
       "additionalProperties": false,
       "properties": {
@@ -927,6 +987,7 @@
     "mapping": {
       "AddOpening": "#/$defs/AddOpening",
       "AddSection": "#/$defs/AddSection",
+      "ApplyAlternative": "#/$defs/ApplyAlternative",
       "ApplyProposal": "#/$defs/ApplyProposal",
       "CreateReferenceProject": "#/$defs/CreateReferenceProject",
       "RemoveOpening": "#/$defs/RemoveOpening",
@@ -988,6 +1049,9 @@
     },
     {
       "$ref": "#/$defs/ApplyProposal"
+    },
+    {
+      "$ref": "#/$defs/ApplyAlternative"
     }
   ],
   "title": "Command envelopes, model schema version 3 (MODEL-003, MODEL-005, MODEL-006)"

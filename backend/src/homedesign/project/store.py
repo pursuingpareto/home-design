@@ -56,6 +56,8 @@ class OperationRow:
     created_at: datetime
     # API-002 §4.3: the stored proposal of an ApplyProposal attempt, when the step source found it.
     proposal_id: str | None = None
+    # ALT-001 §4: the stored alternative of an ApplyAlternative attempt, when the step source found it.
+    alternative_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -93,11 +95,61 @@ class ProposalEventRow:
     event_id: str
     proposal_id: str
     project_id: str
-    kind: str  # applied | rejected | superseded
+    kind: str  # applied | rejected | superseded | kept (ALT-001 §5.4)
     actor_id: str
     revision_id: str | None  # applied only
     operation_id: str | None  # applied only
     superseded_by: str | None  # superseded only
+    created_at: datetime
+    alternative_id: str | None = None  # kept only: the alternative that holds the proposal's steps
+
+
+@dataclass(frozen=True)
+class AlternativeRow:
+    """An alternative (ALT-001 §4; D138): a change set on a base revision, outside the model. Append-only."""
+
+    alternative_id: str
+    project_id: str
+    actor_id: str
+    request_key: str
+    request_hash: str
+    label: str
+    base_revision_id: str
+    origin: str  # user | proposal | ready_made | recreated
+    proposal_id: str | None  # origin proposal
+    ready_made: str | None  # origin ready_made: other_wall_assembly | engineered_connections | traditional_connections
+    recreated_from: str | None  # origin recreated
+    recreated_from_version: int | None
+    created_at: datetime
+    log_position: int = 0  # assigned by the store on insert; append order
+
+
+@dataclass(frozen=True)
+class AlternativeVersionRow:
+    """One version of an alternative's steps (§4): stored steps, step references unresolved, 0 to 20."""
+
+    alternative_id: str
+    version: int
+    steps: list
+    change: str  # created | appended | removed_last
+    request_key: str | None  # the append's or removal's key; None for version 1
+    request_hash: str | None
+    actor_id: str
+    created_at: datetime
+
+
+@dataclass(frozen=True)
+class AlternativeEventRow:
+    """The one event that closes an alternative (§4): chosen or discarded."""
+
+    event_id: str
+    alternative_id: str
+    project_id: str
+    kind: str  # chosen | discarded
+    actor_id: str
+    version: int | None  # chosen only
+    revision_id: str | None  # chosen only
+    operation_id: str | None  # chosen only
     created_at: datetime
 
 
@@ -161,6 +213,20 @@ class StoreTx(Protocol):
     def list_proposals(self, project_id: str, limit: int, before_position: int | None) -> list[tuple[ProposalRow, ProposalEventRow | None]]: ...
     def insert_proposal_event(self, row: ProposalEventRow) -> None: ...  # a second event for a proposal raises DuplicateEvent
     def get_proposal_event(self, proposal_id: str) -> ProposalEventRow | None: ...
+    # ALT-001 §4: alternatives, their versions and events, append-only; targets, versioned per project.
+    def insert_alternative(self, row: AlternativeRow) -> None: ...  # a taken key raises DuplicateAlternative
+    def get_alternative(self, project_id: str, alternative_id: str) -> AlternativeRow | None: ...  # another project's is None
+    def find_alternative_by_key(self, project_id: str, actor_id: str, request_key: str) -> AlternativeRow | None: ...
+    # Newest first; only rows before ``before_position`` when given; each with its latest version and its event or None.
+    def list_alternatives(self, project_id: str, limit: int | None = None, before_position: int | None = None
+                          ) -> list[tuple[AlternativeRow, AlternativeVersionRow, AlternativeEventRow | None]]: ...
+    def insert_alternative_version(self, row: AlternativeVersionRow) -> None: ...  # a taken version or key raises DuplicateAlternative
+    def get_alternative_version(self, alternative_id: str, version: int | None = None) -> AlternativeVersionRow | None: ...  # None: latest
+    def find_alternative_version_by_key(self, alternative_id: str, request_key: str) -> AlternativeVersionRow | None: ...
+    def insert_alternative_event(self, row: AlternativeEventRow) -> None: ...  # a second event raises DuplicateEvent
+    def get_alternative_event(self, alternative_id: str) -> AlternativeEventRow | None: ...
+    def put_targets(self, row: dict) -> None: ...  # append-only versions
+    def get_targets(self, project_id: str) -> dict | None: ...  # latest version, or None
     # SITE-001 §5: one replaceable, deletable row per project.
     def get_site(self, project_id: str) -> SiteRow | None: ...
     def get_site_lookup(self, project_id: str) -> dict | None: ...  # the lookup column only (§8.1)
@@ -179,6 +245,11 @@ class DuplicateCommand(Exception):
 
 class DuplicateProposal(Exception):
     """A proposal with this request key, or at this thread position, is already stored."""
+
+
+class DuplicateAlternative(Exception):
+    """An alternative with this request key, or a version with this number or key, is already stored (ALT-001 §4).
+    For a version, PostgreSQL aborts the transaction."""
 
 
 class DuplicateEvent(Exception):
@@ -237,6 +308,10 @@ class _MemoryTx:
         self.proposals = dict(store.proposals)  # proposal_id -> row, in append order
         self.proposal_events = dict(store.proposal_events)  # proposal_id -> row
         self.sites = dict(store.sites)  # project_id -> row; in the copy, so a rollback drops a write
+        self.alternatives = dict(store.alternatives)  # alternative_id -> row, in append order
+        self.alternative_versions = dict(store.alternative_versions)  # (alternative_id, version) -> row
+        self.alternative_events = dict(store.alternative_events)  # alternative_id -> row
+        self.targets = dict(store.targets)  # (project_id, version) -> row
 
     def get_project(self, project_id, *, lock=False):
         return self.projects.get(project_id)
@@ -380,6 +455,77 @@ class _MemoryTx:
     def get_proposal_event(self, proposal_id):
         return copy.deepcopy(self.proposal_events.get(proposal_id))
 
+    # --- alternatives and targets (ALT-001 §4) ---
+
+    def insert_alternative(self, row):
+        _check_storable(row)
+        if row.alternative_id in self.alternatives or self.find_alternative_by_key(row.project_id, row.actor_id, row.request_key):
+            raise DuplicateAlternative()
+        if row.project_id not in self.projects or row.base_revision_id not in self.revisions:
+            raise ValueError("an alternative belongs to an existing project and revision")  # PostgreSQL: the foreign keys
+        position = max((a.log_position for a in self.alternatives.values()), default=0) + 1
+        self.alternatives[row.alternative_id] = copy.deepcopy(replace(row, log_position=position))
+
+    def get_alternative(self, project_id, alternative_id):
+        row = self.alternatives.get(alternative_id)
+        return copy.deepcopy(row) if row is not None and row.project_id == project_id else None
+
+    def find_alternative_by_key(self, project_id, actor_id, request_key):
+        row = next((a for a in self.alternatives.values() if (a.project_id, a.actor_id, a.request_key) == (project_id, actor_id, request_key)), None)
+        return copy.deepcopy(row)
+
+    def list_alternatives(self, project_id, limit=None, before_position=None):
+        rows = [a for a in self.alternatives.values() if a.project_id == project_id and (before_position is None or a.log_position < before_position)]
+        rows.sort(key=lambda a: a.log_position, reverse=True)
+        if limit is not None:
+            rows = rows[:limit]
+        return [(copy.deepcopy(a), self.get_alternative_version(a.alternative_id), copy.deepcopy(self.alternative_events.get(a.alternative_id)))
+                for a in rows]
+
+    def insert_alternative_version(self, row):
+        _check_storable(row)
+        if row.alternative_id not in self.alternatives:
+            raise ValueError("a version belongs to an existing alternative")  # PostgreSQL: the foreign key
+        if (row.alternative_id, row.version) in self.alternative_versions:
+            raise DuplicateAlternative()
+        if row.request_key is not None and self.find_alternative_version_by_key(row.alternative_id, row.request_key) is not None:
+            raise DuplicateAlternative()
+        if len(row.steps) > 20:
+            raise ValueError("at most 20 steps")  # PostgreSQL: the check
+        self.alternative_versions[row.alternative_id, row.version] = copy.deepcopy(row)
+
+    def get_alternative_version(self, alternative_id, version=None):
+        versions = [v for (aid, _), v in self.alternative_versions.items() if aid == alternative_id]
+        if version is not None:
+            versions = [v for v in versions if v.version == version]
+        return copy.deepcopy(max(versions, key=lambda v: v.version)) if versions else None
+
+    def find_alternative_version_by_key(self, alternative_id, request_key):
+        row = next((v for (aid, _), v in self.alternative_versions.items() if aid == alternative_id and v.request_key == request_key), None)
+        return copy.deepcopy(row)
+
+    def insert_alternative_event(self, row):
+        _check_storable(row)
+        if row.alternative_id in self.alternative_events:
+            raise DuplicateEvent()
+        self.alternative_events[row.alternative_id] = copy.deepcopy(row)
+
+    def get_alternative_event(self, alternative_id):
+        return copy.deepcopy(self.alternative_events.get(alternative_id))
+
+    def put_targets(self, row):
+        _check_storable(row)
+        if row["project_id"] not in self.projects:
+            raise ValueError("targets belong to an existing project")  # PostgreSQL: the foreign key
+        key = (row["project_id"], row["version"])
+        if key in self.targets:
+            raise ValueError("targets are append-only")
+        self.targets[key] = copy.deepcopy(row)
+
+    def get_targets(self, project_id):
+        versions = [v for (pid, _), v in self.targets.items() if pid == project_id]
+        return copy.deepcopy(max(versions, key=lambda r: r["version"])) if versions else None
+
     # --- the site (SITE-001 §5) ---
 
     def get_site(self, project_id):
@@ -415,6 +561,10 @@ class MemoryStore:
         self.proposals: dict[str, ProposalRow] = {}
         self.proposal_events: dict[str, ProposalEventRow] = {}
         self.sites: dict[str, SiteRow] = {}
+        self.alternatives: dict[str, AlternativeRow] = {}
+        self.alternative_versions: dict[tuple[str, int], AlternativeVersionRow] = {}
+        self.alternative_events: dict[str, AlternativeEventRow] = {}
+        self.targets: dict[tuple[str, int], dict] = {}
 
     @contextmanager
     def transaction(self) -> Iterator[_MemoryTx]:
@@ -427,6 +577,8 @@ class MemoryStore:
             self.carbon_books = tx.carbon_books
             self.proposals, self.proposal_events = tx.proposals, tx.proposal_events
             self.sites = tx.sites
+            self.alternatives, self.alternative_versions, self.alternative_events = tx.alternatives, tx.alternative_versions, tx.alternative_events
+            self.targets = tx.targets
 
     def corrupt_for_test(self, revision_id: str, snapshot: dict[str, Any]) -> None:
         """Test hook: replace a stored snapshot without updating its fingerprint (§8 test 14)."""

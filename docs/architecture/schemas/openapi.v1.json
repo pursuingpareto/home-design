@@ -362,6 +362,640 @@
         "title": "Allowances",
         "type": "object"
       },
+      "AlternativeList": {
+        "additionalProperties": false,
+        "properties": {
+          "alternatives": {
+            "description": "Newest first, every status.",
+            "items": {
+              "$ref": "#/components/schemas/AlternativeSummary"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "next_before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Before"
+          }
+        },
+        "required": [
+          "alternatives",
+          "next_before"
+        ],
+        "title": "AlternativeList",
+        "type": "object"
+      },
+      "AlternativeOrigin": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "user",
+              "proposal",
+              "ready_made",
+              "recreated"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "ready_made": {
+            "anyOf": [
+              {
+                "enum": [
+                  "other_wall_assembly",
+                  "engineered_connections",
+                  "traditional_connections"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready Made"
+          },
+          "recreated_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recreated From"
+          },
+          "recreated_from_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recreated From Version"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "AlternativeOrigin",
+        "type": "object"
+      },
+      "AlternativeRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "alternative_id": {
+            "title": "Alternative Id",
+            "type": "string"
+          },
+          "base_revision_id": {
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "change": {
+            "enum": [
+              "created",
+              "appended",
+              "removed_last"
+            ],
+            "title": "Change",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "latest_version": {
+            "title": "Latest Version",
+            "type": "integer"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/AlternativeOrigin"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "replayed": {
+            "anyOf": [
+              {
+                "const": true,
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present (true) only for an idempotent retry.",
+            "title": "Replayed"
+          },
+          "request_key": {
+            "title": "Request Key",
+            "type": "string"
+          },
+          "revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`chosen` only: the revision choosing it created.",
+            "title": "Revision Id"
+          },
+          "status": {
+            "description": "Derived on read (ALT-001 §4).",
+            "enum": [
+              "open",
+              "out_of_date",
+              "chosen",
+              "discarded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step_count": {
+            "title": "Step Count",
+            "type": "integer"
+          },
+          "steps": {
+            "description": "As stored, step references unresolved (D101).",
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "AddOpening": "#/components/schemas/AddOpeningStep",
+                  "AddSection": "#/components/schemas/AddSectionStep",
+                  "RemoveOpening": "#/components/schemas/RemoveOpeningStep",
+                  "SetConnectionType": "#/components/schemas/SetConnectionTypeStep",
+                  "SetFootprintDimensions": "#/components/schemas/SetFootprintDimensionsStep",
+                  "SetFrameParameters": "#/components/schemas/SetFrameParametersStep",
+                  "SetGableRoofParameters": "#/components/schemas/SetGableRoofParametersStep",
+                  "SetMemberSection": "#/components/schemas/SetMemberSectionStep",
+                  "SetOpening": "#/components/schemas/SetOpeningStep",
+                  "SetStoryHeights": "#/components/schemas/SetStoryHeightsStep",
+                  "SetTimberGrid": "#/components/schemas/SetTimberGridStep",
+                  "SetWallAssembly": "#/components/schemas/SetWallAssemblyStep"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SetFootprintDimensionsStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetStoryHeightsStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetGableRoofParametersStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetTimberGridStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetMemberSectionStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetFrameParametersStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetConnectionTypeStep"
+                },
+                {
+                  "$ref": "#/components/schemas/AddSectionStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetWallAssemblyStep"
+                },
+                {
+                  "$ref": "#/components/schemas/AddOpeningStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetOpeningStep"
+                },
+                {
+                  "$ref": "#/components/schemas/RemoveOpeningStep"
+                }
+              ]
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "version": {
+            "description": "The version these steps are (the latest unless `version` was asked for).",
+            "title": "Version",
+            "type": "integer"
+          },
+          "version_created_at": {
+            "title": "Version Created At",
+            "type": "string"
+          },
+          "warnings": {
+            "description": "`PRELIMINARY_UNVERIFIED`, and `AI_GENERATED_UNVERIFIED` for origin `proposal`.",
+            "items": {
+              "$ref": "#/components/schemas/PreviewWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "alternative_id",
+          "project_id",
+          "actor_id",
+          "request_key",
+          "label",
+          "base_revision_id",
+          "origin",
+          "latest_version",
+          "step_count",
+          "status",
+          "revision_id",
+          "closed_at",
+          "warnings",
+          "created_at",
+          "version",
+          "steps",
+          "change",
+          "version_created_at"
+        ],
+        "title": "AlternativeRecord",
+        "type": "object"
+      },
+      "AlternativeStepPreview": {
+        "additionalProperties": false,
+        "description": "The preview body of one step on the alternative's candidate (interfaces.md §3), without a token: nothing it previews changes the head.",
+        "properties": {
+          "base_revision_id": {
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/FieldChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "classification": {
+            "title": "Classification",
+            "type": "string"
+          },
+          "classification_version": {
+            "title": "Classification Version",
+            "type": "string"
+          },
+          "command_hash": {
+            "title": "Command Hash",
+            "type": "string"
+          },
+          "confirmation_required": {
+            "title": "Confirmation Required",
+            "type": "boolean"
+          },
+          "connections": {
+            "$ref": "#/components/schemas/ConnectionChanges"
+          },
+          "impacted_artifacts": {
+            "items": {
+              "enum": [
+                "plan2d",
+                "mesh3d",
+                "timber_schedule",
+                "assembly_schedule",
+                "preliminary_estimate",
+                "structural_checks",
+                "embodied_carbon"
+              ],
+              "type": "string"
+            },
+            "title": "Impacted Artifacts",
+            "type": "array"
+          },
+          "is_noop": {
+            "title": "Is Noop",
+            "type": "boolean"
+          },
+          "members": {
+            "$ref": "#/components/schemas/MemberChanges"
+          },
+          "revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Id"
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PreviewStep"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steps"
+          },
+          "wall_framing": {
+            "$ref": "#/components/schemas/WallFramingChanges"
+          },
+          "walls": {
+            "$ref": "#/components/schemas/WallChanges"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "base_revision_id",
+          "revision_id",
+          "command_hash",
+          "classification",
+          "classification_version",
+          "confirmation_required",
+          "is_noop",
+          "changes",
+          "members",
+          "connections",
+          "walls",
+          "wall_framing",
+          "impacted_artifacts",
+          "warnings",
+          "steps"
+        ],
+        "title": "AlternativeStepPreview",
+        "type": "object"
+      },
+      "AlternativeStepPreviewRequest": {
+        "additionalProperties": false,
+        "description": "ALT-001 §5.2: one step, previewed on the candidate of `version`.",
+        "properties": {
+          "step": {
+            "discriminator": {
+              "mapping": {
+                "AddOpening": "#/components/schemas/AddOpeningStep",
+                "AddSection": "#/components/schemas/AddSectionStep",
+                "RemoveOpening": "#/components/schemas/RemoveOpeningStep",
+                "SetConnectionType": "#/components/schemas/SetConnectionTypeStep",
+                "SetFootprintDimensions": "#/components/schemas/SetFootprintDimensionsStep",
+                "SetFrameParameters": "#/components/schemas/SetFrameParametersStep",
+                "SetGableRoofParameters": "#/components/schemas/SetGableRoofParametersStep",
+                "SetMemberSection": "#/components/schemas/SetMemberSectionStep",
+                "SetOpening": "#/components/schemas/SetOpeningStep",
+                "SetStoryHeights": "#/components/schemas/SetStoryHeightsStep",
+                "SetTimberGrid": "#/components/schemas/SetTimberGridStep",
+                "SetWallAssembly": "#/components/schemas/SetWallAssemblyStep"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SetFootprintDimensionsStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetStoryHeightsStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetGableRoofParametersStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetTimberGridStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetMemberSectionStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetFrameParametersStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetConnectionTypeStep"
+              },
+              {
+                "$ref": "#/components/schemas/AddSectionStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetWallAssemblyStep"
+              },
+              {
+                "$ref": "#/components/schemas/AddOpeningStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetOpeningStep"
+              },
+              {
+                "$ref": "#/components/schemas/RemoveOpeningStep"
+              }
+            ],
+            "title": "Step"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "step"
+        ],
+        "title": "AlternativeStepPreviewRequest",
+        "type": "object"
+      },
+      "AlternativeSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "alternative_id": {
+            "title": "Alternative Id",
+            "type": "string"
+          },
+          "base_revision_id": {
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "latest_version": {
+            "title": "Latest Version",
+            "type": "integer"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/AlternativeOrigin"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "request_key": {
+            "title": "Request Key",
+            "type": "string"
+          },
+          "revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`chosen` only: the revision choosing it created.",
+            "title": "Revision Id"
+          },
+          "status": {
+            "description": "Derived on read (ALT-001 §4).",
+            "enum": [
+              "open",
+              "out_of_date",
+              "chosen",
+              "discarded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step_count": {
+            "title": "Step Count",
+            "type": "integer"
+          },
+          "warnings": {
+            "description": "`PRELIMINARY_UNVERIFIED`, and `AI_GENERATED_UNVERIFIED` for origin `proposal`.",
+            "items": {
+              "$ref": "#/components/schemas/PreviewWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "alternative_id",
+          "project_id",
+          "actor_id",
+          "request_key",
+          "label",
+          "base_revision_id",
+          "origin",
+          "latest_version",
+          "step_count",
+          "status",
+          "revision_id",
+          "closed_at",
+          "warnings",
+          "created_at"
+        ],
+        "title": "AlternativeSummary",
+        "type": "object"
+      },
+      "AlternativeViews": {
+        "additionalProperties": false,
+        "description": "The candidate's views (D094, D117), not stored.",
+        "properties": {
+          "alternative_id": {
+            "title": "Alternative Id",
+            "type": "string"
+          },
+          "base_revision_id": {
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "mesh3d": {
+            "$ref": "#/components/schemas/ArtifactEnvelope"
+          },
+          "plan2d": {
+            "$ref": "#/components/schemas/ArtifactEnvelope"
+          },
+          "revision_id": {
+            "description": "The candidate's revision ID: not a stored revision.",
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alternative_id",
+          "version",
+          "base_revision_id",
+          "revision_id",
+          "plan2d",
+          "mesh3d"
+        ],
+        "title": "AlternativeViews",
+        "type": "object"
+      },
       "AnalysisTable": {
         "additionalProperties": false,
         "properties": {
@@ -389,6 +1023,147 @@
           "source"
         ],
         "title": "AnalysisTable",
+        "type": "object"
+      },
+      "AppendAlternativeStepRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "request_key": {
+            "description": "A canonical UUID: the idempotency key of this append, per alternative.",
+            "title": "Request Key",
+            "type": "string"
+          },
+          "step": {
+            "discriminator": {
+              "mapping": {
+                "AddOpening": "#/components/schemas/AddOpeningStep",
+                "AddSection": "#/components/schemas/AddSectionStep",
+                "RemoveOpening": "#/components/schemas/RemoveOpeningStep",
+                "SetConnectionType": "#/components/schemas/SetConnectionTypeStep",
+                "SetFootprintDimensions": "#/components/schemas/SetFootprintDimensionsStep",
+                "SetFrameParameters": "#/components/schemas/SetFrameParametersStep",
+                "SetGableRoofParameters": "#/components/schemas/SetGableRoofParametersStep",
+                "SetMemberSection": "#/components/schemas/SetMemberSectionStep",
+                "SetOpening": "#/components/schemas/SetOpeningStep",
+                "SetStoryHeights": "#/components/schemas/SetStoryHeightsStep",
+                "SetTimberGrid": "#/components/schemas/SetTimberGridStep",
+                "SetWallAssembly": "#/components/schemas/SetWallAssemblyStep"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SetFootprintDimensionsStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetStoryHeightsStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetGableRoofParametersStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetTimberGridStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetMemberSectionStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetFrameParametersStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetConnectionTypeStep"
+              },
+              {
+                "$ref": "#/components/schemas/AddSectionStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetWallAssemblyStep"
+              },
+              {
+                "$ref": "#/components/schemas/AddOpeningStep"
+              },
+              {
+                "$ref": "#/components/schemas/SetOpeningStep"
+              },
+              {
+                "$ref": "#/components/schemas/RemoveOpeningStep"
+              }
+            ],
+            "title": "Step"
+          },
+          "version": {
+            "description": "The latest version, as the editor read it (409 `ALTERNATIVE_VERSION_CONFLICT` otherwise).",
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_key",
+          "version",
+          "step"
+        ],
+        "title": "AppendAlternativeStepRequest",
+        "type": "object"
+      },
+      "ApplyAlternative": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/ApplyAlternativeArgs"
+          },
+          "base_revision_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "command_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Command Id",
+            "type": "string"
+          },
+          "project_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "ApplyAlternative",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command_id",
+          "project_id",
+          "base_revision_id",
+          "type",
+          "args"
+        ],
+        "title": "ApplyAlternative",
+        "type": "object"
+      },
+      "ApplyAlternativeArgs": {
+        "additionalProperties": false,
+        "description": "ALT-001 §7 (D138): the alternative whose steps are applied, and the version the user confirmed.",
+        "properties": {
+          "alternative_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Alternative Id",
+            "type": "string"
+          },
+          "version": {
+            "ge": 1,
+            "le": 9007199254740991,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alternative_id",
+          "version"
+        ],
+        "title": "ApplyAlternativeArgs",
         "type": "object"
       },
       "ApplyProposal": {
@@ -1246,6 +2021,28 @@
         "title": "BuckFramingSummary",
         "type": "object"
       },
+      "Budget": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "currency": {
+            "const": "USD",
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "amount_minor"
+        ],
+        "title": "Budget",
+        "type": "object"
+      },
       "Building": {
         "additionalProperties": false,
         "properties": {
@@ -1430,6 +2227,58 @@
         "title": "CarbonBookSet",
         "type": "object"
       },
+      "CarbonRow": {
+        "additionalProperties": false,
+        "properties": {
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial",
+              "none",
+              "not_available"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stored": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoredCarbon"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Beside the total, never subtracted (D137)."
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CarbonTotals"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fossil A1–A3, only when complete."
+          }
+        },
+        "required": [
+          "status",
+          "totals",
+          "stored",
+          "missing"
+        ],
+        "title": "CarbonRow",
+        "type": "object"
+      },
       "CarbonTableInfo": {
         "additionalProperties": false,
         "properties": {
@@ -1467,6 +2316,25 @@
           "as_of"
         ],
         "title": "CarbonTableInfo",
+        "type": "object"
+      },
+      "CarbonTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "high_kg": {
+            "title": "High Kg",
+            "type": "integer"
+          },
+          "low_kg": {
+            "title": "Low Kg",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "low_kg",
+          "high_kg"
+        ],
+        "title": "CarbonTotals",
         "type": "object"
       },
       "CatalogType": {
@@ -1667,6 +2535,71 @@
           "high_bp"
         ],
         "title": "Category",
+        "type": "object"
+      },
+      "ChangeCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "integer"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "removed",
+          "updated"
+        ],
+        "title": "ChangeCounts",
+        "type": "object"
+      },
+      "ChangesRow": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "description": "Field changes of authored records, as the confirmation dialog lists them.",
+            "title": "Changes",
+            "type": "integer"
+          },
+          "connections": {
+            "$ref": "#/components/schemas/ChangeCounts"
+          },
+          "is_noop": {
+            "title": "Is Noop",
+            "type": "boolean"
+          },
+          "members": {
+            "$ref": "#/components/schemas/ChangeCounts"
+          },
+          "step_count": {
+            "title": "Step Count",
+            "type": "integer"
+          },
+          "wall_framing": {
+            "$ref": "#/components/schemas/ChangeCounts"
+          },
+          "walls": {
+            "$ref": "#/components/schemas/ChangeCounts"
+          }
+        },
+        "required": [
+          "is_noop",
+          "step_count",
+          "changes",
+          "members",
+          "connections",
+          "walls",
+          "wall_framing"
+        ],
+        "title": "ChangesRow",
         "type": "object"
       },
       "ChecksBasis": {
@@ -2093,12 +3026,140 @@
         "title": "Claims",
         "type": "object"
       },
+      "ColumnSource": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternative Id"
+          },
+          "base_revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Revision Id"
+          },
+          "kind": {
+            "enum": [
+              "current",
+              "alternative"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "proposal",
+                  "ready_made",
+                  "recreated"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "ColumnSource",
+        "type": "object"
+      },
+      "ColumnTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetStanding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "carbon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetStanding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wall_heat_loss": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetStanding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ColumnTargets",
+        "type": "object"
+      },
       "Command": {
         "description": "Any command envelope, discriminated by `type` (interfaces.md §2).",
         "discriminator": {
           "mapping": {
             "AddOpening": "#/components/schemas/AddOpening",
             "AddSection": "#/components/schemas/AddSection",
+            "ApplyAlternative": "#/components/schemas/ApplyAlternative",
             "ApplyProposal": "#/components/schemas/ApplyProposal",
             "CreateReferenceProject": "#/components/schemas/CreateReferenceProject",
             "RemoveOpening": "#/components/schemas/RemoveOpening",
@@ -2160,6 +3221,9 @@
           },
           {
             "$ref": "#/components/schemas/ApplyProposal"
+          },
+          {
+            "$ref": "#/components/schemas/ApplyAlternative"
           }
         ],
         "title": "Command"
@@ -2172,6 +3236,7 @@
               "mapping": {
                 "AddOpening": "#/components/schemas/AddOpening",
                 "AddSection": "#/components/schemas/AddSection",
+                "ApplyAlternative": "#/components/schemas/ApplyAlternative",
                 "ApplyProposal": "#/components/schemas/ApplyProposal",
                 "CreateReferenceProject": "#/components/schemas/CreateReferenceProject",
                 "RemoveOpening": "#/components/schemas/RemoveOpening",
@@ -2233,6 +3298,9 @@
               },
               {
                 "$ref": "#/components/schemas/ApplyProposal"
+              },
+              {
+                "$ref": "#/components/schemas/ApplyAlternative"
               }
             ],
             "title": "Command"
@@ -2329,6 +3397,220 @@
           "artifact_statuses"
         ],
         "title": "CommitResponse",
+        "type": "object"
+      },
+      "Comparison": {
+        "additionalProperties": false,
+        "description": "D139's side-by-side comparison, derived on request and never stored (ALT-001 §8).",
+        "properties": {
+          "columns": {
+            "description": "Column 0 is the current design; then up to three open alternatives.",
+            "items": {
+              "$ref": "#/components/schemas/ComparisonColumn"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "head_revision_id": {
+            "title": "Head Revision Id",
+            "type": "string"
+          },
+          "lowest_carbon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Lowest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lowest_cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Lowest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null with fewer than two columns."
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComparisonTargets"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_id",
+          "head_revision_id",
+          "columns",
+          "lowest_cost",
+          "lowest_carbon",
+          "targets",
+          "warnings"
+        ],
+        "title": "Comparison",
+        "type": "object"
+      },
+      "ComparisonArtifact": {
+        "additionalProperties": false,
+        "properties": {
+          "generator_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generator Id"
+          },
+          "generator_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generator Version"
+          },
+          "input_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Fingerprint"
+          },
+          "status": {
+            "enum": [
+              "CURRENT",
+              "STALE",
+              "MISSING",
+              "UNAVAILABLE",
+              "FAILED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generator_id",
+          "generator_version",
+          "input_fingerprint",
+          "status"
+        ],
+        "title": "ComparisonArtifact",
+        "type": "object"
+      },
+      "ComparisonColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "artifacts": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ComparisonArtifact"
+            },
+            "title": "Artifacts",
+            "type": "object"
+          },
+          "carbon": {
+            "$ref": "#/components/schemas/CarbonRow"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangesRow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for the current design."
+          },
+          "column": {
+            "title": "Column",
+            "type": "integer"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/CostRow"
+          },
+          "heat_loss": {
+            "$ref": "#/components/schemas/HeatLossRow"
+          },
+          "quantities": {
+            "$ref": "#/components/schemas/QuantitiesRow"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ColumnSource"
+          },
+          "structure": {
+            "$ref": "#/components/schemas/StructureRow"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/ColumnTargets",
+            "description": "Absent keys: targets that are not set."
+          }
+        },
+        "required": [
+          "column",
+          "source",
+          "artifacts",
+          "cost",
+          "carbon",
+          "structure",
+          "heat_loss",
+          "quantities",
+          "changes",
+          "targets"
+        ],
+        "title": "ComparisonColumn",
+        "type": "object"
+      },
+      "ComparisonTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "targets": {
+            "$ref": "#/components/schemas/SetTargetsRequest"
+          },
+          "targets_id": {
+            "title": "Targets Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "targets_id",
+          "version",
+          "targets"
+        ],
+        "title": "ComparisonTargets",
         "type": "object"
       },
       "Connection": {
@@ -2507,6 +3789,25 @@
           "updated"
         ],
         "title": "ConnectionChanges",
+        "type": "object"
+      },
+      "ConnectionCount": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_type": {
+            "title": "Connection Type",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "connection_type",
+          "count"
+        ],
+        "title": "ConnectionCount",
         "type": "object"
       },
       "ConnectionFactor": {
@@ -2727,6 +4028,125 @@
         "title": "ContingencyOverride",
         "type": "object"
       },
+      "CostRow": {
+        "additionalProperties": false,
+        "properties": {
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial",
+              "none",
+              "not_available"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostTotals"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when complete (D161): never a partial sum."
+          }
+        },
+        "required": [
+          "status",
+          "totals",
+          "missing"
+        ],
+        "title": "CostRow",
+        "type": "object"
+      },
+      "CostTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "const": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "high_minor": {
+            "title": "High Minor",
+            "type": "integer"
+          },
+          "low_minor": {
+            "title": "Low Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "low_minor",
+          "high_minor",
+          "currency"
+        ],
+        "title": "CostTotals",
+        "type": "object"
+      },
+      "CreateAlternativeRequest": {
+        "additionalProperties": false,
+        "description": "ALT-001 §5.1: an empty, ready-made, or kept alternative, on the current head.",
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "1 to 80 characters after trimming; required for `user` and `ready_made`; a kept proposal's defaults to its request text, cut to 80 characters.",
+            "title": "Label"
+          },
+          "origin": {
+            "discriminator": {
+              "mapping": {
+                "proposal": "#/components/schemas/ProposalOrigin",
+                "ready_made": "#/components/schemas/ReadyMadeOrigin",
+                "user": "#/components/schemas/UserOrigin"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserOrigin"
+              },
+              {
+                "$ref": "#/components/schemas/ReadyMadeOrigin"
+              },
+              {
+                "$ref": "#/components/schemas/ProposalOrigin"
+              }
+            ],
+            "title": "Origin"
+          },
+          "request_key": {
+            "description": "A canonical UUID chosen by the client: the idempotency key, per project and actor (as D109).",
+            "title": "Request Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_key",
+          "origin"
+        ],
+        "title": "CreateAlternativeRequest",
+        "type": "object"
+      },
       "CreateProjectRequest": {
         "$ref": "#/components/schemas/CreateReferenceProject",
         "description": "The creation envelope (interfaces.md §2): `CreateReferenceProject` without project or base revision.",
@@ -2793,6 +4213,46 @@
           "args"
         ],
         "title": "CreateReferenceProject",
+        "type": "object"
+      },
+      "DataReadiness": {
+        "additionalProperties": false,
+        "description": "What a revision's figures still lack (ALT-001 §10; D172): what nobody has supplied.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReadinessItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "revision_id": {
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "site": {
+            "$ref": "#/components/schemas/ReadinessSite"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/ReadinessTable"
+            },
+            "title": "Tables",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_id",
+          "revision_id",
+          "tables",
+          "site",
+          "items"
+        ],
+        "title": "DataReadiness",
         "type": "object"
       },
       "DeadLoadUsed": {
@@ -3144,6 +4604,13 @@
           "value_m"
         ],
         "title": "Dimension",
+        "type": "object"
+      },
+      "DiscardAlternativeRequest": {
+        "additionalProperties": false,
+        "description": "An empty object (ALT-001 §6.3).",
+        "properties": {},
+        "title": "DiscardAlternativeRequest",
         "type": "object"
       },
       "EmbodiedCarbonPayload": {
@@ -4038,6 +5505,50 @@
         "title": "GroupRange",
         "type": "object"
       },
+      "HeatLossRow": {
+        "additionalProperties": false,
+        "properties": {
+          "missing_values": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many layer values are missing (D071, D072).",
+            "title": "Missing Values"
+          },
+          "status": {
+            "enum": [
+              "known",
+              "missing_information",
+              "not_available"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "u_value_w_m2_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "U Value W M2 K"
+          }
+        },
+        "required": [
+          "status",
+          "u_value_w_m2_k",
+          "missing_values"
+        ],
+        "title": "HeatLossRow",
+        "type": "object"
+      },
       "LaborExcluded": {
         "additionalProperties": false,
         "properties": {
@@ -4312,6 +5823,50 @@
           "story_height_m"
         ],
         "title": "Level",
+        "type": "object"
+      },
+      "Lowest": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
+          "over_capacity": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With `lowest`: the column's over-capacity flag, never left out (D139).",
+            "title": "Over Capacity"
+          },
+          "result": {
+            "enum": [
+              "lowest",
+              "missing_information",
+              "ranges_overlap"
+            ],
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result",
+          "column",
+          "over_capacity"
+        ],
+        "title": "Lowest",
         "type": "object"
       },
       "Manifest": {
@@ -6533,7 +8088,7 @@
                 "type": "null"
               }
             ],
-            "description": "`ApplyProposal` only: its steps in order, each with its own classification and `is_noop` (MODEL-007 §6); null for every other command.",
+            "description": "`ApplyProposal` and `ApplyAlternative` only: their steps in order, each with its own classification and `is_noop` (MODEL-007 §6; ALT-001 §7); null for every other command.",
             "title": "Steps"
           },
           "wall_framing": {
@@ -6574,7 +8129,7 @@
       },
       "PreviewStep": {
         "additionalProperties": false,
-        "description": "One step of an `ApplyProposal` (MODEL-007 §6): `args` as stored, so a step reference stays `{\"created_by_step\": j}`.",
+        "description": "One step of an `ApplyProposal` or `ApplyAlternative` (MODEL-007 §6; ALT-001 §7): `args` as stored, so a step reference\nstays `{\"created_by_step\": j}`.",
         "properties": {
           "args": {
             "additionalProperties": true,
@@ -6967,12 +8522,45 @@
         "title": "ProposalList",
         "type": "object"
       },
+      "ProposalOrigin": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "proposal",
+            "title": "Kind",
+            "type": "string"
+          },
+          "proposal_id": {
+            "description": "An open proposal of this project (ai-proposals.md §8).",
+            "title": "Proposal Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "proposal_id"
+        ],
+        "title": "ProposalOrigin",
+        "type": "object"
+      },
       "ProposalRecord": {
         "additionalProperties": false,
         "properties": {
           "actor_id": {
             "title": "Actor Id",
             "type": "string"
+          },
+          "alternative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`kept` only: the alternative that holds the proposal's steps (ALT-001 §5.4).",
+            "title": "Alternative Id"
           },
           "attempts": {
             "items": {
@@ -7095,7 +8683,8 @@
                   "open",
                   "applied",
                   "rejected",
-                  "superseded"
+                  "superseded",
+                  "kept"
                 ],
                 "type": "string"
               },
@@ -7246,6 +8835,7 @@
           "superseded_reason",
           "superseded_by",
           "revision_id",
+          "alternative_id",
           "closed_at",
           "warnings",
           "requested_at",
@@ -7257,6 +8847,17 @@
       "ProposalSummary": {
         "additionalProperties": false,
         "properties": {
+          "alternative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternative Id"
+          },
           "base_revision_id": {
             "title": "Base Revision Id",
             "type": "string"
@@ -7325,7 +8926,8 @@
                   "open",
                   "applied",
                   "rejected",
-                  "superseded"
+                  "superseded",
+                  "kept"
                 ],
                 "type": "string"
               },
@@ -7385,6 +8987,7 @@
           "superseded_reason",
           "superseded_by",
           "revision_id",
+          "alternative_id",
           "step_count",
           "engine",
           "base_revision_id",
@@ -7428,11 +9031,431 @@
         "title": "ProposalViews",
         "type": "object"
       },
+      "QuantitiesRow": {
+        "additionalProperties": false,
+        "properties": {
+          "connections_by_type": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ConnectionCount"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connections By Type"
+          },
+          "frame_timber_volume_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame Timber Volume M3"
+          },
+          "net_wall_area_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Wall Area M2"
+          }
+        },
+        "required": [
+          "frame_timber_volume_m3",
+          "net_wall_area_m2",
+          "connections_by_type"
+        ],
+        "title": "QuantitiesRow",
+        "type": "object"
+      },
+      "ReadinessItem": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "members": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Members"
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part"
+          },
+          "source": {
+            "enum": [
+              "cost",
+              "carbon",
+              "checks"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An artifact that could not be derived: its status.",
+            "title": "Status"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "text"
+        ],
+        "title": "ReadinessItem",
+        "type": "object"
+      },
+      "ReadinessSite": {
+        "additionalProperties": false,
+        "properties": {
+          "elevation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadinessSiteResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "set": {
+            "title": "Set",
+            "type": "boolean"
+          },
+          "snow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadinessSiteResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "set",
+          "snow",
+          "elevation"
+        ],
+        "title": "ReadinessSite",
+        "type": "object"
+      },
+      "ReadinessSiteResult": {
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "test_values": {
+            "title": "Test Values",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "provider",
+          "test_values"
+        ],
+        "title": "ReadinessSiteResult",
+        "type": "object"
+      },
+      "ReadinessTable": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "prices",
+              "carbon",
+              "design_values",
+              "dead_loads",
+              "analysis"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "table": {
+            "title": "Table",
+            "type": "string"
+          },
+          "test_values": {
+            "title": "Test Values",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "table",
+          "version",
+          "test_values"
+        ],
+        "title": "ReadinessTable",
+        "type": "object"
+      },
+      "ReadyMadeOffer": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "other_wall_assembly",
+              "engineered_connections",
+              "traditional_connections"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "AddOpening": "#/components/schemas/AddOpeningStep",
+                  "AddSection": "#/components/schemas/AddSectionStep",
+                  "RemoveOpening": "#/components/schemas/RemoveOpeningStep",
+                  "SetConnectionType": "#/components/schemas/SetConnectionTypeStep",
+                  "SetFootprintDimensions": "#/components/schemas/SetFootprintDimensionsStep",
+                  "SetFrameParameters": "#/components/schemas/SetFrameParametersStep",
+                  "SetGableRoofParameters": "#/components/schemas/SetGableRoofParametersStep",
+                  "SetMemberSection": "#/components/schemas/SetMemberSectionStep",
+                  "SetOpening": "#/components/schemas/SetOpeningStep",
+                  "SetStoryHeights": "#/components/schemas/SetStoryHeightsStep",
+                  "SetTimberGrid": "#/components/schemas/SetTimberGridStep",
+                  "SetWallAssembly": "#/components/schemas/SetWallAssemblyStep"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SetFootprintDimensionsStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetStoryHeightsStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetGableRoofParametersStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetTimberGridStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetMemberSectionStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetFrameParametersStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetConnectionTypeStep"
+                },
+                {
+                  "$ref": "#/components/schemas/AddSectionStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetWallAssemblyStep"
+                },
+                {
+                  "$ref": "#/components/schemas/AddOpeningStep"
+                },
+                {
+                  "$ref": "#/components/schemas/SetOpeningStep"
+                },
+                {
+                  "$ref": "#/components/schemas/RemoveOpeningStep"
+                }
+              ]
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "steps"
+        ],
+        "title": "ReadyMadeOffer",
+        "type": "object"
+      },
+      "ReadyMadeOffers": {
+        "additionalProperties": false,
+        "properties": {
+          "base_revision_id": {
+            "title": "Base Revision Id",
+            "type": "string"
+          },
+          "offers": {
+            "description": "Only the switches that change the current design (ALT-001 §5.5).",
+            "items": {
+              "$ref": "#/components/schemas/ReadyMadeOffer"
+            },
+            "title": "Offers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "base_revision_id",
+          "offers"
+        ],
+        "title": "ReadyMadeOffers",
+        "type": "object"
+      },
+      "ReadyMadeOrigin": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "ready_made",
+            "title": "Kind",
+            "type": "string"
+          },
+          "ready_made": {
+            "enum": [
+              "other_wall_assembly",
+              "engineered_connections",
+              "traditional_connections"
+            ],
+            "title": "Ready Made",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ready_made"
+        ],
+        "title": "ReadyMadeOrigin",
+        "type": "object"
+      },
+      "RecreateAlternativeRequest": {
+        "additionalProperties": false,
+        "description": "D171: the out-of-date alternative's latest steps, run again on the head, stored all or nothing.",
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Label"
+          },
+          "request_key": {
+            "title": "Request Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_key"
+        ],
+        "title": "RecreateAlternativeRequest",
+        "type": "object"
+      },
       "RejectProposalRequest": {
         "additionalProperties": false,
         "description": "An empty object (API-002 §7.3).",
         "properties": {},
         "title": "RejectProposalRequest",
+        "type": "object"
+      },
+      "RemoveLastStepRequest": {
+        "additionalProperties": false,
+        "description": "D170: the latest version's steps without the last.",
+        "properties": {
+          "request_key": {
+            "title": "Request Key",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_key",
+          "version"
+        ],
+        "title": "RemoveLastStepRequest",
         "type": "object"
       },
       "RemoveOpening": {
@@ -7526,6 +9549,18 @@
       "RevisionSummary": {
         "additionalProperties": false,
         "properties": {
+          "alternative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The alternative the committing `ApplyAlternative` chose, or null (ALT-001 §7; AC4-12).",
+            "title": "Alternative Id"
+          },
           "command_type": {
             "anyOf": [
               {
@@ -7591,7 +9626,8 @@
           "created_at",
           "operation_id",
           "command_type",
-          "proposal_id"
+          "proposal_id",
+          "alternative_id"
         ],
         "title": "RevisionSummary",
         "type": "object"
@@ -8429,6 +10465,61 @@
         "title": "SetStoryHeightsStep",
         "type": "object"
       },
+      "SetTargetsRequest": {
+        "additionalProperties": false,
+        "description": "D141's three optional targets; an absent or null target is not set.",
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Budget"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "carbon_kg": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Carbon Kg"
+          },
+          "format": {
+            "const": 1,
+            "title": "Format",
+            "type": "integer"
+          },
+          "wall_u_value_w_m2_k": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 10,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wall U Value W M2 K"
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "title": "SetTargetsRequest",
+        "type": "object"
+      },
       "SetTimberGrid": {
         "additionalProperties": false,
         "properties": {
@@ -9179,6 +11270,36 @@
         "title": "Stored",
         "type": "object"
       },
+      "StoredCarbon": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "enum": [
+              "complete",
+              "partial",
+              "none"
+            ],
+            "title": "Coverage",
+            "type": "string"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CarbonTotals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "coverage",
+          "total"
+        ],
+        "title": "StoredCarbon",
+        "type": "object"
+      },
       "StoredCarbonBook": {
         "additionalProperties": false,
         "properties": {
@@ -9251,6 +11372,39 @@
           "set_at"
         ],
         "title": "StoredPriceBook",
+        "type": "object"
+      },
+      "StoredTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "set_at": {
+            "title": "Set At",
+            "type": "string"
+          },
+          "set_by": {
+            "title": "Set By",
+            "type": "string"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/SetTargetsRequest"
+          },
+          "targets_id": {
+            "title": "Targets Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "targets_id",
+          "version",
+          "targets",
+          "set_by",
+          "set_at"
+        ],
+        "title": "StoredTargets",
         "type": "object"
       },
       "StoryHeightsArgs": {
@@ -9329,6 +11483,113 @@
           "assumptions"
         ],
         "title": "structural_checks payload (artifacts.md §8A)",
+        "type": "object"
+      },
+      "StructureRow": {
+        "additionalProperties": false,
+        "properties": {
+          "checked": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked"
+          },
+          "connections_not_checked": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connections Not Checked"
+          },
+          "missing_information": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing Information"
+          },
+          "not_checked": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Checked"
+          },
+          "over_capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Over Capacity"
+          },
+          "over_capacity_flag": {
+            "title": "Over Capacity Flag",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "not_available"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "within_estimated_loads": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Within Estimated Loads"
+          }
+        },
+        "required": [
+          "status",
+          "checked",
+          "within_estimated_loads",
+          "over_capacity",
+          "not_checked",
+          "missing_information",
+          "connections_not_checked",
+          "text",
+          "over_capacity_flag"
+        ],
+        "title": "StructureRow",
         "type": "object"
       },
       "StudFraming": {
@@ -9507,6 +11768,81 @@
           "stored"
         ],
         "title": "Subtotal",
+        "type": "object"
+      },
+      "TargetStanding": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "within",
+              "over",
+              "straddles",
+              "missing"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "enum": [
+              "Within target",
+              "Over target",
+              "Range straddles target",
+              "Missing information"
+            ],
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "text"
+        ],
+        "title": "TargetStanding",
+        "type": "object"
+      },
+      "TargetsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "targets": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoredTargets"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "title": "TargetsResponse",
+        "type": "object"
+      },
+      "TargetsSet": {
+        "additionalProperties": false,
+        "properties": {
+          "set_at": {
+            "title": "Set At",
+            "type": "string"
+          },
+          "targets_id": {
+            "title": "Targets Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "targets_id",
+          "version",
+          "set_at"
+        ],
+        "title": "TargetsSet",
         "type": "object"
       },
       "ThermalDefinition": {
@@ -9884,6 +12220,21 @@
           "args"
         ],
         "title": "UndoToRevision",
+        "type": "object"
+      },
+      "UserOrigin": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "user",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "UserOrigin",
         "type": "object"
       },
       "Wall": {
@@ -11865,7 +14216,7 @@
                 }
               }
             },
-            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
           },
           "415": {
             "content": {
@@ -11958,6 +14309,1214 @@
           }
         },
         "summary": "Project metadata, head, and the caller's permissions"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives": {
+      "get": {
+        "operationId": "listAlternatives",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeList"
+                }
+              }
+            },
+            "description": "One page."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Alternative summaries, newest first, every status (ALT-001 §11)"
+      },
+      "post": {
+        "operationId": "createAlternative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAlternativeRequest"
+              }
+            }
+          },
+          "description": "The label and the origin.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "An idempotent retry with the same `request_key` (`replayed: true`)."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "The new alternative."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Create an alternative on the current design: empty, ready-made, or kept from an open proposal (ALT-001 §5.1)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/ready-made": {
+      "get": {
+        "operationId": "getReadyMadeAlternatives",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyMadeOffers"
+                }
+              }
+            },
+            "description": "The offers."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "The ready-made switches that change the current design, with their steps (ALT-001 §5.5)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}": {
+      "get": {
+        "operationId": "getAlternative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alternative_id",
+            "required": true,
+            "schema": {
+              "title": "Alternative Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "The record."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "An alternative with one version's steps (the latest by default) and its derived status (ALT-001 §11)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/artifacts/{artifact_type}": {
+      "get": {
+        "operationId": "getAlternativeArtifact",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alternative_id",
+            "required": true,
+            "schema": {
+              "title": "Alternative Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "artifact_type",
+            "required": true,
+            "schema": {
+              "title": "Artifact Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactEnvelope"
+                }
+              }
+            },
+            "description": "The envelope."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "One artifact of the candidate, not stored, `head: false`: the comparison's detailed view (ALT-001 §8.7)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/discard": {
+      "post": {
+        "operationId": "discardAlternative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alternative_id",
+            "required": true,
+            "schema": {
+              "title": "Alternative Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscardAlternativeRequest"
+              }
+            }
+          },
+          "description": "An empty object.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "The record, now `discarded`."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Discard an open or out-of-date alternative; a repeated discard returns the record unchanged (ALT-001 §6.3)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/recreate": {
+      "post": {
+        "operationId": "recreateAlternative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alternative_id",
+            "required": true,
+            "schema": {
+              "title": "Alternative Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecreateAlternativeRequest"
+              }
+            }
+          },
+          "description": "The key and an optional new label.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "An idempotent retry (`replayed: true`)."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "The new alternative (origin `recreated`)."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Recreate an out-of-date alternative on the current design, all steps or nothing (ALT-001 §6.2; D171)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/snapshot": {
+      "get": {
+        "operationId": "getAlternativeSnapshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alternative_id",
+            "required": true,
+            "schema": {
+              "title": "Alternative Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            },
+            "description": "The candidate."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "The alternative's candidate snapshot, as RFC 8785 canonical bytes; not a stored revision (ALT-001 §8.7)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/steps": {
+      "post": {
+        "operationId": "appendAlternativeStep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alternative_id",
+            "required": true,
+            "schema": {
+              "title": "Alternative Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppendAlternativeStepRequest"
+              }
+            }
+          },
+          "description": "The key, the version the editor read, and the step.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "An idempotent retry (`replayed: true`)."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "The record at its new version."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Append a step: validated on the candidate, stored as the next version (ALT-001 §5.2)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/steps/preview": {
+      "post": {
+        "operationId": "previewAlternativeStep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alternative_id",
+            "required": true,
+            "schema": {
+              "title": "Alternative Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlternativeStepPreviewRequest"
+              }
+            }
+          },
+          "description": "The version and the step.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeStepPreview"
+                }
+              }
+            },
+            "description": "The preview body."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Preview one step on the alternative's candidate, as if sent alone; writes nothing, issues no token (ALT-001 §5.2)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/steps/remove-last": {
+      "post": {
+        "operationId": "removeLastAlternativeStep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alternative_id",
+            "required": true,
+            "schema": {
+              "title": "Alternative Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveLastStepRequest"
+              }
+            }
+          },
+          "description": "The key and the version the editor read.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "An idempotent retry (`replayed: true`)."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeRecord"
+                }
+              }
+            },
+            "description": "The record at its new version."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Store the next version without the last step (ALT-001 §6.4; D170)"
+      }
+    },
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/views": {
+      "get": {
+        "operationId": "getAlternativeViews",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alternative_id",
+            "required": true,
+            "schema": {
+              "title": "Alternative Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativeViews"
+                }
+              }
+            },
+            "description": "Both views."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "The candidate's plan2d and mesh3d, not stored (ALT-001 §8.7; D094, D117)"
       }
     },
     "/api/v1/projects/{project_id}/artifacts": {
@@ -12350,7 +15909,7 @@
                 }
               }
             },
-            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
           },
           "415": {
             "content": {
@@ -12460,7 +16019,7 @@
                 }
               }
             },
-            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
           },
           "415": {
             "content": {
@@ -12494,6 +16053,166 @@
           }
         },
         "summary": "Preview a command without writing anything (interfaces.md §3)"
+      }
+    },
+    "/api/v1/projects/{project_id}/comparison": {
+      "get": {
+        "operationId": "getComparison",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "alternatives",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Alternatives"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            },
+            "description": "The comparison."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "The current design beside up to three open alternatives, derived on request and never stored (ALT-001 §8; D139)"
+      }
+    },
+    "/api/v1/projects/{project_id}/data-readiness": {
+      "get": {
+        "operationId": "getDataReadiness",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revision_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataReadiness"
+                }
+              }
+            },
+            "description": "The list."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "What a revision's figures still lack: missing prices, carbon factors, and check inputs, and which tables hold test values (ALT-001 §10; D172)"
       }
     },
     "/api/v1/projects/{project_id}/price-book": {
@@ -12816,7 +16535,7 @@
                 }
               }
             },
-            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
+            "description": "REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED."
           },
           "415": {
             "content": {
@@ -13465,6 +17184,153 @@
           }
         },
         "summary": "Set or replace the project's private site and look up its snow load and elevation once (SITE-001 §6.1)"
+      }
+    },
+    "/api/v1/projects/{project_id}/targets": {
+      "get": {
+        "operationId": "getTargets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetsResponse"
+                }
+              }
+            },
+            "description": "The current version."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "The current targets, or null"
+      },
+      "put": {
+        "operationId": "setTargets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTargetsRequest"
+              }
+            }
+          },
+          "description": "The targets, format 1.",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetsSet"
+                }
+              }
+            },
+            "description": "The new version."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or unknown bearer token (UNAUTHORIZED)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Project, revision, or artifact type not found, or not visible to the caller (D050)."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The body is not application/json."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Any other error, including 500 INTERNAL."
+          }
+        },
+        "summary": "Set a new version of the owner's targets: compared, never enforced; not a command (ALT-001 §9; D141)"
       }
     },
     "/api/v1/site-lookup": {

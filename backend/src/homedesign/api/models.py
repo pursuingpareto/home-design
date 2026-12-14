@@ -175,7 +175,8 @@ class PreviewWarning(_Strict):
 
 
 class PreviewStep(_Strict):
-    """One step of an `ApplyProposal` (MODEL-007 §6): `args` as stored, so a step reference stays `{"created_by_step": j}`."""
+    """One step of an `ApplyProposal` or `ApplyAlternative` (MODEL-007 §6; ALT-001 §7): `args` as stored, so a step reference
+    stays `{"created_by_step": j}`."""
 
     type: str
     args: dict[str, Any]
@@ -205,8 +206,8 @@ class PreviewResponse(_Strict):
     )
     warnings: list[PreviewWarning]
     steps: list[PreviewStep] | None = Field(
-        description="`ApplyProposal` only: its steps in order, each with its own classification and `is_noop` (MODEL-007 §6); "
-        "null for every other command.",
+        description="`ApplyProposal` and `ApplyAlternative` only: their steps in order, each with its own classification and `is_noop` "
+        "(MODEL-007 §6; ALT-001 §7); null for every other command.",
     )
 
 
@@ -218,6 +219,7 @@ class RevisionSummary(_Strict):
     operation_id: str | None
     command_type: str | None
     proposal_id: str | None = Field(description="The proposal the committing `ApplyProposal` applied, or null (API-002 §10.1).")
+    alternative_id: str | None = Field(description="The alternative the committing `ApplyAlternative` chose, or null (ALT-001 §7; AC4-12).")
 
 
 class RevisionList(_Strict):
@@ -263,7 +265,7 @@ class CarbonBookResponse(_Strict):
 # --- proposals (API-002; ai-proposals.md §8–§12) -------------------------------------------------------
 
 ProposalOutcomeName = Literal["proposal", "no_change", "invalid"]
-ProposalStatus = Literal["open", "applied", "rejected", "superseded"]
+ProposalStatus = Literal["open", "applied", "rejected", "superseded", "kept"]
 
 
 class EngineIdentity(_Strict):
@@ -300,6 +302,7 @@ class ProposalRecord(_Strict):
     superseded_reason: Literal["follow_up", "head_moved"] | None
     superseded_by: str | None
     revision_id: str | None = Field(description="`applied` only: the revision the commit created.")
+    alternative_id: str | None = Field(description="`kept` only: the alternative that holds the proposal's steps (ALT-001 §5.4).")
     closed_at: str | None
     warnings: list[PreviewWarning] = Field(description="`PRELIMINARY_UNVERIFIED` and `AI_GENERATED_UNVERIFIED`, on every record.")
     requested_at: str
@@ -318,6 +321,7 @@ class ProposalSummary(_Strict):
     superseded_reason: Literal["follow_up", "head_moved"] | None
     superseded_by: str | None
     revision_id: str | None
+    alternative_id: str | None
     step_count: int
     engine: EngineIdentity
     base_revision_id: str
@@ -431,3 +435,355 @@ class SiteLookupStatus(_Strict):
     snow: SiteSnowService
     elevation: SiteElevationService
     lookups_per_hour: int = Field(description="Lookups per actor per hour (D145).")
+
+
+# --- alternatives, the comparison, targets, data readiness (ALT-001; alternatives.md) ---------------------------------
+
+AlternativeStatus = Literal["open", "out_of_date", "chosen", "discarded"]
+ReadyMadeKind = Literal["other_wall_assembly", "engineered_connections", "traditional_connections"]
+
+
+class UserOrigin(_Strict):
+    kind: Literal["user"]
+
+
+class ReadyMadeOrigin(_Strict):
+    kind: Literal["ready_made"]
+    ready_made: ReadyMadeKind
+
+
+class ProposalOrigin(_Strict):
+    kind: Literal["proposal"]
+    proposal_id: str = Field(description="An open proposal of this project (ai-proposals.md §8).")
+
+
+class CreateAlternativeRequest(_Strict):
+    """ALT-001 §5.1: an empty, ready-made, or kept alternative, on the current head."""
+
+    request_key: str = Field(description="A canonical UUID chosen by the client: the idempotency key, per project and actor (as D109).")
+    label: str | None = Field(default=None, min_length=1, max_length=80,
+                              description="1 to 80 characters after trimming; required for `user` and `ready_made`; a kept proposal's "
+                                          "defaults to its request text, cut to 80 characters.")
+    origin: UserOrigin | ReadyMadeOrigin | ProposalOrigin = Field(discriminator="kind")
+
+
+class AlternativeStepPreviewRequest(_Strict):
+    """ALT-001 §5.2: one step, previewed on the candidate of `version`."""
+
+    version: int = Field(ge=1)
+    step: ProposalStep
+
+
+class AppendAlternativeStepRequest(_Strict):
+    request_key: str = Field(description="A canonical UUID: the idempotency key of this append, per alternative.")
+    version: int = Field(ge=1, description="The latest version, as the editor read it (409 `ALTERNATIVE_VERSION_CONFLICT` otherwise).")
+    step: ProposalStep
+
+
+class RemoveLastStepRequest(_Strict):
+    """D170: the latest version's steps without the last."""
+
+    request_key: str
+    version: int = Field(ge=1)
+
+
+class DiscardAlternativeRequest(_Strict):
+    """An empty object (ALT-001 §6.3)."""
+
+
+class RecreateAlternativeRequest(_Strict):
+    """D171: the out-of-date alternative's latest steps, run again on the head, stored all or nothing."""
+
+    request_key: str
+    label: str | None = Field(default=None, min_length=1, max_length=80)
+
+
+class AlternativeOrigin(_Strict):
+    kind: Literal["user", "proposal", "ready_made", "recreated"]
+    proposal_id: str | None = None
+    ready_made: ReadyMadeKind | None = None
+    recreated_from: str | None = None
+    recreated_from_version: int | None = None
+
+
+class AlternativeSummary(_Strict):
+    alternative_id: str
+    project_id: str
+    actor_id: str
+    request_key: str
+    label: str
+    base_revision_id: str
+    origin: AlternativeOrigin
+    latest_version: int
+    step_count: int
+    status: AlternativeStatus = Field(description="Derived on read (ALT-001 §4).")
+    revision_id: str | None = Field(description="`chosen` only: the revision choosing it created.")
+    closed_at: str | None
+    warnings: list[PreviewWarning] = Field(description="`PRELIMINARY_UNVERIFIED`, and `AI_GENERATED_UNVERIFIED` for origin `proposal`.")
+    created_at: str
+
+
+class AlternativeRecord(AlternativeSummary):
+    version: int = Field(description="The version these steps are (the latest unless `version` was asked for).")
+    steps: list[ProposalStep] = Field(description="As stored, step references unresolved (D101).")
+    change: Literal["created", "appended", "removed_last"]
+    version_created_at: str
+    replayed: Literal[True] | None = Field(default=None, description="Present (true) only for an idempotent retry.")
+
+
+class AlternativeList(_Strict):
+    alternatives: list[AlternativeSummary] = Field(description="Newest first, every status.")
+    next_before: str | None
+
+
+class ReadyMadeOffer(_Strict):
+    kind: ReadyMadeKind
+    label: str
+    steps: list[ProposalStep]
+
+
+class ReadyMadeOffers(_Strict):
+    base_revision_id: str
+    offers: list[ReadyMadeOffer] = Field(description="Only the switches that change the current design (ALT-001 §5.5).")
+
+
+class AlternativeStepPreview(_Strict):
+    """The preview body of one step on the alternative's candidate (interfaces.md §3), without a token: nothing it previews changes the head."""
+
+    base_revision_id: str
+    revision_id: str | None
+    command_hash: str
+    classification: str
+    classification_version: str
+    confirmation_required: bool
+    is_noop: bool
+    changes: list[FieldChange]
+    members: MemberChanges
+    connections: ConnectionChanges
+    walls: WallChanges
+    wall_framing: WallFramingChanges
+    impacted_artifacts: list[ArtifactType]
+    warnings: list[PreviewWarning]
+    steps: list[PreviewStep] | None
+
+
+class AlternativeViews(_Strict):
+    """The candidate's views (D094, D117), not stored."""
+
+    alternative_id: str
+    version: int
+    base_revision_id: str
+    revision_id: str = Field(description="The candidate's revision ID: not a stored revision.")
+    plan2d: ArtifactEnvelope
+    mesh3d: ArtifactEnvelope
+
+
+class ComparisonArtifact(_Strict):
+    generator_id: str | None
+    generator_version: str | None
+    input_fingerprint: str | None
+    status: ArtifactStatus
+
+
+class CostTotals(_Strict):
+    low_minor: int
+    high_minor: int
+    currency: Literal["USD"]
+
+
+class CostRow(_Strict):
+    status: Literal["complete", "partial", "none", "not_available"]
+    totals: CostTotals | None = Field(description="Only when complete (D161): never a partial sum.")
+    missing: list[str]
+
+
+class CarbonTotals(_Strict):
+    low_kg: int
+    high_kg: int
+
+
+class StoredCarbon(_Strict):
+    coverage: Literal["complete", "partial", "none"]
+    total: CarbonTotals | None
+
+
+class CarbonRow(_Strict):
+    status: Literal["complete", "partial", "none", "not_available"]
+    totals: CarbonTotals | None = Field(description="Fossil A1–A3, only when complete.")
+    stored: StoredCarbon | None = Field(description="Beside the total, never subtracted (D137).")
+    missing: list[str]
+
+
+class StructureRow(_Strict):
+    status: Literal["available", "not_available"]
+    checked: int | None
+    within_estimated_loads: int | None
+    over_capacity: int | None
+    not_checked: int | None
+    missing_information: int | None
+    connections_not_checked: int | None
+    text: str | None
+    over_capacity_flag: bool
+
+
+class HeatLossRow(_Strict):
+    status: Literal["known", "missing_information", "not_available"]
+    u_value_w_m2_k: float | None
+    missing_values: int | None = Field(description="How many layer values are missing (D071, D072).")
+
+
+class ConnectionCount(_Strict):
+    connection_type: str
+    count: int
+
+
+class QuantitiesRow(_Strict):
+    frame_timber_volume_m3: float | None
+    net_wall_area_m2: float | None
+    connections_by_type: list[ConnectionCount] | None
+
+
+class ChangeCounts(_Strict):
+    added: int
+    removed: int
+    updated: int
+
+
+class ChangesRow(_Strict):
+    is_noop: bool
+    step_count: int
+    changes: int = Field(description="Field changes of authored records, as the confirmation dialog lists them.")
+    members: ChangeCounts
+    connections: ChangeCounts
+    walls: ChangeCounts
+    wall_framing: ChangeCounts
+
+
+class TargetStanding(_Strict):
+    status: Literal["within", "over", "straddles", "missing"]
+    text: Literal["Within target", "Over target", "Range straddles target", "Missing information"]
+
+
+class ColumnTargets(_Strict):
+    budget: TargetStanding | None = None
+    carbon: TargetStanding | None = None
+    wall_heat_loss: TargetStanding | None = None
+
+
+class ColumnSource(_Strict):
+    kind: Literal["current", "alternative"]
+    revision_id: str | None = None
+    alternative_id: str | None = None
+    version: int | None = None
+    label: str | None = None
+    origin: Literal["user", "proposal", "ready_made", "recreated"] | None = None
+    base_revision_id: str | None = None
+
+
+class ComparisonColumn(_Strict):
+    column: int
+    source: ColumnSource
+    artifacts: dict[str, ComparisonArtifact]
+    cost: CostRow
+    carbon: CarbonRow
+    structure: StructureRow
+    heat_loss: HeatLossRow
+    quantities: QuantitiesRow
+    changes: ChangesRow | None = Field(description="Null for the current design.")
+    targets: ColumnTargets = Field(description="Absent keys: targets that are not set.")
+
+
+class Lowest(_Strict):
+    result: Literal["lowest", "missing_information", "ranges_overlap"]
+    column: int | None
+    over_capacity: bool | None = Field(description="With `lowest`: the column's over-capacity flag, never left out (D139).")
+
+
+class Budget(_Strict):
+    currency: Literal["USD"]
+    amount_minor: int = Field(ge=1, le=2**53 - 1)
+
+
+class SetTargetsRequest(_Strict):
+    """D141's three optional targets; an absent or null target is not set."""
+
+    format: Literal[1]
+    budget: Budget | None = None
+    carbon_kg: int | None = Field(default=None, ge=1, le=2**53 - 1)
+    wall_u_value_w_m2_k: float | None = Field(default=None, gt=0, le=10)
+
+
+class TargetsSet(_Strict):
+    targets_id: str
+    version: int
+    set_at: str
+
+
+class StoredTargets(_Strict):
+    targets_id: str
+    version: int
+    targets: SetTargetsRequest
+    set_by: str
+    set_at: str
+
+
+class TargetsResponse(_Strict):
+    targets: StoredTargets | None
+
+
+class ComparisonTargets(_Strict):
+    targets_id: str
+    version: int
+    targets: SetTargetsRequest
+
+
+class Comparison(_Strict):
+    """D139's side-by-side comparison, derived on request and never stored (ALT-001 §8)."""
+
+    project_id: str
+    head_revision_id: str
+    columns: list[ComparisonColumn] = Field(description="Column 0 is the current design; then up to three open alternatives.")
+    lowest_cost: Lowest | None = Field(description="Null with fewer than two columns.")
+    lowest_carbon: Lowest | None
+    targets: ComparisonTargets | None
+    warnings: list[PreviewWarning]
+
+
+class ReadinessTable(_Strict):
+    kind: Literal["prices", "carbon", "design_values", "dead_loads", "analysis"]
+    table: str
+    version: str
+    test_values: bool
+
+
+class ReadinessSiteResult(_Strict):
+    status: str
+    reason: str | None
+    provider: str
+    test_values: bool
+
+
+class ReadinessSite(_Strict):
+    set: bool
+    snow: ReadinessSiteResult | None
+    elevation: ReadinessSiteResult | None
+
+
+class ReadinessItem(_Strict):
+    source: Literal["cost", "carbon", "checks"]
+    text: str
+    key: str | None = None
+    part: str | None = None
+    category: str | None = None
+    members: int | None = None
+    status: str | None = Field(default=None, description="An artifact that could not be derived: its status.")
+
+
+class DataReadiness(_Strict):
+    """What a revision's figures still lack (ALT-001 §10; D172): what nobody has supplied."""
+
+    project_id: str
+    revision_id: str
+    tables: list[ReadinessTable]
+    site: ReadinessSite
+    items: list[ReadinessItem]

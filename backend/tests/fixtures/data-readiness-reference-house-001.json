@@ -1,0 +1,369 @@
+{
+ "tables": [
+  {
+   "kind": "prices",
+   "table": "prices",
+   "version": "1",
+   "test_values": false
+  },
+  {
+   "kind": "carbon",
+   "table": "carbon",
+   "version": "1",
+   "test_values": false
+  },
+  {
+   "kind": "design_values",
+   "table": "nds-2024-design-values",
+   "version": "1",
+   "test_values": false
+  },
+  {
+   "kind": "dead_loads",
+   "table": "dead-loads",
+   "version": "1",
+   "test_values": false
+  }
+ ],
+ "site": {
+  "set": false,
+  "snow": null,
+  "elevation": null
+ },
+ "items": [
+  {
+   "source": "cost",
+   "key": "assembly.straw-bale.clay-plaster",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for straw-bale wall clay-plaster"
+  },
+  {
+   "source": "cost",
+   "key": "assembly.straw-bale.lime-plaster",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for straw-bale wall lime-plaster"
+  },
+  {
+   "source": "cost",
+   "key": "connection.BRIDLE",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for bridle joints"
+  },
+  {
+   "source": "cost",
+   "key": "connection.HOUSED_DOVETAIL",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for housed dovetail joints"
+  },
+  {
+   "source": "cost",
+   "key": "connection.PEGGED_MORTISE_TENON",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for pegged mortise and tenon joints"
+  },
+  {
+   "source": "cost",
+   "key": "timber.BEAM.8x12",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for beams 8x12"
+  },
+  {
+   "source": "cost",
+   "key": "timber.FLOOR_JOIST.4x8",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for floor joists 4x8"
+  },
+  {
+   "source": "cost",
+   "key": "timber.PRINCIPAL_RAFTER.8x10",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for principal rafters 8x10"
+  },
+  {
+   "source": "cost",
+   "key": "timber.PURLIN.6x8",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for purlins 6x8"
+  },
+  {
+   "source": "cost",
+   "key": "wallframing.BUCK_HEAD.1.5x18",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for wall framing buck heads 1.5x18"
+  },
+  {
+   "source": "cost",
+   "key": "wallframing.BUCK_JAMB.1.5x18",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for wall framing buck jambs 1.5x18"
+  },
+  {
+   "source": "cost",
+   "key": "wallframing.BUCK_SILL.1.5x18",
+   "part": "material",
+   "category": "materials",
+   "text": "Material price for wall framing buck sills 1.5x18"
+  },
+  {
+   "source": "cost",
+   "key": "assembly.straw-bale.bales",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for straw-bale wall bales"
+  },
+  {
+   "source": "cost",
+   "key": "assembly.straw-bale.clay-plaster",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for straw-bale wall clay-plaster"
+  },
+  {
+   "source": "cost",
+   "key": "assembly.straw-bale.lime-plaster",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for straw-bale wall lime-plaster"
+  },
+  {
+   "source": "cost",
+   "key": "connection.BRIDLE",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for bridle joints"
+  },
+  {
+   "source": "cost",
+   "key": "connection.HOUSED_DOVETAIL",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for housed dovetail joints"
+  },
+  {
+   "source": "cost",
+   "key": "connection.PEGGED_MORTISE_TENON",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for pegged mortise and tenon joints"
+  },
+  {
+   "source": "cost",
+   "key": "timber.BEAM.8x12",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for beams 8x12"
+  },
+  {
+   "source": "cost",
+   "key": "timber.FLOOR_JOIST.4x8",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for floor joists 4x8"
+  },
+  {
+   "source": "cost",
+   "key": "timber.KNEE_BRACE.4x6",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for knee braces 4x6"
+  },
+  {
+   "source": "cost",
+   "key": "timber.POST.8x8",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for posts 8x8"
+  },
+  {
+   "source": "cost",
+   "key": "timber.PRINCIPAL_RAFTER.8x10",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for principal rafters 8x10"
+  },
+  {
+   "source": "cost",
+   "key": "timber.PURLIN.6x8",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for purlins 6x8"
+  },
+  {
+   "source": "cost",
+   "key": "timber.SILL.8x8",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for sills 8x8"
+  },
+  {
+   "source": "cost",
+   "key": "wallframing.BUCK_HEAD.1.5x18",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for wall framing buck heads 1.5x18"
+  },
+  {
+   "source": "cost",
+   "key": "wallframing.BUCK_JAMB.1.5x18",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for wall framing buck jambs 1.5x18"
+  },
+  {
+   "source": "cost",
+   "key": "wallframing.BUCK_SILL.1.5x18",
+   "part": "labor",
+   "category": "labor",
+   "text": "Labor price for wall framing buck sills 1.5x18"
+  },
+  {
+   "source": "cost",
+   "key": null,
+   "part": null,
+   "category": "subcontractors",
+   "text": "Subcontractors: enter an amount or mark it excluded"
+  },
+  {
+   "source": "cost",
+   "key": null,
+   "part": null,
+   "category": "site_work",
+   "text": "Site work: enter an amount or mark it excluded"
+  },
+  {
+   "source": "cost",
+   "key": null,
+   "part": null,
+   "category": "permits",
+   "text": "Permits and fees: enter an amount or mark it excluded"
+  },
+  {
+   "source": "cost",
+   "key": null,
+   "part": null,
+   "category": "contingency",
+   "text": "Contingency: needs every other category priced or excluded"
+  },
+  {
+   "source": "carbon",
+   "key": "material:Clay plaster",
+   "part": "fossil",
+   "text": "Carbon factor for clay plaster"
+  },
+  {
+   "source": "carbon",
+   "key": "material:Clay plaster",
+   "part": "stored",
+   "text": "Stored-carbon factor for clay plaster"
+  },
+  {
+   "source": "carbon",
+   "key": "material:Lime plaster",
+   "part": "fossil",
+   "text": "Carbon factor for lime plaster"
+  },
+  {
+   "source": "carbon",
+   "key": "material:Lime plaster",
+   "part": "stored",
+   "text": "Stored-carbon factor for lime plaster"
+  },
+  {
+   "source": "carbon",
+   "key": "connection:BRIDLE",
+   "part": "fossil",
+   "text": "Carbon factor for bridle joints"
+  },
+  {
+   "source": "carbon",
+   "key": "connection:BRIDLE",
+   "part": "stored",
+   "text": "Stored-carbon factor for bridle joints"
+  },
+  {
+   "source": "carbon",
+   "key": "connection:HOUSED_DOVETAIL",
+   "part": "fossil",
+   "text": "Carbon factor for housed dovetail joints"
+  },
+  {
+   "source": "carbon",
+   "key": "connection:HOUSED_DOVETAIL",
+   "part": "stored",
+   "text": "Stored-carbon factor for housed dovetail joints"
+  },
+  {
+   "source": "carbon",
+   "key": "connection:PEGGED_MORTISE_TENON",
+   "part": "fossil",
+   "text": "Carbon factor for pegged mortise and tenon joints"
+  },
+  {
+   "source": "carbon",
+   "key": "connection:PEGGED_MORTISE_TENON",
+   "part": "stored",
+   "text": "Stored-carbon factor for pegged mortise and tenon joints"
+  },
+  {
+   "source": "checks",
+   "text": "design values for eastern white pine, Beams and Stringers",
+   "members": 34
+  },
+  {
+   "source": "checks",
+   "text": "the weight of clay plaster",
+   "members": 20
+  },
+  {
+   "source": "checks",
+   "text": "the weight of lime plaster",
+   "members": 20
+  },
+  {
+   "source": "checks",
+   "text": "the weight of spruce-pine-fir",
+   "members": 20
+  },
+  {
+   "source": "checks",
+   "text": "the weight of straw",
+   "members": 20
+  },
+  {
+   "source": "checks",
+   "text": "the weight of the floor build-up",
+   "members": 59
+  },
+  {
+   "source": "checks",
+   "text": "No site set: the snow load depends on where the house is",
+   "members": 50
+  },
+  {
+   "source": "checks",
+   "text": "the weight of the roof build-up",
+   "members": 50
+  },
+  {
+   "source": "checks",
+   "text": "design values for eastern white pine, Dimension",
+   "members": 30
+  },
+  {
+   "source": "checks",
+   "text": "design values for eastern white pine, Posts and Timbers",
+   "members": 44
+  }
+ ]
+}

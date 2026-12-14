@@ -53,6 +53,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/alternatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alternative summaries, newest first, every status (ALT-001 §11) */
+        get: operations["listAlternatives"];
+        put?: never;
+        /** Create an alternative on the current design: empty, ready-made, or kept from an open proposal (ALT-001 §5.1) */
+        post: operations["createAlternative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/ready-made": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ready-made switches that change the current design, with their steps (ALT-001 §5.5) */
+        get: operations["getReadyMadeAlternatives"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An alternative with one version's steps (the latest by default) and its derived status (ALT-001 §11) */
+        get: operations["getAlternative"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/artifacts/{artifact_type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One artifact of the candidate, not stored, `head: false`: the comparison's detailed view (ALT-001 §8.7) */
+        get: operations["getAlternativeArtifact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discard an open or out-of-date alternative; a repeated discard returns the record unchanged (ALT-001 §6.3) */
+        post: operations["discardAlternative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/recreate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recreate an out-of-date alternative on the current design, all steps or nothing (ALT-001 §6.2; D171) */
+        post: operations["recreateAlternative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The alternative's candidate snapshot, as RFC 8785 canonical bytes; not a stored revision (ALT-001 §8.7) */
+        get: operations["getAlternativeSnapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Append a step: validated on the candidate, stored as the next version (ALT-001 §5.2) */
+        post: operations["appendAlternativeStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/steps/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview one step on the alternative's candidate, as if sent alone; writes nothing, issues no token (ALT-001 §5.2) */
+        post: operations["previewAlternativeStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/steps/remove-last": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Store the next version without the last step (ALT-001 §6.4; D170) */
+        post: operations["removeLastAlternativeStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/alternatives/{alternative_id}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The candidate's plan2d and mesh3d, not stored (ALT-001 §8.7; D094, D117) */
+        get: operations["getAlternativeViews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/artifacts": {
         parameters: {
             query?: never;
@@ -133,6 +321,40 @@ export interface paths {
         put?: never;
         /** Preview a command without writing anything (interfaces.md §3) */
         post: operations["previewCommand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The current design beside up to three open alternatives, derived on request and never stored (ALT-001 §8; D139) */
+        get: operations["getComparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/data-readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a revision's figures still lack: missing prices, carbon factors, and check inputs, and which tables hold test values (ALT-001 §10; D172) */
+        get: operations["getDataReadiness"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -274,6 +496,24 @@ export interface paths {
         post?: never;
         /** Delete the project's site and its results; a repeated delete is harmless (SITE-001 §6.3) */
         delete: operations["deleteSite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The current targets, or null */
+        get: operations["getTargets"];
+        /** Set a new version of the owner's targets: compared, never enforced; not a command (ALT-001 §9; D141) */
+        put: operations["setTargets"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -441,6 +681,195 @@ export interface components {
              */
             subcontractors: (components["schemas"]["AllowanceEntry"] | components["schemas"]["AllowanceExcluded"]) | null;
         };
+        /** AlternativeList */
+        AlternativeList: {
+            /**
+             * Alternatives
+             * @description Newest first, every status.
+             */
+            alternatives: components["schemas"]["AlternativeSummary"][];
+            /** Next Before */
+            next_before: string | null;
+        };
+        /** AlternativeOrigin */
+        AlternativeOrigin: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "user" | "proposal" | "ready_made" | "recreated";
+            /** Proposal Id */
+            proposal_id?: string | null;
+            /** Ready Made */
+            ready_made?: ("other_wall_assembly" | "engineered_connections" | "traditional_connections") | null;
+            /** Recreated From */
+            recreated_from?: string | null;
+            /** Recreated From Version */
+            recreated_from_version?: number | null;
+        };
+        /** AlternativeRecord */
+        AlternativeRecord: {
+            /** Actor Id */
+            actor_id: string;
+            /** Alternative Id */
+            alternative_id: string;
+            /** Base Revision Id */
+            base_revision_id: string;
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "created" | "appended" | "removed_last";
+            /** Closed At */
+            closed_at: string | null;
+            /** Created At */
+            created_at: string;
+            /** Label */
+            label: string;
+            /** Latest Version */
+            latest_version: number;
+            origin: components["schemas"]["AlternativeOrigin"];
+            /** Project Id */
+            project_id: string;
+            /**
+             * Replayed
+             * @description Present (true) only for an idempotent retry.
+             */
+            replayed?: true | null;
+            /** Request Key */
+            request_key: string;
+            /**
+             * Revision Id
+             * @description `chosen` only: the revision choosing it created.
+             */
+            revision_id: string | null;
+            /**
+             * Status
+             * @description Derived on read (ALT-001 §4).
+             * @enum {string}
+             */
+            status: "open" | "out_of_date" | "chosen" | "discarded";
+            /** Step Count */
+            step_count: number;
+            /**
+             * Steps
+             * @description As stored, step references unresolved (D101).
+             */
+            steps: (components["schemas"]["SetFootprintDimensionsStep"] | components["schemas"]["SetStoryHeightsStep"] | components["schemas"]["SetGableRoofParametersStep"] | components["schemas"]["SetTimberGridStep"] | components["schemas"]["SetMemberSectionStep"] | components["schemas"]["SetFrameParametersStep"] | components["schemas"]["SetConnectionTypeStep"] | components["schemas"]["AddSectionStep"] | components["schemas"]["SetWallAssemblyStep"] | components["schemas"]["AddOpeningStep"] | components["schemas"]["SetOpeningStep"] | components["schemas"]["RemoveOpeningStep"])[];
+            /**
+             * Version
+             * @description The version these steps are (the latest unless `version` was asked for).
+             */
+            version: number;
+            /** Version Created At */
+            version_created_at: string;
+            /**
+             * Warnings
+             * @description `PRELIMINARY_UNVERIFIED`, and `AI_GENERATED_UNVERIFIED` for origin `proposal`.
+             */
+            warnings: components["schemas"]["PreviewWarning"][];
+        };
+        /**
+         * AlternativeStepPreview
+         * @description The preview body of one step on the alternative's candidate (interfaces.md §3), without a token: nothing it previews changes the head.
+         */
+        AlternativeStepPreview: {
+            /** Base Revision Id */
+            base_revision_id: string;
+            /** Changes */
+            changes: components["schemas"]["FieldChange"][];
+            /** Classification */
+            classification: string;
+            /** Classification Version */
+            classification_version: string;
+            /** Command Hash */
+            command_hash: string;
+            /** Confirmation Required */
+            confirmation_required: boolean;
+            connections: components["schemas"]["ConnectionChanges"];
+            /** Impacted Artifacts */
+            impacted_artifacts: ("plan2d" | "mesh3d" | "timber_schedule" | "assembly_schedule" | "preliminary_estimate" | "structural_checks" | "embodied_carbon")[];
+            /** Is Noop */
+            is_noop: boolean;
+            members: components["schemas"]["MemberChanges"];
+            /** Revision Id */
+            revision_id: string | null;
+            /** Steps */
+            steps: components["schemas"]["PreviewStep"][] | null;
+            wall_framing: components["schemas"]["WallFramingChanges"];
+            walls: components["schemas"]["WallChanges"];
+            /** Warnings */
+            warnings: components["schemas"]["PreviewWarning"][];
+        };
+        /**
+         * AlternativeStepPreviewRequest
+         * @description ALT-001 §5.2: one step, previewed on the candidate of `version`.
+         */
+        AlternativeStepPreviewRequest: {
+            /** Step */
+            step: components["schemas"]["SetFootprintDimensionsStep"] | components["schemas"]["SetStoryHeightsStep"] | components["schemas"]["SetGableRoofParametersStep"] | components["schemas"]["SetTimberGridStep"] | components["schemas"]["SetMemberSectionStep"] | components["schemas"]["SetFrameParametersStep"] | components["schemas"]["SetConnectionTypeStep"] | components["schemas"]["AddSectionStep"] | components["schemas"]["SetWallAssemblyStep"] | components["schemas"]["AddOpeningStep"] | components["schemas"]["SetOpeningStep"] | components["schemas"]["RemoveOpeningStep"];
+            /** Version */
+            version: number;
+        };
+        /** AlternativeSummary */
+        AlternativeSummary: {
+            /** Actor Id */
+            actor_id: string;
+            /** Alternative Id */
+            alternative_id: string;
+            /** Base Revision Id */
+            base_revision_id: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Created At */
+            created_at: string;
+            /** Label */
+            label: string;
+            /** Latest Version */
+            latest_version: number;
+            origin: components["schemas"]["AlternativeOrigin"];
+            /** Project Id */
+            project_id: string;
+            /** Request Key */
+            request_key: string;
+            /**
+             * Revision Id
+             * @description `chosen` only: the revision choosing it created.
+             */
+            revision_id: string | null;
+            /**
+             * Status
+             * @description Derived on read (ALT-001 §4).
+             * @enum {string}
+             */
+            status: "open" | "out_of_date" | "chosen" | "discarded";
+            /** Step Count */
+            step_count: number;
+            /**
+             * Warnings
+             * @description `PRELIMINARY_UNVERIFIED`, and `AI_GENERATED_UNVERIFIED` for origin `proposal`.
+             */
+            warnings: components["schemas"]["PreviewWarning"][];
+        };
+        /**
+         * AlternativeViews
+         * @description The candidate's views (D094, D117), not stored.
+         */
+        AlternativeViews: {
+            /** Alternative Id */
+            alternative_id: string;
+            /** Base Revision Id */
+            base_revision_id: string;
+            mesh3d: components["schemas"]["ArtifactEnvelope"];
+            plan2d: components["schemas"]["ArtifactEnvelope"];
+            /**
+             * Revision Id
+             * @description The candidate's revision ID: not a stored revision.
+             */
+            revision_id: string;
+            /** Version */
+            version: number;
+        };
         /** AnalysisTable */
         AnalysisTable: {
             /** Source */
@@ -451,6 +880,46 @@ export interface components {
             test_values: boolean;
             /** Version */
             version: string;
+        };
+        /** AppendAlternativeStepRequest */
+        AppendAlternativeStepRequest: {
+            /**
+             * Request Key
+             * @description A canonical UUID: the idempotency key of this append, per alternative.
+             */
+            request_key: string;
+            /** Step */
+            step: components["schemas"]["SetFootprintDimensionsStep"] | components["schemas"]["SetStoryHeightsStep"] | components["schemas"]["SetGableRoofParametersStep"] | components["schemas"]["SetTimberGridStep"] | components["schemas"]["SetMemberSectionStep"] | components["schemas"]["SetFrameParametersStep"] | components["schemas"]["SetConnectionTypeStep"] | components["schemas"]["AddSectionStep"] | components["schemas"]["SetWallAssemblyStep"] | components["schemas"]["AddOpeningStep"] | components["schemas"]["SetOpeningStep"] | components["schemas"]["RemoveOpeningStep"];
+            /**
+             * Version
+             * @description The latest version, as the editor read it (409 `ALTERNATIVE_VERSION_CONFLICT` otherwise).
+             */
+            version: number;
+        };
+        /** ApplyAlternative */
+        ApplyAlternative: {
+            args: components["schemas"]["ApplyAlternativeArgs"];
+            /** Base Revision Id */
+            base_revision_id: string;
+            /** Command Id */
+            command_id: string;
+            /** Project Id */
+            project_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ApplyAlternative";
+        };
+        /**
+         * ApplyAlternativeArgs
+         * @description ALT-001 §7 (D138): the alternative whose steps are applied, and the version the user confirmed.
+         */
+        ApplyAlternativeArgs: {
+            /** Alternative Id */
+            alternative_id: string;
+            /** Version */
+            version: number;
         };
         /** ApplyProposal */
         ApplyProposal: {
@@ -799,6 +1268,16 @@ export interface components {
              */
             type: "BUCK";
         };
+        /** Budget */
+        Budget: {
+            /** Amount Minor */
+            amount_minor: number;
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "USD";
+        };
         /** Building */
         Building: {
             /** Footprint Id */
@@ -875,6 +1354,20 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** CarbonRow */
+        CarbonRow: {
+            /** Missing */
+            missing: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "complete" | "partial" | "none" | "not_available";
+            /** @description Beside the total, never subtracted (D137). */
+            stored: components["schemas"]["StoredCarbon"] | null;
+            /** @description Fossil A1–A3, only when complete. */
+            totals: components["schemas"]["CarbonTotals"] | null;
+        };
         /** CarbonTableInfo */
         CarbonTableInfo: {
             /** As Of */
@@ -889,6 +1382,13 @@ export interface components {
             test_values: boolean;
             /** Version */
             version: string;
+        };
+        /** CarbonTotals */
+        CarbonTotals: {
+            /** High Kg */
+            high_kg: number;
+            /** Low Kg */
+            low_kg: number;
         };
         /** CatalogType */
         CatalogType: {
@@ -943,6 +1443,31 @@ export interface components {
              * @enum {string}
              */
             status: "priced" | "excluded" | "missing";
+        };
+        /** ChangeCounts */
+        ChangeCounts: {
+            /** Added */
+            added: number;
+            /** Removed */
+            removed: number;
+            /** Updated */
+            updated: number;
+        };
+        /** ChangesRow */
+        ChangesRow: {
+            /**
+             * Changes
+             * @description Field changes of authored records, as the confirmation dialog lists them.
+             */
+            changes: number;
+            connections: components["schemas"]["ChangeCounts"];
+            /** Is Noop */
+            is_noop: boolean;
+            members: components["schemas"]["ChangeCounts"];
+            /** Step Count */
+            step_count: number;
+            wall_framing: components["schemas"]["ChangeCounts"];
+            walls: components["schemas"]["ChangeCounts"];
         };
         /** ChecksBasis */
         ChecksBasis: {
@@ -1108,15 +1633,41 @@ export interface components {
              */
             structurally_verified: false;
         };
+        /** ColumnSource */
+        ColumnSource: {
+            /** Alternative Id */
+            alternative_id?: string | null;
+            /** Base Revision Id */
+            base_revision_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "current" | "alternative";
+            /** Label */
+            label?: string | null;
+            /** Origin */
+            origin?: ("user" | "proposal" | "ready_made" | "recreated") | null;
+            /** Revision Id */
+            revision_id?: string | null;
+            /** Version */
+            version?: number | null;
+        };
+        /** ColumnTargets */
+        ColumnTargets: {
+            budget?: components["schemas"]["TargetStanding"] | null;
+            carbon?: components["schemas"]["TargetStanding"] | null;
+            wall_heat_loss?: components["schemas"]["TargetStanding"] | null;
+        };
         /**
          * Command
          * @description Any command envelope, discriminated by `type` (interfaces.md §2).
          */
-        Command: components["schemas"]["CreateReferenceProject"] | components["schemas"]["SetFootprintDimensions"] | components["schemas"]["SetStoryHeights"] | components["schemas"]["SetGableRoofParameters"] | components["schemas"]["SetTimberGrid"] | components["schemas"]["SetMemberSection"] | components["schemas"]["SetFrameParameters"] | components["schemas"]["SetConnectionType"] | components["schemas"]["AddSection"] | components["schemas"]["UndoToRevision"] | components["schemas"]["SetWallAssembly"] | components["schemas"]["AddOpening"] | components["schemas"]["SetOpening"] | components["schemas"]["RemoveOpening"] | components["schemas"]["ApplyProposal"];
+        Command: components["schemas"]["CreateReferenceProject"] | components["schemas"]["SetFootprintDimensions"] | components["schemas"]["SetStoryHeights"] | components["schemas"]["SetGableRoofParameters"] | components["schemas"]["SetTimberGrid"] | components["schemas"]["SetMemberSection"] | components["schemas"]["SetFrameParameters"] | components["schemas"]["SetConnectionType"] | components["schemas"]["AddSection"] | components["schemas"]["UndoToRevision"] | components["schemas"]["SetWallAssembly"] | components["schemas"]["AddOpening"] | components["schemas"]["SetOpening"] | components["schemas"]["RemoveOpening"] | components["schemas"]["ApplyProposal"] | components["schemas"]["ApplyAlternative"];
         /** CommitRequest */
         CommitRequest: {
             /** Command */
-            command: components["schemas"]["CreateReferenceProject"] | components["schemas"]["SetFootprintDimensions"] | components["schemas"]["SetStoryHeights"] | components["schemas"]["SetGableRoofParameters"] | components["schemas"]["SetTimberGrid"] | components["schemas"]["SetMemberSection"] | components["schemas"]["SetFrameParameters"] | components["schemas"]["SetConnectionType"] | components["schemas"]["AddSection"] | components["schemas"]["UndoToRevision"] | components["schemas"]["SetWallAssembly"] | components["schemas"]["AddOpening"] | components["schemas"]["SetOpening"] | components["schemas"]["RemoveOpening"] | components["schemas"]["ApplyProposal"];
+            command: components["schemas"]["CreateReferenceProject"] | components["schemas"]["SetFootprintDimensions"] | components["schemas"]["SetStoryHeights"] | components["schemas"]["SetGableRoofParameters"] | components["schemas"]["SetTimberGrid"] | components["schemas"]["SetMemberSection"] | components["schemas"]["SetFrameParameters"] | components["schemas"]["SetConnectionType"] | components["schemas"]["AddSection"] | components["schemas"]["UndoToRevision"] | components["schemas"]["SetWallAssembly"] | components["schemas"]["AddOpening"] | components["schemas"]["SetOpening"] | components["schemas"]["RemoveOpening"] | components["schemas"]["ApplyProposal"] | components["schemas"]["ApplyAlternative"];
             /**
              * Preview Token
              * @description Required for consequential commands that are not no-ops (D047).
@@ -1147,6 +1698,68 @@ export interface components {
             revision_id: string;
             /** Sequence */
             sequence: number;
+        };
+        /**
+         * Comparison
+         * @description D139's side-by-side comparison, derived on request and never stored (ALT-001 §8).
+         */
+        Comparison: {
+            /**
+             * Columns
+             * @description Column 0 is the current design; then up to three open alternatives.
+             */
+            columns: components["schemas"]["ComparisonColumn"][];
+            /** Head Revision Id */
+            head_revision_id: string;
+            lowest_carbon: components["schemas"]["Lowest"] | null;
+            /** @description Null with fewer than two columns. */
+            lowest_cost: components["schemas"]["Lowest"] | null;
+            /** Project Id */
+            project_id: string;
+            targets: components["schemas"]["ComparisonTargets"] | null;
+            /** Warnings */
+            warnings: components["schemas"]["PreviewWarning"][];
+        };
+        /** ComparisonArtifact */
+        ComparisonArtifact: {
+            /** Generator Id */
+            generator_id: string | null;
+            /** Generator Version */
+            generator_version: string | null;
+            /** Input Fingerprint */
+            input_fingerprint: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "CURRENT" | "STALE" | "MISSING" | "UNAVAILABLE" | "FAILED";
+        };
+        /** ComparisonColumn */
+        ComparisonColumn: {
+            /** Artifacts */
+            artifacts: {
+                [key: string]: components["schemas"]["ComparisonArtifact"];
+            };
+            carbon: components["schemas"]["CarbonRow"];
+            /** @description Null for the current design. */
+            changes: components["schemas"]["ChangesRow"] | null;
+            /** Column */
+            column: number;
+            cost: components["schemas"]["CostRow"];
+            heat_loss: components["schemas"]["HeatLossRow"];
+            quantities: components["schemas"]["QuantitiesRow"];
+            source: components["schemas"]["ColumnSource"];
+            structure: components["schemas"]["StructureRow"];
+            /** @description Absent keys: targets that are not set. */
+            targets: components["schemas"]["ColumnTargets"];
+        };
+        /** ComparisonTargets */
+        ComparisonTargets: {
+            targets: components["schemas"]["SetTargetsRequest"];
+            /** Targets Id */
+            targets_id: string;
+            /** Version */
+            version: number;
         };
         /**
          * Connection
@@ -1218,6 +1831,13 @@ export interface components {
             removed: components["schemas"]["ConnectionRef"][];
             /** Updated */
             updated: string[];
+        };
+        /** ConnectionCount */
+        ConnectionCount: {
+            /** Connection Type */
+            connection_type: string;
+            /** Count */
+            count: number;
         };
         /**
          * ConnectionFactor
@@ -1304,6 +1924,49 @@ export interface components {
              */
             source: string | null;
         };
+        /** CostRow */
+        CostRow: {
+            /** Missing */
+            missing: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "complete" | "partial" | "none" | "not_available";
+            /** @description Only when complete (D161): never a partial sum. */
+            totals: components["schemas"]["CostTotals"] | null;
+        };
+        /** CostTotals */
+        CostTotals: {
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "USD";
+            /** High Minor */
+            high_minor: number;
+            /** Low Minor */
+            low_minor: number;
+        };
+        /**
+         * CreateAlternativeRequest
+         * @description ALT-001 §5.1: an empty, ready-made, or kept alternative, on the current head.
+         */
+        CreateAlternativeRequest: {
+            /**
+             * Label
+             * @description 1 to 80 characters after trimming; required for `user` and `ready_made`; a kept proposal's defaults to its request text, cut to 80 characters.
+             * @default null
+             */
+            label: string | null;
+            /** Origin */
+            origin: components["schemas"]["UserOrigin"] | components["schemas"]["ReadyMadeOrigin"] | components["schemas"]["ProposalOrigin"];
+            /**
+             * Request Key
+             * @description A canonical UUID chosen by the client: the idempotency key, per project and actor (as D109).
+             */
+            request_key: string;
+        };
         /**
          * CreateProjectRequest
          * @description The creation envelope (interfaces.md §2): `CreateReferenceProject` without project or base revision.
@@ -1344,6 +2007,21 @@ export interface components {
              * @enum {string}
              */
             type: "CreateReferenceProject";
+        };
+        /**
+         * DataReadiness
+         * @description What a revision's figures still lack (ALT-001 §10; D172): what nobody has supplied.
+         */
+        DataReadiness: {
+            /** Items */
+            items: components["schemas"]["ReadinessItem"][];
+            /** Project Id */
+            project_id: string;
+            /** Revision Id */
+            revision_id: string;
+            site: components["schemas"]["ReadinessSite"];
+            /** Tables */
+            tables: components["schemas"]["ReadinessTable"][];
         };
         /** DeadLoadUsed */
         DeadLoadUsed: {
@@ -1458,6 +2136,11 @@ export interface components {
             /** Value M */
             value_m: number;
         };
+        /**
+         * DiscardAlternativeRequest
+         * @description An empty object (ALT-001 §6.3).
+         */
+        DiscardAlternativeRequest: Record<string, never>;
         /** embodied_carbon payload (artifacts.md §8B) */
         EmbodiedCarbonPayload: {
             /** Assumptions */
@@ -1779,6 +2462,21 @@ export interface components {
              */
             status: "complete" | "missing";
         };
+        /** HeatLossRow */
+        HeatLossRow: {
+            /**
+             * Missing Values
+             * @description How many layer values are missing (D071, D072).
+             */
+            missing_values: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "known" | "missing_information" | "not_available";
+            /** U Value W M2 K */
+            u_value_w_m2_k: number | null;
+        };
         /** LaborExcluded */
         LaborExcluded: {
             /**
@@ -1882,6 +2580,21 @@ export interface components {
             schema_version: 1;
             /** Story Height M */
             story_height_m: number;
+        };
+        /** Lowest */
+        Lowest: {
+            /** Column */
+            column: number | null;
+            /**
+             * Over Capacity
+             * @description With `lowest`: the column's over-capacity flag, never left out (D139).
+             */
+            over_capacity: boolean | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "lowest" | "missing_information" | "ranges_overlap";
         };
         /** Manifest */
         Manifest: {
@@ -2653,7 +3366,7 @@ export interface components {
             revision_id: string | null;
             /**
              * Steps
-             * @description `ApplyProposal` only: its steps in order, each with its own classification and `is_noop` (MODEL-007 §6); null for every other command.
+             * @description `ApplyProposal` and `ApplyAlternative` only: their steps in order, each with its own classification and `is_noop` (MODEL-007 §6; ALT-001 §7); null for every other command.
              */
             steps: components["schemas"]["PreviewStep"][] | null;
             wall_framing: components["schemas"]["WallFramingChanges"];
@@ -2663,7 +3376,8 @@ export interface components {
         };
         /**
          * PreviewStep
-         * @description One step of an `ApplyProposal` (MODEL-007 §6): `args` as stored, so a step reference stays `{"created_by_step": j}`.
+         * @description One step of an `ApplyProposal` or `ApplyAlternative` (MODEL-007 §6; ALT-001 §7): `args` as stored, so a step reference
+         *     stays `{"created_by_step": j}`.
          */
         PreviewStep: {
             /** Args */
@@ -2821,10 +3535,28 @@ export interface components {
              */
             proposals: components["schemas"]["ProposalSummary"][];
         };
+        /** ProposalOrigin */
+        ProposalOrigin: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "proposal";
+            /**
+             * Proposal Id
+             * @description An open proposal of this project (ai-proposals.md §8).
+             */
+            proposal_id: string;
+        };
         /** ProposalRecord */
         ProposalRecord: {
             /** Actor Id */
             actor_id: string;
+            /**
+             * Alternative Id
+             * @description `kept` only: the alternative that holds the proposal's steps (ALT-001 §5.4).
+             */
+            alternative_id: string | null;
             /** Attempts */
             attempts: components["schemas"]["ProposalAttempt"][];
             /**
@@ -2874,7 +3606,7 @@ export interface components {
              * Status
              * @description Derived on read (API-002 §5.1); null unless the outcome is `proposal`.
              */
-            status: ("open" | "applied" | "rejected" | "superseded") | null;
+            status: ("open" | "applied" | "rejected" | "superseded" | "kept") | null;
             /**
              * Steps
              * @description As the engine wrote them, step references unresolved (D101); empty unless `proposal`.
@@ -2898,6 +3630,8 @@ export interface components {
         };
         /** ProposalSummary */
         ProposalSummary: {
+            /** Alternative Id */
+            alternative_id: string | null;
             /** Base Revision Id */
             base_revision_id: string;
             /** Closed At */
@@ -2919,7 +3653,7 @@ export interface components {
             /** Revision Id */
             revision_id: string | null;
             /** Status */
-            status: ("open" | "applied" | "rejected" | "superseded") | null;
+            status: ("open" | "applied" | "rejected" | "superseded" | "kept") | null;
             /** Step Count */
             step_count: number;
             /** Superseded By */
@@ -2948,11 +3682,133 @@ export interface components {
              */
             revision_id: string;
         };
+        /** QuantitiesRow */
+        QuantitiesRow: {
+            /** Connections By Type */
+            connections_by_type: components["schemas"]["ConnectionCount"][] | null;
+            /** Frame Timber Volume M3 */
+            frame_timber_volume_m3: number | null;
+            /** Net Wall Area M2 */
+            net_wall_area_m2: number | null;
+        };
+        /** ReadinessItem */
+        ReadinessItem: {
+            /** Category */
+            category?: string | null;
+            /** Key */
+            key?: string | null;
+            /** Members */
+            members?: number | null;
+            /** Part */
+            part?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "cost" | "carbon" | "checks";
+            /**
+             * Status
+             * @description An artifact that could not be derived: its status.
+             */
+            status?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** ReadinessSite */
+        ReadinessSite: {
+            elevation: components["schemas"]["ReadinessSiteResult"] | null;
+            /** Set */
+            set: boolean;
+            snow: components["schemas"]["ReadinessSiteResult"] | null;
+        };
+        /** ReadinessSiteResult */
+        ReadinessSiteResult: {
+            /** Provider */
+            provider: string;
+            /** Reason */
+            reason: string | null;
+            /** Status */
+            status: string;
+            /** Test Values */
+            test_values: boolean;
+        };
+        /** ReadinessTable */
+        ReadinessTable: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "prices" | "carbon" | "design_values" | "dead_loads" | "analysis";
+            /** Table */
+            table: string;
+            /** Test Values */
+            test_values: boolean;
+            /** Version */
+            version: string;
+        };
+        /** ReadyMadeOffer */
+        ReadyMadeOffer: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "other_wall_assembly" | "engineered_connections" | "traditional_connections";
+            /** Label */
+            label: string;
+            /** Steps */
+            steps: (components["schemas"]["SetFootprintDimensionsStep"] | components["schemas"]["SetStoryHeightsStep"] | components["schemas"]["SetGableRoofParametersStep"] | components["schemas"]["SetTimberGridStep"] | components["schemas"]["SetMemberSectionStep"] | components["schemas"]["SetFrameParametersStep"] | components["schemas"]["SetConnectionTypeStep"] | components["schemas"]["AddSectionStep"] | components["schemas"]["SetWallAssemblyStep"] | components["schemas"]["AddOpeningStep"] | components["schemas"]["SetOpeningStep"] | components["schemas"]["RemoveOpeningStep"])[];
+        };
+        /** ReadyMadeOffers */
+        ReadyMadeOffers: {
+            /** Base Revision Id */
+            base_revision_id: string;
+            /**
+             * Offers
+             * @description Only the switches that change the current design (ALT-001 §5.5).
+             */
+            offers: components["schemas"]["ReadyMadeOffer"][];
+        };
+        /** ReadyMadeOrigin */
+        ReadyMadeOrigin: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "ready_made";
+            /**
+             * Ready Made
+             * @enum {string}
+             */
+            ready_made: "other_wall_assembly" | "engineered_connections" | "traditional_connections";
+        };
+        /**
+         * RecreateAlternativeRequest
+         * @description D171: the out-of-date alternative's latest steps, run again on the head, stored all or nothing.
+         */
+        RecreateAlternativeRequest: {
+            /**
+             * Label
+             * @default null
+             */
+            label: string | null;
+            /** Request Key */
+            request_key: string;
+        };
         /**
          * RejectProposalRequest
          * @description An empty object (API-002 §7.3).
          */
         RejectProposalRequest: Record<string, never>;
+        /**
+         * RemoveLastStepRequest
+         * @description D170: the latest version's steps without the last.
+         */
+        RemoveLastStepRequest: {
+            /** Request Key */
+            request_key: string;
+            /** Version */
+            version: number;
+        };
         /** RemoveOpening */
         RemoveOpening: {
             args: components["schemas"]["RemoveOpeningArgs"];
@@ -2989,6 +3845,11 @@ export interface components {
         };
         /** RevisionSummary */
         RevisionSummary: {
+            /**
+             * Alternative Id
+             * @description The alternative the committing `ApplyAlternative` chose, or null (ALT-001 §7; AC4-12).
+             */
+            alternative_id: string | null;
             /** Command Type */
             command_type: string | null;
             /** Created At */
@@ -3360,6 +4221,29 @@ export interface components {
              */
             type: "SetStoryHeights";
         };
+        /**
+         * SetTargetsRequest
+         * @description D141's three optional targets; an absent or null target is not set.
+         */
+        SetTargetsRequest: {
+            /** @default null */
+            budget: components["schemas"]["Budget"] | null;
+            /**
+             * Carbon Kg
+             * @default null
+             */
+            carbon_kg: number | null;
+            /**
+             * Format
+             * @constant
+             */
+            format: 1;
+            /**
+             * Wall U Value W M2 K
+             * @default null
+             */
+            wall_u_value_w_m2_k: number | null;
+        };
         /** SetTimberGrid */
         SetTimberGrid: {
             args: components["schemas"]["TimberGridArgs"];
@@ -3626,6 +4510,15 @@ export interface components {
             coverage: "none" | "partial" | "complete";
             total: components["schemas"]["homedesign__estimating__carbon__Range"] | null;
         };
+        /** StoredCarbon */
+        StoredCarbon: {
+            /**
+             * Coverage
+             * @enum {string}
+             */
+            coverage: "complete" | "partial" | "none";
+            total: components["schemas"]["CarbonTotals"] | null;
+        };
         /** StoredCarbonBook */
         StoredCarbonBook: {
             book: components["schemas"]["CarbonBook"];
@@ -3648,6 +4541,18 @@ export interface components {
             set_at: string;
             /** Set By */
             set_by: string;
+            /** Version */
+            version: number;
+        };
+        /** StoredTargets */
+        StoredTargets: {
+            /** Set At */
+            set_at: string;
+            /** Set By */
+            set_by: string;
+            targets: components["schemas"]["SetTargetsRequest"];
+            /** Targets Id */
+            targets_id: string;
             /** Version */
             version: number;
         };
@@ -3674,6 +4579,30 @@ export interface components {
             not_checked: components["schemas"]["NotCheckedTopic"][];
             summary: components["schemas"]["ChecksSummary"];
             units: components["schemas"]["ChecksUnits"];
+        };
+        /** StructureRow */
+        StructureRow: {
+            /** Checked */
+            checked: number | null;
+            /** Connections Not Checked */
+            connections_not_checked: number | null;
+            /** Missing Information */
+            missing_information: number | null;
+            /** Not Checked */
+            not_checked: number | null;
+            /** Over Capacity */
+            over_capacity: number | null;
+            /** Over Capacity Flag */
+            over_capacity_flag: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "not_available";
+            /** Text */
+            text: string | null;
+            /** Within Estimated Loads */
+            within_estimated_loads: number | null;
         };
         /**
          * StudFraming
@@ -3735,6 +4664,32 @@ export interface components {
              */
             group: "frame" | "walls" | "connections";
             stored: components["schemas"]["GroupRange"];
+        };
+        /** TargetStanding */
+        TargetStanding: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "within" | "over" | "straddles" | "missing";
+            /**
+             * Text
+             * @enum {string}
+             */
+            text: "Within target" | "Over target" | "Range straddles target" | "Missing information";
+        };
+        /** TargetsResponse */
+        TargetsResponse: {
+            targets: components["schemas"]["StoredTargets"] | null;
+        };
+        /** TargetsSet */
+        TargetsSet: {
+            /** Set At */
+            set_at: string;
+            /** Targets Id */
+            targets_id: string;
+            /** Version */
+            version: number;
         };
         /** ThermalDefinition */
         ThermalDefinition: {
@@ -3878,6 +4833,14 @@ export interface components {
              * @enum {string}
              */
             type: "UndoToRevision";
+        };
+        /** UserOrigin */
+        UserOrigin: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "user";
         };
         /**
          * Wall
@@ -4673,7 +5636,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
+            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4742,6 +5705,870 @@ export interface operations {
             };
             /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listAlternatives: {
+        parameters: {
+            query?: {
+                limit?: string | null;
+                before?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeList"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    createAlternative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The label and the origin. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAlternativeRequest"];
+            };
+        };
+        responses: {
+            /** @description An idempotent retry with the same `request_key` (`replayed: true`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description The new alternative. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getReadyMadeAlternatives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The offers. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadyMadeOffers"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getAlternative: {
+        parameters: {
+            query?: {
+                version?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                alternative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getAlternativeArtifact: {
+        parameters: {
+            query?: {
+                version?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                alternative_id: string;
+                artifact_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The envelope. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtifactEnvelope"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    discardAlternative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                alternative_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description An empty object. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscardAlternativeRequest"];
+            };
+        };
+        responses: {
+            /** @description The record, now `discarded`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    recreateAlternative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                alternative_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The key and an optional new label. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecreateAlternativeRequest"];
+            };
+        };
+        responses: {
+            /** @description An idempotent retry (`replayed: true`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description The new alternative (origin `recreated`). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getAlternativeSnapshot: {
+        parameters: {
+            query?: {
+                version?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                alternative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The candidate. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Snapshot"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    appendAlternativeStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                alternative_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The key, the version the editor read, and the step. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppendAlternativeStepRequest"];
+            };
+        };
+        responses: {
+            /** @description An idempotent retry (`replayed: true`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description The record at its new version. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    previewAlternativeStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                alternative_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The version and the step. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlternativeStepPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description The preview body. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeStepPreview"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    removeLastAlternativeStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                alternative_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The key and the version the editor read. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveLastStepRequest"];
+            };
+        };
+        responses: {
+            /** @description An idempotent retry (`replayed: true`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description The record at its new version. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeRecord"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getAlternativeViews: {
+        parameters: {
+            query?: {
+                version?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                alternative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Both views. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeViews"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5045,7 +6872,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
+            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5135,7 +6962,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
+            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5155,6 +6982,117 @@ export interface operations {
             };
             /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getComparison: {
+        parameters: {
+            query?: {
+                alternatives?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The comparison. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comparison"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getDataReadiness: {
+        parameters: {
+            query?: {
+                revision_id?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The list. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataReadiness"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5407,7 +7345,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
+            /** @description REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, ALTERNATIVE_VERSION_CONFLICT, PREVIEW_INVALID, or PREVIEW_EXPIRED. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5905,6 +7843,127 @@ export interface operations {
             };
             /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getTargets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current version. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetsResponse"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Any other error, including 500 INTERNAL. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    setTargets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The targets, format 1. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTargetsRequest"];
+            };
+        };
+        responses: {
+            /** @description The new version. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetsSet"];
+                };
+            };
+            /** @description Missing or unknown bearer token (UNAUTHORIZED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Project, revision, or artifact type not found, or not visible to the caller (D050). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description VALIDATION_FAILED or UNSUPPORTED_CONFIGURATION, with details. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -139,6 +139,13 @@ class ApplyProposalArgs(_Strict):
     proposal_id: Uuid
 
 
+class ApplyAlternativeArgs(_Strict):
+    """ALT-001 §7 (D138): the alternative whose steps are applied, and the version the user confirmed."""
+
+    alternative_id: Uuid
+    version: Annotated[SafeInt, Field(ge=1)]
+
+
 # --- envelopes ---------------------------------------------------------------
 
 
@@ -226,6 +233,11 @@ class ApplyProposal(_Command):
     args: ApplyProposalArgs
 
 
+class ApplyAlternative(_Command):
+    type: Literal["ApplyAlternative"]
+    args: ApplyAlternativeArgs
+
+
 AnyCommand = Annotated[
     Union[
         CreateReferenceProject,
@@ -243,6 +255,7 @@ AnyCommand = Annotated[
         SetOpening,
         RemoveOpening,
         ApplyProposal,
+        ApplyAlternative,
     ],
     Field(discriminator="type"),
 ]
@@ -264,6 +277,7 @@ COMMAND_TYPES = frozenset(
         "SetOpening",
         "RemoveOpening",
         "ApplyProposal",
+        "ApplyAlternative",
     }
 )
 
@@ -364,6 +378,27 @@ class ProposalInput:
     steps: Sequence[Any]
 
 
+@dataclass(frozen=True)
+class AlternativeInput:
+    """The read model of a stored alternative that ``ApplyAlternative`` needs (ALT-001 §7; as D099).
+
+    ``is_open`` is true when the alternative has no ``chosen`` or ``discarded`` event (its base is checked
+    against the command's). ``version_steps`` are the stored steps of the version the command names, or
+    ``None`` when no such version exists. ``from_proposal`` is true for origin ``proposal`` (§5.4: its
+    steps were written by an AI). ``actor_id`` is the alternative's creator: the steps' IDs are minted
+    with it (§5.3).
+    """
+
+    alternative_id: str
+    project_id: str
+    base_revision_id: str
+    actor_id: str
+    is_open: bool
+    latest_version: int
+    version_steps: Sequence[Any] | None
+    from_proposal: bool = False
+
+
 def parse_command(raw: Any) -> tuple[Any | None, ValidationResult | None]:
     """Parse an envelope (stage 1, interfaces.md §7.1). Paths are under the envelope."""
     return _parse(COMMAND_ADAPTER, raw, [])
@@ -424,6 +459,8 @@ def reject(path: str, code: str, message: str, value: Any = None) -> ValidationR
 
 __all__ = [
     "AddOpening",
+    "AlternativeInput",
+    "ApplyAlternative",
     "AddSection",
     "ApplyProposal",
     "CREATING_STEPS",

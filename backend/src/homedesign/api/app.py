@@ -27,7 +27,16 @@ from homedesign.analysis import AnalysisSettings
 from homedesign.estimating import EstimatingSettings
 from homedesign.dependencies.registry import default_registry
 from homedesign.model.validation import Issue
-from homedesign.project import MemoryStore, ProjectService, ProposalService, StoreProposalSource
+from homedesign.project import (
+    AlternativeService,
+    ComparisonService,
+    MemoryStore,
+    ProjectService,
+    ProposalService,
+    ReadinessService,
+    StoreAlternativeSource,
+    StoreProposalSource,
+)
 from homedesign.project.errors import ProjectError
 from homedesign.site import SiteLookup, SiteSettings, build_lookup, quiet_http_loggers
 
@@ -195,8 +204,12 @@ def create_app(
         openapi_url="/openapi.json",
     )
     extra = {"project_id_factory": project_id_factory} if project_id_factory else {}
-    app.state.service = ProjectService(store, token_key=settings.preview_key, registry=registry, proposals=StoreProposalSource(), site=site, **extra)
+    app.state.service = ProjectService(store, token_key=settings.preview_key, registry=registry, proposals=StoreProposalSource(), site=site,
+                                       alternatives=StoreAlternativeSource(), **extra)
     app.state.proposals = ProposalService(app.state.service, engine=engine, limiter=limiter)
+    app.state.alternatives = AlternativeService(app.state.service)  # ALT-001: needs no engine (D111)
+    app.state.comparison = ComparisonService(app.state.service, app.state.alternatives)
+    app.state.readiness = ReadinessService(app.state.service)
     app.state.ai_status = ai_status(ai_settings, engine)
     app.state.authenticator = authenticator or DevTokenAuthenticator(settings.dev_tokens)
     app.state.clock = clock or (lambda: datetime.now(UTC))

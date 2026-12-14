@@ -31,7 +31,7 @@ def test_documentation_is_docs_only(paths):
 
 @pytest.mark.parametrize("paths", [
     (),  # nothing changed
-    ("backend/src/homedesign/ai/prompts/proposal-1.md",),  # Markdown that ships with the code
+    ("backend/src/homedesign/ai/prompts/proposal-2.md",),  # Markdown that ships with the code
     ("docs/architecture/schemas/artifacts.v1.schema.json",),
     ("docs/reference-projects/vermont-timber-house/fixture.snapshot.json",),
     ("docs/implementation/roadmap.md", ".github/workflows/ci.yml"),
@@ -93,7 +93,7 @@ def test_ci_scope_on_pull_requests(tmp_path):
         "docs": ([{"docs/a.md": "b\n"}, {"README.md": "r\n"}], "docs_only=true"),
         "code, then docs": ([{"backend/app.py": "x = 2\n"}, {"docs/a.md": "b\n"}], "docs_only=false"),
         "a code file renamed to Markdown": ([{"backend/app.py": None, "docs/app.md": "x = 1\n"}], "docs_only=false"),
-        "the prompt": ([{"backend/src/homedesign/ai/prompts/proposal-1.md": "p\n"}], "docs_only=false"),
+        "the prompt": ([{"backend/src/homedesign/ai/prompts/proposal-2.md": "p\n"}], "docs_only=false"),
     }
     for name, (commits, expected) in cases.items():
         case = tmp_path / name.replace(" ", "-").replace(",", "")

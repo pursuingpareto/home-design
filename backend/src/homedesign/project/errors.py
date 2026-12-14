@@ -46,7 +46,7 @@ class CommandRejected(ProjectError):
     def __init__(self, result: ValidationResult) -> None:
         self.result = result
         self.code = result.code or "VALIDATION_FAILED"
-        if self.code == "REVISION_CONFLICT":
+        if self.code in ("REVISION_CONFLICT", "ALTERNATIVE_VERSION_CONFLICT"):  # ALT-001 §11: 409
             self.http_status = 409
         super().__init__(self.code)
 

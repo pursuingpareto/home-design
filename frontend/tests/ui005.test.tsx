@@ -570,7 +570,7 @@ describe("6. review (§7)", () => {
     expect(within(review).getByTestId("impact-members")).toHaveTextContent("Timber members: 6 added, 0 removed, 155 updated.");
     expect(within(review).getByTestId("impact-wall-framing")).toHaveTextContent("Wall framing: 258 added, 79 removed, 0 updated.");
     expect(within(review).getByTestId("impact-artifacts")).toHaveTextContent("Updates: 2D plan, 3D model, Timber schedule, Assembly schedule, Estimate.");
-    expect(review).toHaveTextContent("Classification: consequential (vs03-change-classes-1)");
+    expect(review).toHaveTextContent("Classification: consequential (vs04-change-classes-1)");
     const steps = [...within(await card()).getByTestId("proposal-steps").querySelectorAll("li")];
     expect(steps.map((li) => li.getAttribute("data-classification"))).toEqual(["consequential", "consequential"]);
     expect(steps.map((li) => li.textContent)).toEqual(["Switch every wall to Stud infill (consequential)", `Set the footprint to 40' 0" × 24' 0" (consequential)`]);

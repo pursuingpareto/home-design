@@ -17,7 +17,7 @@ from ..codes import Stage
 from ..limits import PROPOSAL_MAX_STEPS
 from ..schema import Snapshot
 from ..validation import ValidationResult, _Collector
-from .envelope import CREATING_STEPS, REFERENCE_ARGS, ProposalInput, StepReference, parse_step, reject
+from .envelope import CREATING_STEPS, REFERENCE_ARGS, AlternativeInput, ProposalInput, StepReference, parse_step, reject
 from .mint import mint
 
 AI_GENERATED_WARNING = {
@@ -46,6 +46,7 @@ class StepsResult:
     candidate: Snapshot | None
     steps: tuple[StepResult, ...]
     rejection: ValidationResult | None = None
+    last: Any = None  # the last step's own CandidateChange (ALT-001 §5.2: a step previewed on an alternative's candidate)
 
     @property
     def accepted(self) -> bool:
@@ -96,6 +97,7 @@ def run_steps(base: Snapshot, steps: Any, *, apply_command_id: str, actor_id: st
     command_ids = [step_command_id(project_id, actor_id, apply_command_id, k) for k in range(n)]
     candidate = base
     done: list[StepResult] = []
+    last = None
     for k, (raw, step, j) in enumerate(zip(steps, parsed, references)):
         args = copy.deepcopy(raw["args"])
         if j is not None:  # D101: the ID step j minted for the record it created
@@ -105,8 +107,36 @@ def run_steps(base: Snapshot, steps: Any, *, apply_command_id: str, actor_id: st
         if not result.accepted:
             return StepsResult(None, tuple(done), name_step(result.rejection, k))
         done.append(StepResult(step.type, copy.deepcopy(raw["args"]), result.change.classification, result.change.is_noop))
-        candidate = result.change.candidate
-    return StepsResult(candidate, tuple(done))
+        candidate, last = result.change.candidate, result.change
+    return StepsResult(candidate, tuple(done), last=last)
+
+
+def alternative_steps_id(project_id: str, actor_id: str, alternative_id: str) -> str:
+    """ALT-001 §5.3: the composite command ID an alternative's steps run under, in every version, view, comparison,
+    and in the revision ``ApplyAlternative`` creates, so a record the alternative creates has one ID everywhere."""
+    return mint("alternative-steps", project_id, actor_id, alternative_id, None)
+
+
+def created_ids(project_id: str, actor_id: str, apply_command_id: str, steps: Any) -> dict[str, int]:
+    """The ID each creating step (D101) of ``steps`` minted for its record, mapped to the step's index."""
+    out: dict[str, int] = {}
+    for j, raw in enumerate(steps):
+        kind = raw.get("type") if isinstance(raw, dict) else None
+        if kind in CREATING_STEPS:
+            out[mint("entity", project_id, actor_id, step_command_id(project_id, actor_id, apply_command_id, j), CREATING_STEPS[kind])] = j
+    return out
+
+
+def with_references(step: Any, earlier: dict[str, int]) -> Any:
+    """ALT-001 §5.3: a step whose reference argument names a record an earlier step created, stored as
+    ``{"created_by_step": j}``, so stored steps never hold IDs that exist only on a candidate (D101)."""
+    if not (isinstance(step, dict) and isinstance(step.get("args"), dict)):
+        return step
+    field = REFERENCE_ARGS.get(step.get("type"))
+    value = step["args"].get(field) if field else None
+    if not (isinstance(value, str) and value in earlier):
+        return step
+    return {**step, "args": {**step["args"], field: {"created_by_step": earlier[value]}}}
 
 
 def _utf16(text: str) -> bytes:
@@ -136,27 +166,49 @@ def name_step(result: ValidationResult, k: int) -> ValidationResult:
     return replace(result, issues=tuple(issues))
 
 
-def apply_proposal(base: Snapshot, command: Any, *, actor_id: str, at: str, proposal: ProposalInput | None):
-    """``propose`` for a parsed ``ApplyProposal`` whose base matches (MODEL-007 §5.4, §6)."""
-    from .propose import CLASSIFICATION, WARNINGS, CandidateChange, ProposeResult, _content, _diff, command_hash
+def apply_alternative(base: Snapshot, command: Any, *, actor_id: str, at: str, alternative: AlternativeInput | None):
+    """``propose`` for a parsed ``ApplyAlternative`` whose base matches (ALT-001 §7)."""
+    from .propose import WARNINGS
 
-    def rejected(result: ValidationResult) -> ProposeResult:
-        return ProposeResult(rejection=result)
-
-    proposal_id = command.args.proposal_id
-    # Check 1: another project's proposal looks like a missing one (D044, D050).
-    if proposal is None or proposal.proposal_id != proposal_id or proposal.project_id != base.project_id:
-        return rejected(reject("args.proposal_id", codes.DANGLING_REFERENCE, "Proposal does not exist.", proposal_id))
-    # Check 2 (D093).
-    if not proposal.is_open:
-        return rejected(reject("args.proposal_id", codes.PROPOSAL_NOT_OPEN, "The proposal was applied, rejected, or superseded, or is not a proposal.", proposal_id))
-    # Check 3: a proposal is never rebased (D092); interfaces.md §7.1 gives a stale command no details.
-    if proposal.base_revision_id != command.base_revision_id:
-        return rejected(ValidationResult(False, "REVISION_CONFLICT", ()))
-
-    ran = run_steps(base, proposal.steps, apply_command_id=command.command_id, actor_id=actor_id, at=at)
+    alternative_id = command.args.alternative_id
+    # Check 1: another project's alternative looks like a missing one (D050).
+    if alternative is None or alternative.alternative_id != alternative_id or alternative.project_id != base.project_id:
+        return _rejected(reject("args.alternative_id", codes.DANGLING_REFERENCE, "Alternative does not exist.", alternative_id))
+    # Check 2: a chosen or discarded alternative.
+    if not alternative.is_open:
+        return _rejected(reject("args.alternative_id", codes.ALTERNATIVE_NOT_OPEN, "The alternative was chosen or discarded.", alternative_id))
+    # Check 3: an alternative is never applied to another base (D138); interfaces.md §7.1 gives a stale command no details.
+    if alternative.base_revision_id != command.base_revision_id:
+        return _rejected(ValidationResult(False, "REVISION_CONFLICT", ()))
+    # Check 4: the version the user confirmed must be the latest (another tab may have changed it).
+    if command.args.version != alternative.latest_version or alternative.version_steps is None:
+        return _rejected(version_conflict("args.version", alternative.latest_version))
+    # Check 5: MODEL-007's checks, with the alternative's own step IDs (§5.3).
+    apply_id = alternative_steps_id(base.project_id, alternative.actor_id, alternative_id)
+    ran = run_steps(base, alternative.version_steps, apply_command_id=apply_id, actor_id=alternative.actor_id, at=at)
     if not ran.accepted:
-        return rejected(ran.rejection)
+        return _rejected(ran.rejection)
+    warnings = (*WARNINGS, AI_GENERATED_WARNING) if alternative.from_proposal else WARNINGS
+    return _finish_composite(base, command, actor_id, at, ran, warnings)
+
+
+def version_conflict(path: str, latest: int) -> ValidationResult:
+    """409 ``ALTERNATIVE_VERSION_CONFLICT`` (ALT-001 §11): one detail naming the latest version."""
+    from ..validation import Issue
+
+    return ValidationResult(False, codes.ALTERNATIVE_VERSION_CONFLICT,
+                            (Issue(path, codes.ALTERNATIVE_VERSION_CONFLICT, "The alternative has a newer version.", latest),))
+
+
+def _rejected(result: ValidationResult):
+    from .propose import ProposeResult
+
+    return ProposeResult(rejection=result)
+
+
+def _finish_composite(base: Snapshot, command: Any, actor_id: str, at: str, ran: StepsResult, warnings: tuple) -> Any:
+    """One candidate, one revision, one operation for a command of steps (MODEL-007 §5.4, ALT-001 §7)."""
+    from .propose import CLASSIFICATION, CandidateChange, ProposeResult, _content, _diff, command_hash
 
     def mint_fn(purpose: str, key: str | None) -> str:
         return mint(purpose, base.project_id, actor_id, command.command_id, key)
@@ -180,7 +232,31 @@ def apply_proposal(base: Snapshot, command: Any, *, actor_id: str, at: str, prop
             connections=diffs["Connection"],
             walls=diffs["Wall"],
             wall_framing=diffs["WallFramingPiece"],
-            warnings=(*WARNINGS, AI_GENERATED_WARNING),
+            warnings=warnings,
             steps=tuple(s.to_dict() for s in ran.steps),
         )
     )
+
+
+def apply_proposal(base: Snapshot, command: Any, *, actor_id: str, at: str, proposal: ProposalInput | None):
+    """``propose`` for a parsed ``ApplyProposal`` whose base matches (MODEL-007 §5.4, §6)."""
+    from .propose import WARNINGS, ProposeResult
+
+    def rejected(result: ValidationResult) -> ProposeResult:
+        return ProposeResult(rejection=result)
+
+    proposal_id = command.args.proposal_id
+    # Check 1: another project's proposal looks like a missing one (D044, D050).
+    if proposal is None or proposal.proposal_id != proposal_id or proposal.project_id != base.project_id:
+        return rejected(reject("args.proposal_id", codes.DANGLING_REFERENCE, "Proposal does not exist.", proposal_id))
+    # Check 2 (D093).
+    if not proposal.is_open:
+        return rejected(reject("args.proposal_id", codes.PROPOSAL_NOT_OPEN, "The proposal was applied, rejected, superseded, or kept, or is not a proposal.", proposal_id))
+    # Check 3: a proposal is never rebased (D092); interfaces.md §7.1 gives a stale command no details.
+    if proposal.base_revision_id != command.base_revision_id:
+        return rejected(ValidationResult(False, "REVISION_CONFLICT", ()))
+
+    ran = run_steps(base, proposal.steps, apply_command_id=command.command_id, actor_id=actor_id, at=at)
+    if not ran.accepted:
+        return rejected(ran.rejection)
+    return _finish_composite(base, command, actor_id, at, ran, (*WARNINGS, AI_GENERATED_WARNING))

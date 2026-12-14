@@ -128,28 +128,57 @@ class ArtifactService:
 
     # --- candidate views (API-002 §8; D094) --------------------------------------------------
 
-    def candidate_envelopes(self, project_id: str, candidate: Snapshot, kinds: tuple[str, ...], *, now: datetime) -> dict[str, dict[str, Any]]:
+    def candidate_envelopes(self, project_id: str, candidate: Snapshot, kinds: tuple[str, ...], *, now: datetime,
+                            reuse: bool = False) -> dict[str, dict[str, Any]]:
         """Envelopes of ``kinds`` derived from a candidate that is not a stored revision. Writes nothing.
 
         Each is the artifact route's envelope (artifacts.md §2) with ``source_revision_id`` the
-        candidate's revision, ``head: false``, ``generated_at`` = ``now``, its fingerprint, and the
-        standing warnings; a failed builder is ``FAILED``. Only derivations without dependencies.
+        candidate's revision, ``head: false``, its fingerprint, and the standing warnings; a failed builder
+        is ``FAILED``. A requested type's dependencies are derived first, in the registry's order, and passed
+        to its selector, as ``impact`` does for the candidate side (ALT-001 §8.3). With ``reuse`` (an
+        alternative's candidate, §8.2), a stored row of the project with the same type, fingerprint, and
+        generator version is used instead of deriving, ``generated_at`` included; otherwise (the proposal
+        views, D094) every type is derived, with ``generated_at`` = ``now``.
         """
+        registered = self.registry.derivations
+        needed: set[str] = set()
+
+        def close(kind: str) -> None:
+            if kind in registered and kind not in needed:
+                needed.add(kind)
+                for dependency in registered[kind].depends_on:
+                    close(dependency)
+
+        for kind in kinds:
+            close(kind)
+        plan = [d for d in self.registry.ordered() if d.artifact_type in needed]
         with self.store.transaction() as tx:
-            externals = {k: self._external(tx, project_id, d) for k in kinds if (d := self.registry.derivations.get(k)) is not None}
+            externals = {d.artifact_type: self._external(tx, project_id, d) for d in plan}
+        outcomes: dict[str, Outcome] = {}
+        rows: dict[str, ArtifactRow] = {}
+        for derivation in plan:  # dependency order
+            kind = derivation.artifact_type
+            upstream = {d: outcomes[d] for d in derivation.depends_on if d in outcomes}
+            selection = self._select(derivation, candidate, upstream)
+            input_fingerprint = self._fingerprint(derivation, candidate, selection, externals[kind])
+            hit = None
+            if reuse:
+                with self.store.transaction() as tx:
+                    hit = tx.find_reusable_artifact(project_id, kind, input_fingerprint, derivation.generator_version)
+            if hit is not None:
+                outcome = _outcome(hit)
+                rows[kind] = replace(hit, revision_id=candidate.revision_id)
+            else:
+                outcome = self._run(derivation, project_id, selection, externals[kind], upstream)
+                rows[kind] = self._row(project_id, candidate.revision_id, derivation, input_fingerprint, outcome, now)
+            outcomes[kind] = outcome
         out: dict[str, dict[str, Any]] = {}
         for kind in kinds:
-            derivation = self.registry.derivations.get(kind)
+            derivation = registered.get(kind)
             if derivation is None:
                 out[kind] = self._envelope(project_id, candidate, False, kind, None, None, "MISSING")
-                continue
-            if derivation.depends_on:
-                raise ValueError(f"{kind} depends on other artifacts; candidate views derive only independent ones")
-            selection = self._select(derivation, candidate, {})
-            input_fingerprint = self._fingerprint(derivation, candidate, selection, externals[kind])
-            outcome = self._run(derivation, project_id, selection, externals[kind], {})
-            row = self._row(project_id, candidate.revision_id, derivation, input_fingerprint, outcome, now)
-            out[kind] = self._envelope(project_id, candidate, False, kind, derivation, row, outcome.status)
+            else:
+                out[kind] = self._envelope(project_id, candidate, False, kind, derivation, rows[kind], rows[kind].status)
         return out
 
     # --- derivation and reuse (DEP-001 §7) -------------------------------------------------
