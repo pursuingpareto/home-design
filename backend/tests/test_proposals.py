@@ -202,7 +202,7 @@ STEP_SETS = {
 
 def test_step_sets_cover_every_allowed_type():
     assert {s["type"] for steps in STEP_SETS.values() for s in steps} == PROPOSAL_STEP_TYPES
-    assert len(PROPOSAL_STEP_TYPES) == 12 and PROPOSAL_STEP_TYPES == set(CLASSIFICATION) - {"CreateReferenceProject", "UndoToRevision", "ApplyProposal"}
+    assert len(PROPOSAL_STEP_TYPES) == 12 and PROPOSAL_STEP_TYPES == set(CLASSIFICATION) - {"CreateReferenceProject", "UndoToRevision", "ApplyProposal", "ApplyAlternative"}
 
 
 @pytest.mark.parametrize("name", STEP_SETS)

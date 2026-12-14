@@ -43,7 +43,7 @@ AT0 = format_timestamp(T0)
 WARNING_CODES = ["PRELIMINARY_UNVERIFIED", "AI_GENERATED_UNVERIFIED"]
 FAKE = EngineIdentity("fake", "fake-1")
 SUMMARY_KEYS = {"proposal_id", "thread_id", "follows_proposal_id", "thread_position", "request_text", "outcome", "status", "superseded_reason",
-                "superseded_by", "revision_id", "step_count", "engine", "base_revision_id", "created_at", "closed_at"}
+                "superseded_by", "revision_id", "alternative_id", "step_count", "engine", "base_revision_id", "created_at", "closed_at"}
 
 
 # --- engines and limiters ---------------------------------------------------------------------------------

@@ -510,6 +510,13 @@ NON_SNAPSHOT_CODES = {
     # API-002 §11: proposal request errors, raised by the create route.
     codes.EMPTY_TEXT: "test_proposal_api.py::test_request_body_errors",
     codes.PROPOSAL_NOT_LATEST: "test_proposal_api.py::test_a_follow_up_sees_its_thread_and_supersedes",
+    # ALT-001 §11: alternative errors, raised by ApplyAlternative and the alternative routes.
+    codes.ALTERNATIVE_NOT_OPEN: "test_alternatives.py::test_choosing",
+    codes.ALTERNATIVE_NOT_OUT_OF_DATE: "test_alternatives.py::test_limit_and_statuses",
+    codes.ALTERNATIVE_VERSION_CONFLICT: "test_alternatives.py::test_choosing_refusals",
+    codes.ALTERNATIVE_LIMIT: "test_alternatives.py::test_limit_and_statuses",
+    codes.ALTERNATIVE_STEP_NOOP: "test_alternatives.py::test_append_validates_refuses_and_writes_only_records",
+    codes.READY_MADE_NOT_OFFERED: "test_alternatives.py::test_ready_made_offers",
 }
 
 

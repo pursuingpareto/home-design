@@ -483,11 +483,11 @@ def test_carbon_books_are_append_only(pg_url):
         conn.execute("DELETE FROM carbon_books WHERE project_id = %s", (pid,))
 
 
-def test_migration_0008_is_the_last_and_creates_carbon_books():
+def test_migration_0008_creates_carbon_books():
     from homedesign.project.migrate import migration_files
 
     names = [name for name, _ in migration_files()]
-    assert names[-1] == "0008_carbon_books" and "CREATE TABLE carbon_books" in dict(migration_files())["0008_carbon_books"]
+    assert names[-1] == "0009_alternatives" and "0008_carbon_books" in names and "CREATE TABLE carbon_books" in dict(migration_files())["0008_carbon_books"]
 
 
 def test_routes_put_get_and_validation(store):
