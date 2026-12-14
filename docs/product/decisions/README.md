@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D173. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D176. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -173,6 +173,9 @@
 - D171: [VS-04 recreating an alternative is all or nothing](D171-vs04-recreate-all-or-nothing.md) — every step must apply on the current head, or nothing is stored and the failing step is named (ALT-001 proposal 3).
 - D172: [VS-04 the data readiness list: a route, and a pinned list for the reference house](D172-vs04-data-readiness-route-and-fixture.md) — the head's missing prices, factors, and check inputs, with test-value flags; overrides count as values; a fixture pins the reference house on the real tables (ALT-001 proposal 4).
 - D173: [VS-04 the map and the place search: Leaflet, providers by configuration, OpenStreetMap in development only](D173-vs04-map-and-place-search-providers.md) — map and search off unless configured; typed coordinates always; Nominatim on submit only, with a town-or-road hint; production providers chosen with hosting (UI-006 proposal 1).
+- D174: [VS-04 where the site and results live in the browser](D174-vs04-browser-layout-for-results.md) — summaries in the side column, the members table full width below the views, the map in a dialog, the detailed views as printable pages at their own routes (UI-006 proposal 2).
+- D175: [VS-04 entering a range: From and an optional To](D175-vs04-price-range-from-and-optional-to.md) — a blank To is a single price; To below From refused in the form; the server still validates (UI-006 proposal 3).
+- D176: [VS-04 results in the views: no colors; select the over-capacity members](D176-vs04-no-result-colors-select-over-capacity.md) — no member colored by result; Show them selects every over-capacity member through a `members` selection kind, with a banner and Clear (UI-006 proposal 4).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
