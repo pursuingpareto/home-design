@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D168. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D172. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -168,6 +168,10 @@
 - D166: [VS-04 carbon lines on the estimate's keys, with a summary per material](D166-vs04-carbon-lines-on-estimate-keys.md) — lines pair with the cost lines; factors stay keyed by material and connection type (ENV-001 proposal 2).
 - D167: [VS-04 the owner's carbon overrides in a carbon book of their own](D167-vs04-separate-carbon-book.md) — migration `0008_carbon_books`, `…/carbon-book` routes; each book stales only its own artifact (ENV-001 proposal 3).
 - D168: [VS-04 real carbon factors from cited public sources now; no licensed datasets](D168-vs04-real-carbon-factors-from-cited-public-sources.md) — U.S. government publications and individual cited EPD and study values; not ICE, EC3, or CLF's dataset; no row without a source (ENV-001 proposal 4).
+- D169: [VS-04 at most three open alternatives, on the current design](D169-vs04-three-open-alternatives.md) — only alternatives on the head that are neither chosen nor discarded count and are compared; out-of-date ones wait to be recreated or discarded (ALT-001 proposal 1).
+- D170: [VS-04 an alternative's last step can be removed](D170-vs04-remove-last-step.md) — append, and "undo last change" inside an alternative as a new version; no other step is removed (ALT-001 proposal 2).
+- D171: [VS-04 recreating an alternative is all or nothing](D171-vs04-recreate-all-or-nothing.md) — every step must apply on the current head, or nothing is stored and the failing step is named (ALT-001 proposal 3).
+- D172: [VS-04 the data readiness list: a route, and a pinned list for the reference house](D172-vs04-data-readiness-route-and-fixture.md) — the head's missing prices, factors, and check inputs, with test-value flags; overrides count as values; a fixture pins the reference house on the real tables (ALT-001 proposal 4).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
