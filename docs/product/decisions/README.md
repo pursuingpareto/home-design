@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D177. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D178. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -177,6 +177,7 @@
 - D175: [VS-04 entering a range: From and an optional To](D175-vs04-price-range-from-and-optional-to.md) — a blank To is a single price; To below From refused in the form; the server still validates (UI-006 proposal 3).
 - D176: [VS-04 results in the views: no colors; select the over-capacity members](D176-vs04-no-result-colors-select-over-capacity.md) — no member colored by result; Show them selects every over-capacity member through a `members` selection kind, with a banner and Clear (UI-006 proposal 4).
 - D177: [VS-04 where alternatives and the comparison live in the browser](D177-vs04-comparison-page.md) — an Alternatives panel in the side column; the comparison on a printable page of its own at `#/projects/<id>/compare`; Show in views returns to the workspace with Back to comparison (UI-007 proposal 1, the product owner's choice over the recommendation).
+- D178: [VS-04 editing an alternative in the browser](D178-vs04-editing-an-alternative.md) — the whole workspace on the alternative at its own route; editors, views with Before / After, schedules, and summaries follow it; picking on; routine changes appended at once, consequential ones through Add to alternative (UI-007 proposal 2).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
