@@ -3,14 +3,14 @@
 import type { Site, SiteElevation, SiteLookupStatus, SiteSnow } from "../api/types";
 import type { MapConfig } from "./mapConfig";
 
-const SNOW_REASON: Record<string, string> = {
+export const SNOW_REASON: Record<string, string> = {
   not_configured: "the snow-load lookup is not set up on this server",
   service_failed: "the lookup failed",
   limit_at_service: "the lookup failed",
   no_value: "the lookup gave no usable snow load",
   unrecognized_reply: "the lookup gave no usable snow load",
 };
-const ELEVATION_REASON: Record<string, string> = {
+export const ELEVATION_REASON: Record<string, string> = {
   not_configured: "the elevation lookup is not set up on this server",
   service_failed: "the lookup failed",
   no_value: "the lookup gave no usable elevation",

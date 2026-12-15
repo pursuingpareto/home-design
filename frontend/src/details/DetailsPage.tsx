@@ -8,7 +8,8 @@
 import { useEffect, useState } from "react";
 
 import { ApiError } from "../api/client";
-import type { CarbonEnvelope, ChecksEnvelope, EstimateEnvelope, ProjectResponse, RevisionSummary, ScheduleEnvelope } from "../api/types";
+import { statusWords } from "../alternatives/words";
+import type { Alternative, CarbonEnvelope, ChecksEnvelope, EstimateEnvelope, ProjectResponse, RevisionSummary, ScheduleEnvelope } from "../api/types";
 import { useApp } from "../app/context";
 import { ErrorNotice } from "../app/ErrorNotice";
 import { href, type DetailsArtifact } from "../app/routing";
@@ -29,9 +30,24 @@ type Loaded = {
   revisionId: string;
   envelope: ChecksEnvelope | EstimateEnvelope | CarbonEnvelope;
   schedule: ScheduleEnvelope | null;
+  /** UI-007 §7.5: an alternative's page reads the candidate's artifact at a version. */
+  alternative: Alternative | null;
 };
 
-export function DetailsPage({ projectId, revisionId, artifact }: { projectId: string; revisionId: string | null; artifact: DetailsArtifact }) {
+export function DetailsPage({
+  projectId,
+  revisionId,
+  artifact,
+  alternativeId = null,
+  version = null,
+}: {
+  projectId: string;
+  revisionId: string | null;
+  artifact: DetailsArtifact;
+  /** UI-007 §7.5: `#/projects/<id>/alternatives/<aid>/versions/<v>/details/…`, the same bodies, unchanged. */
+  alternativeId?: string | null;
+  version?: number | null;
+}) {
   const { api, units, signOut } = useApp();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -40,13 +56,23 @@ export function DetailsPage({ projectId, revisionId, artifact }: { projectId: st
     let live = true;
     (async () => {
       try {
+        if (alternativeId !== null && version !== null) {
+          const [project, revisions, alternative] = await Promise.all([api.getProject(projectId), api.listRevisions(projectId), api.getAlternative(projectId, alternativeId, version)]);
+          const [envelope, schedule] = await Promise.all([
+            api.alternativeArtifact(projectId, alternativeId, TYPE[artifact], version) as Promise<Loaded["envelope"]>,
+            artifact === "cost" ? api.alternativeArtifact(projectId, alternativeId, "timber_schedule", version) : Promise.resolve(null),
+          ]);
+          const base = alternative.base_revision_id;
+          if (live) setLoaded({ project, revision: revisions.find((r) => r.revision_id === base) ?? null, revisionId: base, envelope, schedule, alternative });
+          return;
+        }
         const [project, revisions] = await Promise.all([api.getProject(projectId), api.listRevisions(projectId)]);
         const rev = revisionId ?? project.head_revision_id;
         const [envelope, schedule] = await Promise.all([
           api.artifact(projectId, TYPE[artifact], rev) as Promise<Loaded["envelope"]>,
           artifact === "cost" ? api.artifact(projectId, "timber_schedule", rev) : Promise.resolve(null),
         ]);
-        if (live) setLoaded({ project, revision: revisions.find((r) => r.revision_id === rev) ?? null, revisionId: rev, envelope, schedule });
+        if (live) setLoaded({ project, revision: revisions.find((r) => r.revision_id === rev) ?? null, revisionId: rev, envelope, schedule, alternative: null });
       } catch (e) {
         if (!live) return;
         setError(e);
@@ -56,7 +82,7 @@ export function DetailsPage({ projectId, revisionId, artifact }: { projectId: st
     return () => {
       live = false;
     };
-  }, [api, projectId, revisionId, artifact, signOut]);
+  }, [api, projectId, revisionId, artifact, alternativeId, version, signOut]);
 
   useEffect(() => {
     document.title = `${TITLE[artifact]} · Home Design`;
@@ -65,7 +91,7 @@ export function DetailsPage({ projectId, revisionId, artifact }: { projectId: st
   if (error instanceof ApiError && error.status === 404) {
     return (
       <main className="details-page">
-        <p role="alert">Project not found. It may not exist, or it may belong to someone else.</p>
+        <p role="alert">{alternativeId !== null ? "Alternative not found." : "Project not found. It may not exist, or it may belong to someone else."}</p>
       </main>
     );
   }
@@ -73,16 +99,33 @@ export function DetailsPage({ projectId, revisionId, artifact }: { projectId: st
   const notice = envelope?.warnings.find((w) => w.code === "ANALYSIS_NOT_VERIFIED");
   const isChecks = artifact === "checks";
   return (
-    <main className="details-page" data-testid="details-page" data-artifact={artifact} data-revision-id={loaded?.revisionId ?? ""}>
+    <main
+      className="details-page"
+      data-testid="details-page"
+      data-artifact={artifact}
+      data-revision-id={loaded?.revisionId ?? ""}
+      data-alternative-id={alternativeId ?? undefined}
+      data-version={version ?? undefined}
+    >
       <nav className="no-print">
-        <a href={href({ name: "workspace", projectId, revisionId })}>Back to the workspace</a>{" "}
+        <a href={alternativeId !== null ? href({ name: "alternative", projectId, alternativeId }) : href({ name: "workspace", projectId, revisionId })}>Back to the workspace</a>{" "}
         <button type="button" onClick={() => window.print()}>
           Print
         </button>
       </nav>
       <header className="details-header">
         <h1>{TITLE[artifact]}</h1>
-        {loaded && (
+        {loaded?.alternative && (
+          <div data-testid="details-alternative">
+            <p>
+              Alternative '{loaded.alternative.label}', version {loaded.alternative.version}, on revision {loaded.revision?.sequence ?? "?"}. Not chosen: these are the figures the
+              design would have if it were chosen.
+            </p>
+            <p>Status when read: {statusWords(loaded.alternative.status)}</p>
+            {loaded.alternative.version !== loaded.alternative.latest_version && <p className="notice">This is not the alternative's latest version.</p>}
+          </div>
+        )}
+        {loaded && !loaded.alternative && (
           <p data-testid="details-revision">
             Project <code>{loaded.project.project_id}</code> · Revision {loaded.revision?.sequence ?? "?"} (<code>{loaded.revisionId}</code>
             {loaded.revision && `, ${loaded.revision.created_at.slice(0, 10)}`}){loaded.revisionId === loaded.project.head_revision_id ? " · the head" : " · a historical revision"}

@@ -8,6 +8,18 @@ import createClient from "openapi-fetch";
 import type { paths } from "./schema";
 import type {
   AiStatus,
+  Alternative,
+  AlternativeList,
+  AlternativeStep,
+  AlternativeStepPreview,
+  AlternativeViews,
+  Comparison,
+  CreateAlternativeRequest,
+  DataReadiness,
+  ReadyMadeOffers,
+  StoredTargets,
+  Targets,
+  TargetsSet,
   ArtifactType,
   Command,
   CarbonBook,
@@ -100,6 +112,7 @@ export function createApi(options: ApiOptions) {
   });
   const project = (project_id: string) => ({ params: { path: { project_id } } });
   const proposal = (project_id: string, proposal_id: string) => ({ params: { path: { project_id, proposal_id } } });
+  const alternative = (project_id: string, alternative_id: string) => ({ params: { path: { project_id, alternative_id } } });
 
   return {
     async listProjects(): Promise<ProjectSummary[]> {
@@ -204,10 +217,94 @@ export function createApi(options: ApiOptions) {
       });
       return (await unwrap(request)).data as ProposalViews;
     },
+    // --- VS-04 alternatives, the comparison, targets, and the data readiness list (UI-007 §14; ALT-001) ---
+    async listAlternatives(projectId: string, page: { before?: string } = {}): Promise<AlternativeList> {
+      const query: { before?: string } = page.before !== undefined ? { before: page.before } : {};
+      return (await unwrap(client.GET("/api/v1/projects/{project_id}/alternatives", { params: { path: { project_id: projectId }, query } }))).data;
+    },
+    async getAlternative(projectId: string, alternativeId: string, version?: number): Promise<Alternative> {
+      const request = client.GET("/api/v1/projects/{project_id}/alternatives/{alternative_id}", {
+        params: { path: { project_id: projectId, alternative_id: alternativeId }, query: version !== undefined ? { version: String(version) } : {} },
+      });
+      return (await unwrap(request)).data;
+    },
+    async readyMadeOffers(projectId: string): Promise<ReadyMadeOffers> {
+      return (await unwrap(client.GET("/api/v1/projects/{project_id}/alternatives/ready-made", project(projectId)))).data;
+    },
+    /** 201 for a new record; 200 with `replayed: true` for a retry with the same `request_key` (D109). */
+    async createAlternative(projectId: string, body: CreateAlternativeRequest): Promise<{ body: Alternative; status: number }> {
+      const { data, status } = await unwrap(client.POST("/api/v1/projects/{project_id}/alternatives", { ...project(projectId), body }));
+      return { body: data, status };
+    },
+    async previewAlternativeStep(projectId: string, alternativeId: string, body: { version: number; step: AlternativeStep }): Promise<AlternativeStepPreview> {
+      return (await unwrap(client.POST("/api/v1/projects/{project_id}/alternatives/{alternative_id}/steps/preview", { ...alternative(projectId, alternativeId), body }))).data;
+    },
+    async appendAlternativeStep(projectId: string, alternativeId: string, body: { request_key: string; version: number; step: AlternativeStep }): Promise<Alternative> {
+      return (await unwrap(client.POST("/api/v1/projects/{project_id}/alternatives/{alternative_id}/steps", { ...alternative(projectId, alternativeId), body }))).data;
+    },
+    async removeLastAlternativeStep(projectId: string, alternativeId: string, body: { request_key: string; version: number }): Promise<Alternative> {
+      return (await unwrap(client.POST("/api/v1/projects/{project_id}/alternatives/{alternative_id}/steps/remove-last", { ...alternative(projectId, alternativeId), body }))).data;
+    },
+    async discardAlternative(projectId: string, alternativeId: string): Promise<Alternative> {
+      return (await unwrap(client.POST("/api/v1/projects/{project_id}/alternatives/{alternative_id}/discard", { ...alternative(projectId, alternativeId), body: {} }))).data;
+    },
+    async recreateAlternative(projectId: string, alternativeId: string, body: { request_key: string; label: string | null }): Promise<{ body: Alternative; status: number }> {
+      const { data, status } = await unwrap(client.POST("/api/v1/projects/{project_id}/alternatives/{alternative_id}/recreate", { ...alternative(projectId, alternativeId), body }));
+      return { body: data, status };
+    },
+    /** The candidate's snapshot, for the editors on the alternative's route (UI-007 §6). */
+    async alternativeSnapshot(projectId: string, alternativeId: string, version?: number): Promise<Snapshot> {
+      const request = client.GET("/api/v1/projects/{project_id}/alternatives/{alternative_id}/snapshot", {
+        params: { path: { project_id: projectId, alternative_id: alternativeId }, query: version !== undefined ? { version: String(version) } : {} },
+      });
+      return (await unwrap(request)).data;
+    },
+    async alternativeViews(projectId: string, alternativeId: string, version?: number): Promise<AlternativeViews> {
+      const request = client.GET("/api/v1/projects/{project_id}/alternatives/{alternative_id}/views", {
+        params: { path: { project_id: projectId, alternative_id: alternativeId }, query: version !== undefined ? { version: String(version) } : {} },
+      });
+      return (await unwrap(request)).data as AlternativeViews;
+    },
+    async alternativeArtifact<T extends ArtifactType>(projectId: string, alternativeId: string, type: T, version?: number): Promise<TypedEnvelope<PayloadByType[T]>> {
+      const request = client.GET("/api/v1/projects/{project_id}/alternatives/{alternative_id}/artifacts/{artifact_type}", {
+        params: { path: { project_id: projectId, alternative_id: alternativeId, artifact_type: type }, query: version !== undefined ? { version: String(version) } : {} },
+      });
+      return (await unwrap(request)).data as TypedEnvelope<PayloadByType[T]>;
+    },
+    /** Every open alternative, oldest first (no `alternatives` parameter; UI-007 §7.1). */
+    async comparison(projectId: string): Promise<Comparison> {
+      return (await unwrap(client.GET("/api/v1/projects/{project_id}/comparison", project(projectId)))).data;
+    },
+    async getTargets(projectId: string): Promise<StoredTargets | null> {
+      return (await unwrap(client.GET("/api/v1/projects/{project_id}/targets", project(projectId)))).data.targets;
+    },
+    async setTargets(projectId: string, body: Targets): Promise<TargetsSet> {
+      return (await unwrap(client.PUT("/api/v1/projects/{project_id}/targets", { ...project(projectId), body }))).data;
+    },
+    async dataReadiness(projectId: string, revisionId?: string): Promise<DataReadiness> {
+      const request = client.GET("/api/v1/projects/{project_id}/data-readiness", {
+        params: { path: { project_id: projectId }, query: revisionId ? { revision_id: revisionId } : {} },
+      });
+      return (await unwrap(request)).data;
+    },
   };
 }
 
 export type Api = ReturnType<typeof createApi>;
+
+/**
+ * A create, append, remove-last, or recreate with one request key: a network failure is retried with the same key,
+ * up to 3 attempts in all, so a replay returns the stored record and nothing is made twice (UI-007 §12; D109, D119).
+ */
+export async function withKeyRetry<T>(send: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await send();
+    } catch (error) {
+      if (!(error instanceof ApiError) || !error.isNetwork || attempt >= attempts) throw error;
+    }
+  }
+}
 
 /**
  * Commit, retrying in-transit failures with the **same** command (same `command_id`), so an earlier

@@ -1,6 +1,6 @@
 /** The impact preview for a consequential command (interfaces.md §3; UI-001 §5). Display translation only. */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { ApiError } from "../api/client";
 import { ErrorNotice } from "../app/ErrorNotice";
@@ -13,6 +13,8 @@ import type { FlowState } from "./useCommandFlow";
 import { recordLabel, snapshotLabels, type SnapshotLabels } from "./wallLabels";
 
 type Change = PreviewResponse["changes"][number];
+/** A preview's impact: a command's (with a token) or an alternative step's (none; UI-007 §6). */
+export type ImpactPreview = Omit<PreviewResponse, "preview_token" | "expires_at">;
 
 function displayValue(field: string, value: unknown, units: UnitSystem, labels: SnapshotLabels): string {
   if (typeof value === "number" && field.endsWith("_m")) return formatLength(value, units);
@@ -56,7 +58,7 @@ export function artifactsText(impacted: readonly string[]): string {
 }
 
 /** The openings a preview removes (`changes` entries of kind Opening with `after: null`), in served order. */
-export function removedOpenings(preview: PreviewResponse): Change[] {
+export function removedOpenings(preview: ImpactPreview): Change[] {
   return preview.changes.filter((c) => c.entity_kind === "Opening" && c.field === "" && c.after === null);
 }
 
@@ -65,7 +67,7 @@ export function removedOpenings(preview: PreviewResponse): Change[] {
  * (a grid edit), the text says so; otherwise (for example undoing an added opening) it says only that
  * they are removed.
  */
-function RemovedOpenings({ preview, labels, units }: { preview: PreviewResponse; labels: SnapshotLabels; units: UnitSystem }) {
+function RemovedOpenings({ preview, labels, units }: { preview: ImpactPreview; labels: SnapshotLabels; units: UnitSystem }) {
   const removed = removedOpenings(preview);
   if (removed.length === 0) return null;
   const goneWalls = new Set(preview.walls.removed.map((w) => w.id));
@@ -96,11 +98,21 @@ function RemovedOpenings({ preview, labels, units }: { preview: PreviewResponse;
  * impacted artifacts, the warnings, and D088's removed openings. Shared by the confirmation dialog and the
  * proposal card's inline review (UI-005 §7.1, D116), so both show it identically.
  */
-export function ImpactContent({ preview, units, labels }: { preview: PreviewResponse; units: UnitSystem; labels: SnapshotLabels }) {
+export function ImpactContent({
+  preview,
+  units,
+  labels,
+  noopText = "This change matches the current revision, so nothing will be saved.",
+}: {
+  preview: ImpactPreview;
+  units: UnitSystem;
+  labels: SnapshotLabels;
+  noopText?: string;
+}) {
   return (
     <>
       {preview.is_noop ? (
-        <p>This change matches the current revision, so nothing will be saved.</p>
+        <p data-testid="impact-noop">{noopText}</p>
       ) : (
         <>
           <p>
@@ -159,12 +171,26 @@ export function ImpactDialog({
   snapshot,
   onConfirm,
   onCancel,
+  confirmLabel = "Confirm",
+  note,
+  extra,
+  noopText,
+  errorNotice,
 }: {
   state: FlowState;
   units: UnitSystem;
   snapshot?: Snapshot | null;
   onConfirm: () => void;
   onCancel: () => void;
+  /** UI-007: "Add to alternative" (§6) or "Choose" (§8). */
+  confirmLabel?: string;
+  /** A line under the heading ("This changes the alternative only."). */
+  note?: ReactNode;
+  /** After the impact: a choice's numbered changes (§8). */
+  extra?: ReactNode;
+  noopText?: string;
+  /** A notice for an error the flow left unworded (UI-007 §6, §8's refusals). */
+  errorNotice?: string | null;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [state.step]);
@@ -197,7 +223,7 @@ export function ImpactDialog({
         <h2 id="impact-heading" ref={heading} tabIndex={-1}>
           The change was not applied
         </h2>
-        {state.notice && <p className="notice">{state.notice}</p>}
+        {(state.notice ?? errorNotice) && <p className="notice" data-testid="dialog-notice">{state.notice ?? errorNotice}</p>}
         <ErrorNotice error={state.error} />
         {details.length > 0 && (
           <ul data-testid="dialog-details">
@@ -228,11 +254,13 @@ export function ImpactDialog({
         {preview.is_noop ? "No changes" : "Review the impact"}
       </h2>
       {state.step === "review" && state.notice && <p className="notice">{state.notice}</p>}
-      <ImpactContent preview={preview} units={units} labels={labels} />
+      {note && <p className="notice" data-testid="impact-note">{note}</p>}
+      <ImpactContent preview={preview} units={units} labels={labels} noopText={noopText} />
+      {extra}
       <div className="actions">
         {!preview.is_noop && (
           <button type="button" onClick={onConfirm} disabled={committing}>
-            {committing ? "Saving…" : "Confirm"}
+            {committing ? "Saving…" : confirmLabel}
           </button>
         )}
         <button type="button" onClick={onCancel} disabled={committing}>

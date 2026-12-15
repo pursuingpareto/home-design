@@ -39,6 +39,18 @@ function DetailList({ details, labels, units, testId }: { details: readonly Erro
   );
 }
 
+/** UI-007 §5.4: Keep as alternative, and what the card says once kept. */
+export interface KeepProps {
+  onKeep: () => void;
+  keeping: boolean;
+  /** The limit's sentence when three alternatives are open (D169), else null. */
+  blocked: string | null;
+  error: unknown;
+  /** A kept proposal's alternative: its label (from the alternatives list) and its route. */
+  label: (alternativeId: string) => string | undefined;
+  href: (alternativeId: string) => string;
+}
+
 export interface ProposalCardProps {
   projectId: string;
   record: ProposalRecord;
@@ -56,9 +68,10 @@ export interface ProposalCardProps {
   onAskAgain: (record: ProposalRecord) => void;
   onUndo: (targetRevisionId: string) => void;
   onClose: () => void;
+  keep?: KeepProps;
 }
 
-export function ProposalCard({ projectId, record, labels, units, sequenceOf, review, thread, aiAvailable, headRevisionId, editorBusy, onFollowUp, onAskAgain, onUndo, onClose }: ProposalCardProps) {
+export function ProposalCard({ projectId, record, labels, units, sequenceOf, review, thread, aiAvailable, headRevisionId, editorBusy, onFollowUp, onAskAgain, onUndo, onClose, keep }: ProposalCardProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [record.proposal_id]);
   const link = (proposalId: string) => href({ name: "workspace", projectId, revisionId: null, proposalId });
@@ -105,6 +118,18 @@ export function ProposalCard({ projectId, record, labels, units, sequenceOf, rev
         )}
       </p>
       {outOfDate && aiAvailable && <p className="notice">Ask again to get a proposal for the current project.</p>}
+      {record.status === "kept" && record.alternative_id && (
+        <p className="notice" data-testid="proposal-kept">
+          {keep?.label(record.alternative_id) !== undefined ? `Kept as alternative '${keep.label(record.alternative_id)}'.` : "Kept as alternative."}{" "}
+          {keep && <a href={keep.href(record.alternative_id)}>Open it</a>}
+        </p>
+      )}
+      {isOpen && keep?.blocked && (
+        <p className="notice" data-testid="keep-limit">
+          {keep.blocked}
+        </p>
+      )}
+      {keep?.error !== undefined && keep.error !== null && <ErrorNotice error={keep.error} />}
       {review.notice && (
         <p className="notice" role="status" data-testid="proposal-notice">
           {review.notice}
@@ -235,8 +260,13 @@ export function ProposalCard({ projectId, record, labels, units, sequenceOf, rev
             {review.approving ? "Approving…" : "Approve"}
           </button>
         )}
+        {isOpen && keep && (
+          <button type="button" onClick={keep.onKeep} disabled={keep.keeping || keep.blocked !== null || review.approving || review.rejecting}>
+            {keep.keeping ? "Keeping…" : "Keep as alternative"}
+          </button>
+        )}
         {isOpen && (
-          <button type="button" onClick={() => void review.reject()} disabled={review.approving || review.rejecting}>
+          <button type="button" onClick={() => void review.reject()} disabled={review.approving || review.rejecting || (keep?.keeping ?? false)}>
             {review.rejecting ? "Rejecting…" : "Reject"}
           </button>
         )}

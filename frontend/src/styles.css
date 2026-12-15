@@ -223,3 +223,27 @@ figcaption { color: var(--muted); font-size: 0.85rem; display: flex; gap: 12px; 
   tr, .calculation { break-inside: avoid; }
   .details-header { break-after: avoid; }
 }
+
+/* UI-007: alternatives, the comparison page, and targets (D177, D178). */
+.alternatives-panel .alternative-list { padding-left: 1.2rem; }
+.alternatives-panel .alternative-label, .comparison .alternative-label { font-weight: 600; }
+.alternatives-panel .ready-made { list-style: none; padding: 0; }
+.alternatives-panel .ready-made li { margin-bottom: 0.5rem; }
+.alternative-banner { border: 1px solid #888; padding: 0.5rem 0.75rem; margin: 0.5rem 0; }
+.alternative-heading { margin: 0.75rem 0 0; font-weight: 600; }
+fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
+.targets-editor .target-field { border: 1px solid #ccc; margin: 0.5rem 0; }
+.comparison-page { padding: 1rem; }
+.comparison-scroll { overflow-x: auto; }
+.comparison-scroll.dimmed { opacity: 0.5; }
+table.comparison { border-collapse: collapse; }
+table.comparison th, table.comparison td { border: 1px solid #ccc; padding: 0.4rem; vertical-align: top; text-align: left; }
+table.comparison ul { margin: 0; padding-left: 1rem; }
+table.comparison .row-name { background: #fff; }
+@media (max-width: 760px) {
+  table.comparison .row-name { position: sticky; left: 0; z-index: 1; }
+}
+@media print {
+  .comparison-scroll { overflow: visible; }
+  .comparison-scroll.dimmed { opacity: 1; }
+}

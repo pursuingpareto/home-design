@@ -36,6 +36,8 @@ export function statusText(record: Status, sequenceOf: (revisionId: string) => n
     }
     case "rejected":
       return "Rejected";
+    case "kept":
+      return "Kept"; // UI-007 §5.4: the `kept` event closes the proposal (D093)
     case "superseded":
       return record.superseded_reason === "follow_up" ? "Replaced by a follow-up" : "Out of date: the project changed after this proposal was made";
     default:

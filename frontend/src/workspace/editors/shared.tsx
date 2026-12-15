@@ -1,15 +1,18 @@
 /** Shared editor plumbing (UI-002 §4, §7). */
 
 import { ApiError } from "../../api/client";
-import type { Command, CommitResponse, ErrorDetail, Snapshot } from "../../api/types";
+import type { Alternative, Command, CommitResponse, ErrorDetail, Snapshot } from "../../api/types";
 import type { UnitSystem } from "../../units/length";
 import { describeDetail } from "../commands";
 import type { FlowState } from "../useCommandFlow";
 
+/** What applying a routine command gives: a commit on the current design, or an alternative's new version (UI-007 §6). */
+export type Applied = CommitResponse | Alternative;
+
 export interface Flow {
   state: FlowState;
   preview: (command: Command) => Promise<void>;
-  apply: (command: Command) => Promise<CommitResponse | null>;
+  apply: (command: Command) => Promise<Applied | null>;
 }
 
 export interface EditorProps {
@@ -18,7 +21,7 @@ export interface EditorProps {
   units: UnitSystem;
   flow: Flow;
   /** A routine command was committed; `summary` describes the change for the notice (UI-002 §5). */
-  onApplied: (result: CommitResponse, summary: string, baseRevisionId: string) => void;
+  onApplied: (result: Applied, summary: string, baseRevisionId: string) => void;
 }
 
 export function isBusy(state: FlowState): boolean {

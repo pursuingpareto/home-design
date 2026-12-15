@@ -1,6 +1,6 @@
 /** Read-only workspace panels: revision bar, preliminary banner, views, schedule, history (UI-001 §4; the estimate moved to `estimates/`, UI-006 §7). */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import type { Envelope, MeshEnvelope, PlanEnvelope, RevisionSummary, ScheduleEnvelope } from "../api/types";
 import { ARTIFACT_TYPES } from "../api/types";
@@ -99,8 +99,14 @@ function Switches({ show, onChange }: { show: ViewSwitches; onChange: (patch: Pa
  * proposal's base revision's stored views. The rest of the page stays on the head.
  */
 export interface CandidateViews {
-  /** "review": an open proposal under review; "result": a closed proposal's Show result. */
-  kind: "review" | "result";
+  /**
+   * "review": an open proposal under review; "result": a closed proposal's Show result. UI-007: "edit", an alternative
+   * on its own route (picking stays on in After, D178); "look", an alternative's Show in views (picking off, §7.7).
+   */
+  kind: "review" | "result" | "edit" | "look";
+  /** UI-007: the banner's sentence and buttons for an alternative ("edit" shows the switch only). */
+  text?: string;
+  actions?: ReactNode;
   showing: "after" | "before";
   onShowing: (showing: "after" | "before") => void;
   after: { plan: PlanEnvelope; mesh: MeshEnvelope } | null;
@@ -110,16 +116,23 @@ export interface CandidateViews {
 }
 
 function CandidateBanner({ candidate }: { candidate: CandidateViews }) {
+  const alternative = candidate.kind === "edit" || candidate.kind === "look";
   const text =
     candidate.kind === "review"
       ? "Showing the proposal's result. Nothing is saved until you approve."
-      : "Showing this proposal's result, made on its base revision. Nothing is saved.";
+      : candidate.kind === "result"
+        ? "Showing this proposal's result, made on its base revision. Nothing is saved."
+        : (candidate.text ?? "");
   return (
-    <div className="candidate-banner" role="note" data-testid="candidate-banner">
-      <p>
-        {text} Only these views show it; the schedules, the estimate, the history, and the editors show the head.
-      </p>
-      <div role="group" aria-label="Before or after the proposal">
+    <div className="candidate-banner" role="note" data-testid="candidate-banner" data-kind={candidate.kind}>
+      {!alternative && (
+        <p>
+          {text} Only these views show it; the schedules, the estimate, the history, and the editors show the head.
+        </p>
+      )}
+      {candidate.kind === "look" && <p>{text} Only these views show it; the rest of the page shows the current design.</p>}
+      {candidate.actions && <div className="actions no-print">{candidate.actions}</div>}
+      <div role="group" aria-label={alternative ? "Before or after the alternative" : "Before or after the proposal"}>
         {(["before", "after"] as const).map((s) => (
           <button key={s} type="button" aria-pressed={candidate.showing === s} onClick={() => candidate.onShowing(s)}>
             {s === "before" ? "Before" : "After"}
@@ -153,8 +166,10 @@ export function ViewsPanel({
 }) {
   const shown = !candidate ? { plan: data.plan, mesh: data.mesh } : candidate.showing === "after" ? candidate.after : candidate.before;
   const pairing = pairViews(shown?.plan, shown?.mesh);
-  const toggle = (pick: Pick | null) => (candidate ? undefined : onSelect(pick));
-  const marks = candidate ? NO_HIGHLIGHT : highlight;
+  // Picking is off on a candidate (§8.3), except while editing an alternative's After (UI-007 §6, D178).
+  const pickable = !candidate || (candidate.kind === "edit" && candidate.showing === "after");
+  const toggle = (pick: Pick | null) => (pickable ? onSelect(pick) : undefined);
+  const marks = pickable ? highlight : NO_HIGHLIGHT;
   const banner = candidate ? <CandidateBanner candidate={candidate} /> : null;
   if (candidate && candidate.error && (candidate.showing === "after" || !candidate.before.plan)) {
     return (
@@ -162,7 +177,7 @@ export function ViewsPanel({
         {banner}
         <div className="view-placeholder" data-testid="candidate-error">
           <p>
-            The proposal's views could not be loaded.{" "}
+            {candidate.kind === "edit" || candidate.kind === "look" ? "The alternative's views could not be loaded." : "The proposal's views could not be loaded."}{" "}
             <button type="button" onClick={candidate.onRetry}>
               Retry
             </button>
@@ -211,7 +226,13 @@ export function ViewsPanel({
       />
       <p className="source">
         Both views: revision <code>{shortId(pairing.revisionId)}</code>
-        {candidate?.showing === "after" ? " (the proposal's result; not saved)" : pairing.head ? " (head)" : " (historical)"}
+        {candidate?.showing === "after"
+          ? candidate.kind === "edit" || candidate.kind === "look"
+            ? " (the alternative's result; not saved)"
+            : " (the proposal's result; not saved)"
+          : pairing.head
+            ? " (head)"
+            : " (historical)"}
       </p>
     </section>
   );
@@ -415,6 +436,15 @@ function ProposalMark({ revision, text, isHead }: { revision: RevisionSummary; t
   );
 }
 
+/** "2. Chosen alternative: 'Stud infill walls' · 1a2b3c4d" (UI-007 §8; AC4-12), as UI-005 marks a proposal's revision. */
+function AlternativeMark({ revision, label, isHead }: { revision: RevisionSummary; label: string | undefined; isHead: boolean }) {
+  return (
+    <span className="alternative-mark">
+      {revision.sequence}. Chosen alternative{label !== undefined && <>: '{label}'</>} · <code>{shortId(revision.revision_id)}</code> {isHead && <em>(head)</em>}
+    </span>
+  );
+}
+
 export function HistoryPanel({
   revisions,
   shownRevisionId,
@@ -424,6 +454,7 @@ export function HistoryPanel({
   busy,
   projectId,
   proposalText,
+  alternativeLabel,
 }: {
   revisions: RevisionSummary[];
   shownRevisionId: string | null;
@@ -434,6 +465,8 @@ export function HistoryPanel({
   /** For the Proposal links of revisions made from proposals (UI-005 §10). */
   projectId?: string;
   proposalText?: (proposalId: string) => string | undefined;
+  /** UI-007 §8: the label of the alternative a revision chose, from the alternatives list's loaded pages. */
+  alternativeLabel?: (alternativeId: string) => string | undefined;
 }) {
   return (
     <section className="history" aria-labelledby="history-heading">
@@ -442,8 +475,15 @@ export function HistoryPanel({
         {revisions.map((r) => {
           const isHead = r.revision_id === headRevisionId;
           return (
-            <li key={r.revision_id} aria-current={r.revision_id === shownRevisionId ? "true" : undefined} data-proposal-id={r.proposal_id ?? undefined}>
-              {r.proposal_id ? (
+            <li
+              key={r.revision_id}
+              aria-current={r.revision_id === shownRevisionId ? "true" : undefined}
+              data-proposal-id={r.proposal_id ?? undefined}
+              data-alternative-id={r.alternative_id ?? undefined}
+            >
+              {r.alternative_id ? (
+                <AlternativeMark revision={r} label={alternativeLabel?.(r.alternative_id)} isHead={isHead} />
+              ) : r.proposal_id ? (
                 <ProposalMark revision={r} text={proposalText?.(r.proposal_id)} isHead={isHead} />
               ) : (
                 <span>
@@ -451,6 +491,7 @@ export function HistoryPanel({
                 </span>
               )}
               {r.proposal_id && projectId && <a href={href({ name: "workspace", projectId, revisionId: null, proposalId: r.proposal_id })}>Proposal</a>}
+              {r.alternative_id && projectId && <a href={href({ name: "alternative", projectId, alternativeId: r.alternative_id })}>Alternative</a>}
               <button type="button" onClick={() => onOpen(isHead ? null : r.revision_id)} disabled={r.revision_id === shownRevisionId}>
                 View
               </button>

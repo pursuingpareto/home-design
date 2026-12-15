@@ -1,7 +1,7 @@
 /** An in-memory HTTP fake serving the captured fixtures through the real client (createApi + openapi-fetch). */
 
 import { createApi } from "../src/api/client";
-import type { PreviewResponse, ProposalRecord } from "../src/api/types";
+import type { Alternative, PreviewResponse, ProposalRecord } from "../src/api/types";
 import { fixture } from "./fixtures";
 
 export interface Call {
@@ -31,6 +31,20 @@ export function applyPreviewOf(proposalId: string): PreviewResponse | undefined 
   return byId[proposalId];
 }
 
+/** UI-007: the captured record with this ID, open where it was captured open (a test overrides other states). */
+export function alternativeOf(alternativeId: string): Alternative | undefined {
+  const u = fixture.ui007;
+  const records = [
+    u.alternative_a_recreated,
+    u.alternative_x_out_of_date,
+    u.alternative_a,
+    u.alternative_b,
+    u.alternative_user_removed,
+    u.alternative_kept,
+  ];
+  return records.find((r) => r.alternative_id === alternativeId);
+}
+
 export function fakeApi(override?: Handler) {
   const calls: Call[] = [];
   const pid = fixture.project.project_id;
@@ -58,7 +72,7 @@ export function fakeApi(override?: Handler) {
     if (method === "GET" && p === `${base}/revisions`) return { status: 200, body: { revisions: fixture.revisions } };
     if (method === "GET" && p?.startsWith(`${base}/revisions/`)) return { status: 200, body: fixture.snapshot };
     if (method === "GET" && p === `${base}/artifacts`) return { status: 200, body: fixture.manifest };
-    const artifact = p?.match(/\/artifacts\/(\w+)$/)?.[1] as keyof typeof fixture.envelopes | undefined;
+    const artifact = p?.includes("/alternatives/") ? undefined : (p?.match(/\/artifacts\/(\w+)$/)?.[1] as keyof typeof fixture.envelopes | undefined);
     if (method === "GET" && artifact && fixture.envelopes[artifact]) return { status: 200, body: fixture.envelopes[artifact] };
     if (method === "GET" && p === `${base}/price-book`) return { status: 200, body: { price_book: null } };
     // UI-006 §16: the site (none by default), the stand-ins' status, and no carbon book.
@@ -82,6 +96,31 @@ export function fakeApi(override?: Handler) {
       const found = recordOf(record);
       if (found) return { status: 200, body: found };
     }
+    // UI-007 §17: alternatives (none by default), the offers, A's candidate, the comparison, targets, and readiness.
+    const u = fixture.ui007;
+    if (method === "GET" && p === `${base}/alternatives`) return { status: 200, body: u.alternative_list_empty };
+    if (method === "GET" && p === `${base}/alternatives/ready-made`) return { status: 200, body: u.ready_made_offers };
+    const alt = p?.match(/\/alternatives\/([0-9a-f-]{36})(\/.*)?$/);
+    if (alt) {
+      const [, aid, rest = ""] = alt;
+      const record = alternativeOf(aid!);
+      if (!record) return { status: 404, body: { error: { code: "NOT_FOUND", message: "Not found.", details: [], request_id: "x" } } };
+      if (method === "GET" && rest === "") return { status: 200, body: record };
+      if (method === "GET" && rest === "/snapshot") return { status: 200, body: u.alternative_a_snapshot };
+      if (method === "GET" && rest === "/views") return { status: 200, body: { ...u.alternative_a_views, alternative_id: aid, version: record.latest_version } };
+      const type = rest.match(/^\/artifacts\/(\w+)$/)?.[1] as keyof typeof u.alternative_a_artifacts | undefined;
+      if (method === "GET" && type && u.alternative_a_artifacts[type]) return { status: 200, body: u.alternative_a_artifacts[type] };
+      if (method === "POST" && rest === "/steps/preview") return { status: 200, body: u.alternative_step_preview };
+      if (method === "POST" && rest === "/steps") return { status: 201, body: u.alternative_user_appended };
+      if (method === "POST" && rest === "/steps/remove-last") return { status: 201, body: u.alternative_user_removed };
+      if (method === "POST" && rest === "/discard") return { status: 200, body: { ...record, status: "discarded" } };
+      if (method === "POST" && rest === "/recreate") return { status: 201, body: u.alternative_a_recreated };
+    }
+    if (method === "POST" && p === `${base}/alternatives`) return { status: 201, body: u.alternative_user };
+    if (method === "GET" && p === `${base}/comparison`) return { status: 200, body: u.comparison_ab };
+    if (method === "GET" && p === `${base}/targets`) return { status: 200, body: u.targets_none };
+    if (method === "PUT" && p === `${base}/targets`) return { status: 201, body: u.targets_set };
+    if (method === "GET" && p === `${base}/data-readiness`) return { status: 200, body: u.readiness_test };
     const views = p?.match(/\/proposals\/([0-9a-f-]{36})\/views$/)?.[1];
     if (method === "GET" && views && views === fixture.proposal_views_stud_40ft.proposal_id) return { status: 200, body: fixture.proposal_views_stud_40ft };
     return { status: 404, body: { error: { code: "NOT_FOUND", message: "Not found.", details: [], request_id: "x" } } };

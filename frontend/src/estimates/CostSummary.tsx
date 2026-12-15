@@ -7,7 +7,18 @@ import type { EstimateEnvelope } from "../api/types";
 import { CategoryValue } from "./costParts";
 import { CATEGORY_LABEL, formatDollarRange } from "./words";
 
-export function CostSummary({ estimate, detailsHref, onEditPrices }: { estimate: EstimateEnvelope | null; detailsHref: string | null; onEditPrices: (() => void) | null }) {
+export function CostSummary({
+  estimate,
+  detailsHref,
+  onEditPrices,
+  readinessHref = null,
+}: {
+  estimate: EstimateEnvelope | null;
+  detailsHref: string | null;
+  onEditPrices: (() => void) | null;
+  /** UI-007 §10 (D181): What's missing, linked when the cost is partial or not available. */
+  readinessHref?: string | null;
+}) {
   const payload = estimate?.payload ?? null;
   const notices = estimate?.warnings.filter((w) => w.code !== "PRELIMINARY_UNVERIFIED") ?? [];
   const coverage = estimate?.status === "UNAVAILABLE" ? "unavailable" : (payload?.coverage ?? "");
@@ -80,6 +91,11 @@ export function CostSummary({ estimate, detailsHref, onEditPrices }: { estimate:
         {detailsHref && payload && (
           <a href={detailsHref} target="_blank" rel="opener">
             Details
+          </a>
+        )}
+        {readinessHref && (estimate?.status === "UNAVAILABLE" || (payload !== null && payload.totals === null)) && (
+          <a href={readinessHref} target="_blank" rel="opener" data-testid="whats-missing-link">
+            What's missing
           </a>
         )}
         {onEditPrices && (

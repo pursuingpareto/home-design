@@ -273,7 +273,7 @@ def build() -> dict[str, Any]:
                      "test-only declared values on every layer and framing material. No project or template carries these values.",
             "payload": declared,
         },
-    } | build_proposals() | build_site_and_results()
+    } | build_proposals() | build_site_and_results() | {"ui007": build_alternatives()}
 
 
 # UI-006 §16: the site, the checks with the test analysis tables, carbon, and the full books.
@@ -421,6 +421,173 @@ def build_site_and_results() -> dict[str, Any]:
     out["carbon_unavailable"] = _checked(prices=_Carbon()).artifacts.get_artifact(PROJECT_ID, "embodied_carbon", now=NOW)
     out["carbon_partial"] = _checked(prices=_Carbon(without_straw=True)).artifacts.get_artifact(PROJECT_ID, "embodied_carbon", now=NOW)
     return out | _route_errors()
+
+
+# UI-007 §17: alternatives, the comparison, targets, and the data readiness list, through the application (so every body is
+# exactly as served), on D142's test data: the test tables, the test site, and a price book with no rows and subcontractors
+# excluded (ALT-001 §14). Fixed request keys give fixed alternative IDs (D109).
+ALT_KEYS = {name: f"00000000-0000-4000-8000-0000000007{index:02d}" for index, name in enumerate((
+    "a", "b", "kept_proposal", "kept", "limit", "user", "append_window", "append_noop", "append_conflict", "append_rejected",
+    "remove_last", "recreate_a", "not_offered", "keep_again", "append_closed", "x", "x_window", "recreate_x",
+), start=1)}
+ALT_COMMAND_IDS = {name: f"00000000-0000-4000-8000-0000000008{index:02d}" for index, name in enumerate((
+    "apply_a", "apply_kept", "apply_b", "undo_b", "head_window",
+), start=1)}
+CASE_B_BOOK = {"format": 2, "currency": "USD", "as_of": "2026-12-01", "source": "Owner's book", "geography": "Test", "rows": [],
+               "allowances": {"subcontractors": {"excluded": "owner-builder"}}}  # EST-002 §15.1 case B
+TARGETS = {"format": 1, "budget": {"currency": "USD", "amount_minor": 16_000_000}, "carbon_kg": 10_400, "wall_u_value_w_m2_k": 0.2}  # ALT-001 §14.5
+TARGETS_ID = "9c4d5e6f-7a8b-4c3d-9e4f-5a6b7c8d9e0f"
+L1_WALL = "wall/axis-y/x3/y1-y2/level-1"  # room for a second window (ALT-001's tests)
+FT = 0.3048
+
+
+def _alt_client(*, tables: str = "test", book: bool = True, site: bool = True) -> Any:
+    from fastapi.testclient import TestClient
+
+    from homedesign.analysis.settings import AnalysisSettings
+    from homedesign.api.app import create_app
+    from homedesign.api.settings import Settings
+
+    app = create_app(Settings(preview_key=KEY, store="memory", dev_tokens={"fixture": ACTOR_ID}), site_lookup=_site_lookup(),
+                     project_id_factory=lambda: PROJECT_ID, clock=lambda: NOW, ai_engine=ScriptedEngine(), ai_limiter=SlidingWindowLimiter(1000),
+                     analysis_settings=AnalysisSettings(tables), estimating_settings=EstimatingSettings(tables))
+    client = TestClient(app, headers={"Authorization": "Bearer fixture"})
+    assert client.post("/api/v1/projects", json={"command_id": "00000000-0000-4000-8000-0000000000c1", "type": "CreateReferenceProject",
+                                                 "args": {}}).status_code == 201
+    if book:
+        with patch("homedesign.project.service.uuid.uuid4", return_value=uuid.UUID(PRICE_BOOK_ID)):
+            assert client.put(f"/api/v1/projects/{PROJECT_ID}/price-book", json=CASE_B_BOOK).status_code == 201
+    if site:
+        assert client.put(f"/api/v1/projects/{PROJECT_ID}/site", json=SITE_POINTS["site_found"]).status_code == 200
+    return client
+
+
+def _ok(reply: Any, *statuses: int) -> Any:
+    assert reply.status_code in (statuses or (200,)), (reply.status_code, reply.text)
+    return reply.json()
+
+
+def _refused(reply: Any, status: int = 422) -> dict[str, Any]:
+    assert reply.status_code == status, (reply.status_code, reply.text)
+    return {"status": reply.status_code, "body": _without_request_id(reply.json())}
+
+
+def _window(wall_id: str, offset: float = 9 * FT) -> dict[str, Any]:
+    return {"type": "AddOpening", "args": {"wall_id": wall_id, "opening_kind": "WINDOW", "width_m": 1 * FT, "height_m": 1 * FT,
+                                           "sill_height_m": 6 * FT, "offset_m": offset}}
+
+
+def build_head() -> str:
+    return _created()[1]
+
+
+def build_alternatives() -> dict[str, Any]:
+    """UI-007 §17: records for each origin and status, the comparisons of ALT-001 §14, A's candidate, ApplyAlternative's
+    previews, the history after choosing B and undoing it, the targets, data readiness, and the 409 and 422 bodies."""
+    client = _alt_client()
+    base = f"/api/v1/projects/{PROJECT_ID}"
+    alts = f"{base}/alternatives"
+    out: dict[str, Any] = {}
+    head = _ok(client.get(base))["head_revision_id"]
+    snapshot = _ok(client.get(f"{base}/revisions/{head}"))
+    wall = next(e["id"] for e in snapshot["entities"] if e["kind"] == "Wall" and e["generation_key"] == L1_WALL)
+    stud = next(e["id"] for e in snapshot["entities"] if e["kind"] == "AssemblyDefinition" and e["family"] == "STUD_INFILL")
+    create = lambda key, origin, label=None: client.post(alts, json={"request_key": ALT_KEYS[key], "label": label, "origin": origin})  # noqa: E731
+
+    out["alternative_list_empty"] = _ok(client.get(alts))
+    out["ready_made_offers"] = _ok(client.get(f"{alts}/ready-made"))
+    out["readiness_test"] = _ok(client.get(f"{base}/data-readiness"))
+    out["targets_none"] = _ok(client.get(f"{base}/targets"))
+    out["comparison_current"] = _ok(client.get(f"{base}/comparison", params={"alternatives": ""}))
+    out["error_ready_made_not_offered"] = _refused(create("not_offered", {"kind": "ready_made", "ready_made": "traditional_connections"},
+                                                          "All traditional connections"))
+    out["error_targets"] = _refused(client.put(f"{base}/targets", json=TARGETS | {"carbon_kg": 0, "wall_u_value_w_m2_k": 11}))
+    with patch("homedesign.project.comparison.uuid.uuid4", return_value=uuid.UUID(TARGETS_ID)):
+        out["targets_set"] = _ok(client.put(f"{base}/targets", json=TARGETS), 201)
+    out["targets"] = _ok(client.get(f"{base}/targets"))
+
+    offers = {o["kind"]: o for o in out["ready_made_offers"]["offers"]}
+    a = _ok(create("a", {"kind": "ready_made", "ready_made": "other_wall_assembly"}, offers["other_wall_assembly"]["label"]), 201)
+    b = _ok(create("b", {"kind": "ready_made", "ready_made": "engineered_connections"}, offers["engineered_connections"]["label"]), 201)
+    out["alternative_a"], out["alternative_b"] = a, b
+    a_id, b_id = a["alternative_id"], b["alternative_id"]
+    out["comparison_ab"] = _ok(client.get(f"{base}/comparison"))
+    out["comparison_b"] = _ok(client.get(f"{base}/comparison", params={"alternatives": b_id}))
+    out["alternative_a_snapshot"] = _ok(client.get(f"{alts}/{a_id}/snapshot"))
+    out["alternative_a_views"] = _ok(client.get(f"{alts}/{a_id}/views"))
+    out["alternative_a_artifacts"] = {kind: _ok(client.get(f"{alts}/{a_id}/artifacts/{kind}", params={"version": "1"}))
+                                      for kind in ("timber_schedule", "assembly_schedule", "preliminary_estimate", "structural_checks", "embodied_carbon")}
+    apply = lambda name, aid, version=1: {"command_id": ALT_COMMAND_IDS[name], "project_id": PROJECT_ID, "base_revision_id": head,  # noqa: E731
+                                          "type": "ApplyAlternative", "args": {"alternative_id": aid, "version": version}}
+    out["apply_preview_a"] = _ok(client.post(f"{base}/commands/preview", json=apply("apply_a", a_id)))
+
+    # Keeping a proposal (the third open alternative), then the limit.
+    proposal = _ok(client.post(f"{base}/proposals", json={"request_key": ALT_KEYS["kept_proposal"], "request_text": "Switch to stud infill and make it 40 feet wide",
+                                                        "follows_proposal_id": None}), 201)
+    out["proposal_open"] = proposal
+    kept = _ok(create("kept", {"kind": "proposal", "proposal_id": proposal["proposal_id"]}), 201)
+    out["alternative_kept"] = kept
+    out["proposal_kept"] = _ok(client.get(f"{base}/proposals/{proposal['proposal_id']}"))
+    out["apply_preview_kept"] = _ok(client.post(f"{base}/commands/preview", json=apply("apply_kept", kept["alternative_id"])))
+    out["error_alternative_limit"] = _refused(create("limit", {"kind": "user"}, "Alternative 4"))
+    out["alternative_kept_discarded"] = _ok(client.post(f"{alts}/{kept['alternative_id']}/discard", json={}))
+    out["error_proposal_not_open"] = _refused(create("keep_again", {"kind": "proposal", "proposal_id": proposal["proposal_id"]}))
+
+    # A user alternative: append a routine step, a no-op, a stale version, a refused step; preview a consequential one; remove the last.
+    user = _ok(create("user", {"kind": "user"}, "Alternative 4"), 201)
+    u = f"{alts}/{user['alternative_id']}"
+    out["alternative_user"] = user
+    out["alternative_step_preview"] = _ok(client.post(f"{u}/steps/preview", json={"version": 1, "step": {"type": "SetWallAssembly",
+                                                                                                         "args": {"assembly_definition_id": stud}}}))
+    out["alternative_user_appended"] = _ok(client.post(f"{u}/steps", json={"request_key": ALT_KEYS["append_window"], "version": 1, "step": _window(wall)}), 201)
+    out["error_step_noop"] = _refused(client.post(f"{u}/steps", json={
+        "request_key": ALT_KEYS["append_noop"], "version": 2,
+        "step": {"type": "SetConnectionType", "args": {"junction_class": "post-beam", "connection_type": "PEGGED_MORTISE_TENON"}}}))
+    out["error_version_conflict"] = _refused(client.post(f"{u}/steps", json={"request_key": ALT_KEYS["append_conflict"], "version": 1,
+                                                                              "step": _window(wall, 1 * FT)}), 409)
+    out["error_step_rejected"] = _refused(client.post(f"{u}/steps", json={"request_key": ALT_KEYS["append_rejected"], "version": 2,
+                                                                           "step": _window(wall, 9 * FT)}))
+    out["alternative_user_removed"] = _ok(client.post(f"{u}/steps/remove-last", json={"request_key": ALT_KEYS["remove_last"], "version": 2}), 201)
+
+    # Choosing B: one revision, marked; A and the user's become out of date; then recreate A, and undo.
+    preview = _ok(client.post(f"{base}/commands/preview", json=apply("apply_b", b_id)))
+    out["apply_preview_b"] = preview
+    out["commit_choose_b"] = _ok(client.post(f"{base}/commands/commit", json={"command": apply("apply_b", b_id), "preview_token": preview["preview_token"]}), 201)
+    out["revisions_after_choose_b"] = _ok(client.get(f"{base}/revisions"))["revisions"]
+    out["alternative_b_chosen"] = _ok(client.get(f"{alts}/{b_id}"))
+    out["alternative_a_out_of_date"] = _ok(client.get(f"{alts}/{a_id}"))
+    out["error_not_open"] = _refused(client.post(f"{alts}/{b_id}/steps", json={"request_key": ALT_KEYS["append_closed"], "version": 1, "step": _window(wall)}))
+    out["alternative_a_recreated"] = _ok(client.post(f"{alts}/{a_id}/recreate", json={"request_key": ALT_KEYS["recreate_a"], "label": None}), 201)
+    out["alternative_list"] = _ok(client.get(alts))
+    chosen = out["commit_choose_b"]["revision_id"]
+    undo = {"command_id": ALT_COMMAND_IDS["undo_b"], "project_id": PROJECT_ID, "base_revision_id": chosen, "type": "UndoToRevision",
+            "args": {"target_revision_id": head}}
+    token = _ok(client.post(f"{base}/commands/preview", json=undo))["preview_token"]
+    _ok(client.post(f"{base}/commands/commit", json={"command": undo, "preview_token": token}), 201)
+    out["revisions_after_undo"] = _ok(client.get(f"{base}/revisions"))["revisions"]
+
+    # No price book: every cost partial, "lowest cost" missing information (ALT-001 §14.6).
+    unpriced = _alt_client(book=False)
+    for key, kind in (("a", "other_wall_assembly"), ("b", "engineered_connections")):
+        _ok(unpriced.post(alts, json={"request_key": ALT_KEYS[key], "label": offers[kind]["label"], "origin": {"kind": "ready_made", "ready_made": kind}}), 201)
+    out["comparison_missing"] = _ok(unpriced.get(f"{base}/comparison"))
+
+    # A recreate refused: the alternative's window and the same window committed on the current design overlap.
+    refusing = _alt_client()
+    x = _ok(refusing.post(alts, json={"request_key": ALT_KEYS["x"], "label": "One more window", "origin": {"kind": "user"}}), 201)
+    _ok(refusing.post(f"{alts}/{x['alternative_id']}/steps", json={"request_key": ALT_KEYS["x_window"], "version": 1, "step": _window(wall)}), 201)
+    window = {"command_id": ALT_COMMAND_IDS["head_window"], "project_id": PROJECT_ID, "base_revision_id": head} | _window(wall)
+    _ok(refusing.post(f"{base}/commands/commit", json={"command": window, "preview_token": None}), 201)
+    out["alternative_x_out_of_date"] = _ok(refusing.get(f"{alts}/{x['alternative_id']}"))
+    out["error_recreate_refused"] = _refused(refusing.post(f"{alts}/{x['alternative_id']}/recreate", json={"request_key": ALT_KEYS["recreate_x"], "label": None}))
+
+    # Data readiness on the real tables, with no books and no site (ALT-001's 52 items).
+    out["readiness_real"] = _ok(_alt_client(tables="real", book=False, site=False).get(f"{base}/data-readiness"))
+    assert out["revisions_after_choose_b"][-1]["alternative_id"] == b_id and out["alternative_a_out_of_date"]["status"] == "out_of_date"
+    assert out["error_proposal_not_open"]["body"]["error"]["details"][0]["code"] == "PROPOSAL_NOT_OPEN"
+    assert head == build_head(), "the alternatives' project must have the fixture project's head"
+    assert len(out["readiness_real"]["items"]) == 52 and out["readiness_test"]["items"] == []
+    return out
 
 
 def render() -> str:

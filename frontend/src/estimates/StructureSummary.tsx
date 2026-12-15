@@ -12,7 +12,18 @@ export function overCapacityIds(checks: ChecksEnvelope | null): string[] {
   return (checks?.payload?.members ?? []).filter((m) => m.result === "over_capacity").map((m) => m.member_id);
 }
 
-export function StructureSummary({ checks, detailsHref, onShowThem }: { checks: ChecksEnvelope | null; detailsHref: string | null; onShowThem: (ids: string[]) => void }) {
+export function StructureSummary({
+  checks,
+  detailsHref,
+  onShowThem,
+  readinessHref = null,
+}: {
+  checks: ChecksEnvelope | null;
+  detailsHref: string | null;
+  onShowThem: (ids: string[]) => void;
+  /** UI-007 §10 (D181): What's missing, linked when members have missing information. */
+  readinessHref?: string | null;
+}) {
   const payload = checks?.status === "CURRENT" ? (checks.payload ?? null) : null;
   const notice = checks?.warnings.find((w) => w.code === "ANALYSIS_NOT_VERIFIED");
   const others = checks?.warnings.filter((w) => w.code !== "PRELIMINARY_UNVERIFIED" && w.code !== "ANALYSIS_NOT_VERIFIED") ?? [];
@@ -74,11 +85,18 @@ export function StructureSummary({ checks, detailsHref, onShowThem }: { checks: 
           ))}
         </ul>
       )}
-      {detailsHref && payload && (
-        <p>
-          <a href={detailsHref} target="_blank" rel="opener">
-            Details
+      {((detailsHref && payload) || (readinessHref && (summary?.missing_information ?? 0) > 0)) && (
+        <p className="actions">
+          {detailsHref && payload && (
+            <a href={detailsHref} target="_blank" rel="opener">
+              Details
+            </a>
+          )}{" "}
+          {readinessHref && ((summary?.missing_information ?? 0) > 0) && (
+          <a href={readinessHref} target="_blank" rel="opener" data-testid="whats-missing-link">
+            What's missing
           </a>
+        )}
         </p>
       )}
     </section>

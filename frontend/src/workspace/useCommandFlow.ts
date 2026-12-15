@@ -11,13 +11,16 @@
 import { useCallback, useState } from "react";
 
 import { ApiError, commitWithRetry, type Api } from "../api/client";
-import type { Command, CommitResponse, PreviewResponse } from "../api/types";
+import type { AlternativeStepPreview, Command, CommitResponse, PreviewResponse } from "../api/types";
+
+/** A command's preview, or an alternative step's (UI-007 §6: no token, since nothing it previews changes the head). */
+export type AnyPreview = PreviewResponse | AlternativeStepPreview;
 
 export type FlowState =
   | { step: "idle"; failed?: { command: Command; error: unknown } } // a closed error stays on its fields
   | { step: "previewing"; command: Command }
-  | { step: "review"; command: Command; preview: PreviewResponse; notice?: string }
-  | { step: "committing"; command: Command; preview: PreviewResponse }
+  | { step: "review"; command: Command; preview: AnyPreview; notice?: string }
+  | { step: "committing"; command: Command; preview: AnyPreview }
   | { step: "applying"; command: Command }
   | { step: "error"; command: Command; error: ApiError | unknown; notice?: string };
 
@@ -79,7 +82,7 @@ export function useCommandFlow({ api, projectId, onCommitted, onConflict, onUnau
     const { command, preview: current } = state;
     setState({ step: "committing", command, preview: current });
     try {
-      const { body } = await commitWithRetry(api, projectId, command, current.preview_token);
+      const { body } = await commitWithRetry(api, projectId, command, "preview_token" in current ? current.preview_token : null);
       setState({ step: "idle" });
       onCommitted(body, command);
     } catch (error) {

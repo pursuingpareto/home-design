@@ -5,8 +5,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { AlternativesPanel } from "../alternatives/AlternativesPanel";
+import { TargetsEditor } from "../alternatives/TargetsEditor";
+import { useAlternatives } from "../alternatives/useAlternatives";
+import { TARGETS_SAVED_TEXT } from "../alternatives/words";
 import { ApiError } from "../api/client";
-import type { CarbonPayload, CommitResponse, EstimatePayload } from "../api/types";
+import type { AlternativeViews, CarbonPayload, CommitResponse, EstimatePayload } from "../api/types";
 import { useApp } from "../app/context";
 import { ErrorNotice } from "../app/ErrorNotice";
 import { readShowConnections, readShowWallFraming, readShowWallLayers, writeShowConnections, writeShowWallFraming, writeShowWallLayers } from "../app/preferences";
@@ -33,8 +37,29 @@ import { useRevisionData } from "./useRevisionData";
 import { highlightOf, sameSelection, type Selection } from "./selection";
 import { wallDetails } from "./wallLabels";
 
+/** UI-007 §7.7: an alternative's candidate shown from the comparison (held in the page, not the URL). */
+interface Look {
+  alternativeId: string;
+  version: number;
+  label: string;
+  views: AlternativeViews | null;
+  error: unknown;
+  showing: "after" | "before";
+}
+
 export function Workspace({ projectId, revisionId, proposalId = null }: { projectId: string; revisionId: string | null; proposalId?: string | null }) {
-  const { api, units, signOut } = useApp();
+  const { api, units, signOut, handoff, setHandoff } = useApp();
+  // UI-007 §7.7, §8: what the comparison or a choice handed this page; taken once, so a reload or navigation drops it.
+  const [initial] = useState(() => (handoff && handoff.projectId === projectId && revisionId === null ? handoff : null));
+  useEffect(() => {
+    if (initial) setHandoff?.(null);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [look, setLook] = useState<Look | null>(() =>
+    initial?.kind === "show" ? { alternativeId: initial.alternativeId, version: initial.version, label: initial.label, views: null, error: null, showing: "after" } : null,
+  );
+  const [chosen, setChosen] = useState(() => (initial?.kind === "chosen" ? initial : null));
+  const [targetsOpen, setTargetsOpen] = useState(false);
+  const [targetsNotice, setTargetsNotice] = useState<string | null>(null);
   // One member or a set of connections (UI-003 §6).
   const [selection, setSelection] = useState<Selection>(null);
   const select = useCallback((next: Selection, toggle = true) => setSelection((current) => (toggle && sameSelection(current, next) ? null : next)), []);
@@ -70,6 +95,8 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
     [signOut],
   );
   const { data, reload, reloadEstimate, reloadCarbon, reloadChecks } = useRevisionData(api, projectId, revisionId, onError);
+  // UI-007 §5, §12: the alternatives (the history's marks on any revision; the panel and offers on the head).
+  const alternatives = useAlternatives({ api, projectId, onHead: revisionId === null, onError });
   // Connection descriptions come from the same revision's schedule (ART-002 §6.3, §9).
   const catalog = data.schedule?.status === "CURRENT" ? (data.schedule.payload?.connection_catalog ?? null) : null;
   const head = data.project?.head_revision_id ?? null;
@@ -79,7 +106,8 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
   const afterCommit = useCallback(() => {
     void reload();
     void proposals.refresh();
-  }, [reload, proposals.refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+    void alternatives.refresh(); // open alternatives are now out of date (§12)
+  }, [reload, proposals.refresh, alternatives.refresh]); // eslint-disable-line react-hooks/exhaustive-deps
   const review = useProposalReview({
     api,
     projectId,
@@ -97,6 +125,44 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
     refreshList: proposals.refreshList,
   });
   const candidate = review.candidate;
+  // One candidate at a time (§7.7): a proposal's review replaces an alternative's views.
+  useEffect(() => {
+    if (candidate) setLook(null);
+  }, [candidate]);
+  const lookKey = look ? `${look.alternativeId}/${look.version}` : null;
+  useEffect(() => {
+    if (!look || look.views || look.error) return;
+    let live = true;
+    api.alternativeViews(projectId, look.alternativeId, look.version).then(
+      (views) => live && setLook((l) => (l && l.alternativeId === look.alternativeId ? { ...l, views } : l)),
+      (error) => live && setLook((l) => (l && l.alternativeId === look.alternativeId ? { ...l, error } : l)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [lookKey, look?.error, look?.views]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lookViews: CandidateViews | null = look
+    ? {
+        kind: "look",
+        text: `Showing alternative '${look.label}'. Nothing is saved until you choose it.`,
+        actions: (
+          <>
+            <button type="button" onClick={() => navigate({ name: "compare", projectId })}>
+              Back to comparison
+            </button>
+            <button type="button" onClick={() => setLook(null)}>
+              Show the current design
+            </button>
+          </>
+        ),
+        showing: look.showing,
+        onShowing: (showing) => setLook((l) => (l ? { ...l, showing } : l)),
+        after: look.views ? { plan: look.views.plan2d, mesh: look.views.mesh3d } : null,
+        before: { plan: data.plan, mesh: data.mesh },
+        error: look.error,
+        onRetry: () => setLook((l) => (l ? { ...l, views: null, error: null } : l)),
+      }
+    : null;
   const candidateViews: CandidateViews | null = candidate
     ? {
         kind: candidate.kind,
@@ -107,9 +173,9 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
         error: candidate.error,
         onRetry: review.retryViews,
       }
-    : null;
+    : lookViews;
   // Entering a proposal's views clears the selection: picks are off there (§8.3).
-  const inCandidate = candidate !== null;
+  const inCandidate = candidateViews !== null;
   useEffect(() => {
     if (inCandidate) setSelection(null);
   }, [inCandidate]);
@@ -126,6 +192,8 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
     onCommitted: (_result, command) => {
       setSelection(null);
       setApplied(null);
+      setChosen(null);
+      setLook(null);
       const tab = tabForCommand(command);
       if (tab) setVersions((v) => ({ ...v, [tab]: (v[tab] ?? 0) + 1 }));
       if (revisionId) navigate({ name: "workspace", projectId, revisionId: null });
@@ -151,16 +219,19 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
 
   const undoTo = (target: string) => {
     setApplied(null);
+    setChosen(null);
     if (head) void flow.preview(undoCommand(projectId, head, target));
   };
   const editorBusy = isBusy(flow.state);
   const busy = editorBusy || review.approving;
   const sequenceOf = (id: string) => data.revisions.find((r) => r.revision_id === id)?.sequence;
   const detailsHref = (artifact: "checks" | "cost" | "carbon") => href({ name: "details", projectId, revisionId, artifact });
+  const readinessHref = href({ name: "readiness", projectId, revisionId });
   const openPrices =
     data.isHead && data.estimate?.payload && !priceItems
       ? () => {
           setCarbonItems(null);
+          setTargetsOpen(false);
           setSavedNotice(null);
           setPriceItems(data.estimate?.payload ?? null);
         }
@@ -169,8 +240,19 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
     data.isHead && data.carbon?.payload && !carbonItems
       ? () => {
           setPriceItems(null);
+          setTargetsOpen(false);
           setSavedNotice(null);
           setCarbonItems(data.carbon?.payload ?? null);
+        }
+      : null;
+  const openTargets =
+    data.isHead && !targetsOpen
+      ? () => {
+          setPriceItems(null);
+          setCarbonItems(null);
+          setSavedNotice(null);
+          setTargetsNotice(null);
+          setTargetsOpen(true);
         }
       : null;
   const membersSelected = selection?.kind === "members" ? selection.ids.length : 0;
@@ -214,7 +296,23 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
               editorBusy={editorBusy}
               onUndo={undoTo}
               onError={onError}
+              alternatives={alternatives}
             />
+          )}
+          {chosen && (
+            <div className="notice" role="status" data-testid="chosen-notice">
+              <p>
+                Saved as revision {chosen.sequence}: chose '{chosen.label}'.
+              </p>
+              <div className="actions">
+                <button type="button" disabled={busy} onClick={() => undoTo(chosen.baseRevisionId)}>
+                  Undo
+                </button>
+                <button type="button" onClick={() => setChosen(null)}>
+                  Dismiss
+                </button>
+              </div>
+            </div>
           )}
           {/* Shown for the head route even while reloading, so typed input survives a conflict reload. */}
           {applied && (
@@ -246,19 +344,19 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
               flow={editorFlow}
               versions={versions}
               selection={selection}
-              onApplied={(result, summary, base) => setApplied({ result, summary, base })}
+              onApplied={(result, summary, base) => "sequence" in result && setApplied({ result, summary, base })}
               onOpenPrices={openPrices}
             />
           )}
           {/* UI-006 §4 (D174): the site, structure, cost, and carbon summaries, after the editors and before the history. */}
           <SitePanel api={api} projectId={projectId} editable={revisionId === null} historical={!data.isHead && data.revisionId !== null} onChanged={() => void reloadChecks()} onError={onError} />
-          <StructureSummary checks={data.checks} detailsHref={detailsHref("checks")} onShowThem={(ids) => select({ kind: "members", ids }, false)} />
+          <StructureSummary checks={data.checks} detailsHref={detailsHref("checks")} onShowThem={(ids) => select({ kind: "members", ids }, false)} readinessHref={readinessHref} />
           {savedNotice && (
             <p className="notice" role="status" data-testid="saved-notice">
               {savedNotice}
             </p>
           )}
-          <CostSummary estimate={data.estimate} detailsHref={detailsHref("cost")} onEditPrices={openPrices} />
+          <CostSummary estimate={data.estimate} detailsHref={detailsHref("cost")} onEditPrices={openPrices} readinessHref={readinessHref} />
           {priceItems && data.isHead && (
             <PriceEditor
               api={api}
@@ -274,7 +372,7 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
               onClose={() => setPriceItems(null)}
             />
           )}
-          <CarbonSummary carbon={data.carbon} detailsHref={detailsHref("carbon")} onEditFactors={openCarbon} />
+          <CarbonSummary carbon={data.carbon} detailsHref={detailsHref("carbon")} onEditFactors={openCarbon} readinessHref={readinessHref} />
           {carbonItems && data.isHead && (
             <CarbonEditor
               api={api}
@@ -288,6 +386,35 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
               onClose={() => setCarbonItems(null)}
             />
           )}
+          {/* UI-007 §4 (D177): the Alternatives panel after the Carbon summary and before the history, on the head only; Your targets below it. */}
+          {revisionId === null && data.isHead && (
+            <AlternativesPanel
+              projectId={projectId}
+              alternatives={alternatives}
+              headSnapshot={data.snapshot}
+              units={units}
+              sequenceOf={sequenceOf}
+              busy={busy}
+              onOpenTargets={openTargets}
+            />
+          )}
+          {targetsNotice && (
+            <p className="notice" role="status" data-testid="targets-saved">
+              {targetsNotice}
+            </p>
+          )}
+          {targetsOpen && data.isHead && (
+            <TargetsEditor
+              api={api}
+              projectId={projectId}
+              units={units}
+              onSaved={() => {
+                setTargetsOpen(false);
+                setTargetsNotice(TARGETS_SAVED_TEXT); // no revision; no artifact reads targets (§9)
+              }}
+              onClose={() => setTargetsOpen(false)}
+            />
+          )}
           <HistoryPanel
             revisions={data.revisions}
             shownRevisionId={data.revisionId}
@@ -297,6 +424,7 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
             onUndo={(rev) => undoTo(rev)}
             projectId={projectId}
             proposalText={(id) => proposals.byId[id]?.request_text}
+            alternativeLabel={alternatives.labelOf}
           />
         </aside>
       </div>

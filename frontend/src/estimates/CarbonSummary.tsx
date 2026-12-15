@@ -9,7 +9,18 @@ import { carbonRangeSummary } from "../units/carbon";
 
 const GROUP_LABEL = { frame: "Frame", walls: "Walls", connections: "Connections" } as const;
 
-export function CarbonSummary({ carbon, detailsHref, onEditFactors }: { carbon: CarbonEnvelope | null; detailsHref: string | null; onEditFactors: (() => void) | null }) {
+export function CarbonSummary({
+  carbon,
+  detailsHref,
+  onEditFactors,
+  readinessHref = null,
+}: {
+  carbon: CarbonEnvelope | null;
+  detailsHref: string | null;
+  onEditFactors: (() => void) | null;
+  /** UI-007 §10 (D181): What's missing, linked when the carbon is partial or not available. */
+  readinessHref?: string | null;
+}) {
   const payload = carbon?.payload ?? null;
   const notices = carbon?.warnings.filter((w) => w.code !== "PRELIMINARY_UNVERIFIED") ?? [];
   const unavailable = carbon?.status === "UNAVAILABLE";
@@ -93,6 +104,11 @@ export function CarbonSummary({ carbon, detailsHref, onEditFactors }: { carbon: 
         {detailsHref && payload && (
           <a href={detailsHref} target="_blank" rel="opener">
             Details
+          </a>
+        )}
+        {readinessHref && (unavailable || (payload !== null && payload.totals === null)) && (
+          <a href={readinessHref} target="_blank" rel="opener" data-testid="whats-missing-link">
+            What's missing
           </a>
         )}
         {onEditFactors && (

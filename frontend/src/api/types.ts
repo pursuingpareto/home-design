@@ -61,6 +61,30 @@ export type PreviewStep = S["PreviewStep"];
 export type ApplyProposal = S["ApplyProposal"];
 export type CreateProposalRequest = S["CreateProposalRequest"];
 
+// ALT-001: alternatives, the comparison, targets, and the data readiness list (UI-007 §14).
+export type Alternative = S["AlternativeRecord"];
+export type AlternativeSummary = S["AlternativeSummary"];
+export type AlternativeList = S["AlternativeList"];
+export type AlternativeOrigin = S["AlternativeOrigin"];
+export type AlternativeStatus = AlternativeSummary["status"];
+export type AlternativeStep = Alternative["steps"][number];
+export type AlternativeStepPreview = S["AlternativeStepPreview"];
+export type CreateAlternativeRequest = S["CreateAlternativeRequest"];
+export type ReadyMadeOffer = S["ReadyMadeOffer"];
+export type ReadyMadeOffers = S["ReadyMadeOffers"];
+export type ReadyMadeKind = ReadyMadeOffer["kind"];
+export type ApplyAlternative = S["ApplyAlternative"];
+export type Comparison = S["Comparison"];
+export type ComparisonColumn = S["ComparisonColumn"];
+export type Lowest = S["Lowest"];
+export type ColumnTargets = S["ColumnTargets"];
+export type TargetStanding = S["TargetStanding"];
+export type Targets = S["SetTargetsRequest"];
+export type StoredTargets = S["StoredTargets"];
+export type TargetsSet = S["TargetsSet"];
+export type DataReadiness = S["DataReadiness"];
+export type ReadinessItem = S["ReadinessItem"];
+
 /** An envelope whose payload is typed by its artifact type (artifacts.md §5–8). */
 export type TypedEnvelope<P> = Omit<Envelope, "payload"> & { payload?: P | null };
 export type PlanEnvelope = TypedEnvelope<Plan2dPayload>;
@@ -72,6 +96,8 @@ export type ChecksEnvelope = TypedEnvelope<StructuralChecksPayload>;
 export type CarbonEnvelope = TypedEnvelope<EmbodiedCarbonPayload>;
 /** The candidate's views (UI-005 §8), with their payloads typed as the stored views' are. */
 export type ProposalViews = Omit<S["ProposalViews"], "plan2d" | "mesh3d"> & { plan2d: PlanEnvelope; mesh3d: MeshEnvelope };
+/** An alternative's candidate views (UI-007 §6, §7.7), typed likewise. */
+export type AlternativeViews = Omit<S["AlternativeViews"], "plan2d" | "mesh3d"> & { plan2d: PlanEnvelope; mesh3d: MeshEnvelope };
 
 export interface PayloadByType {
   plan2d: Plan2dPayload;

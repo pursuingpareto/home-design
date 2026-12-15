@@ -27,6 +27,16 @@ import type {
   Command,
   Snapshot,
   StoredPriceBook,
+  Alternative,
+  AlternativeList,
+  AlternativeStepPreview,
+  AlternativeViews,
+  CommitResponse,
+  Comparison,
+  DataReadiness,
+  ReadyMadeOffers,
+  StoredTargets,
+  TargetsSet,
 } from "../src/api/types";
 
 interface Envelopes {
@@ -111,7 +121,57 @@ export const fixture = raw as unknown as {
   site_429: Captured;
   price_book_422: Captured;
   carbon_book_422: Captured;
+  /** UI-007 §17: alternatives, the comparison, targets, and data readiness, through the application. */
+  ui007: Ui007;
 };
+
+/** UI-007 §17's captures (backend `build_alternatives`), on D142's test data unless named otherwise. */
+export interface Ui007 {
+  alternative_list_empty: AlternativeList;
+  alternative_list: AlternativeList;
+  ready_made_offers: ReadyMadeOffers;
+  readiness_test: DataReadiness;
+  readiness_real: DataReadiness;
+  targets_none: { targets: StoredTargets | null };
+  targets_set: TargetsSet;
+  targets: { targets: StoredTargets | null };
+  comparison_current: Comparison;
+  comparison_ab: Comparison;
+  comparison_b: Comparison;
+  comparison_missing: Comparison;
+  alternative_a: Alternative;
+  alternative_b: Alternative;
+  alternative_kept: Alternative;
+  alternative_kept_discarded: Alternative;
+  alternative_user: Alternative;
+  alternative_user_appended: Alternative;
+  alternative_user_removed: Alternative;
+  alternative_b_chosen: Alternative;
+  alternative_a_out_of_date: Alternative;
+  alternative_a_recreated: Alternative;
+  alternative_x_out_of_date: Alternative;
+  alternative_a_snapshot: Snapshot;
+  alternative_a_views: AlternativeViews;
+  alternative_a_artifacts: Omit<Envelopes, "plan2d" | "mesh3d">;
+  alternative_step_preview: AlternativeStepPreview;
+  apply_preview_a: PreviewResponse;
+  apply_preview_b: PreviewResponse;
+  apply_preview_kept: PreviewResponse;
+  commit_choose_b: CommitResponse;
+  revisions_after_choose_b: RevisionSummary[];
+  revisions_after_undo: RevisionSummary[];
+  proposal_open: ProposalRecord;
+  proposal_kept: ProposalRecord;
+  error_alternative_limit: Captured;
+  error_step_noop: Captured;
+  error_version_conflict: Captured;
+  error_not_open: Captured;
+  error_proposal_not_open: Captured;
+  error_ready_made_not_offered: Captured;
+  error_recreate_refused: Captured;
+  error_step_rejected: Captured;
+  error_targets: Captured;
+}
 
 export type ProposalName =
   | "open_move_window"
@@ -137,3 +197,4 @@ export const catalog = schedule.payload!.connection_catalog;
 export const assemblies = fixture.envelopes.assembly_schedule;
 export const studInfill = fixture.stud_infill_envelopes;
 export const proposals = fixture.proposals;
+export const ui007 = fixture.ui007;

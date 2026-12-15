@@ -6,6 +6,9 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import type { Api } from "../api/client";
+import type { Alternatives } from "../alternatives/useAlternatives";
+import { hasDetail } from "../alternatives/useAlternatives";
+import { LIMIT_TEXT } from "../alternatives/words";
 import type { ProposalRecord } from "../api/types";
 import { ErrorNotice } from "../app/ErrorNotice";
 import { href, navigate } from "../app/routing";
@@ -29,11 +32,15 @@ export interface ProposalPanelProps {
   editorBusy: boolean;
   onUndo: (targetRevisionId: string) => void;
   onError: (error: unknown) => void;
+  /** UI-007 §5.4: keeping a proposal as an alternative. */
+  alternatives?: Alternatives;
 }
 
 const target = (k: Known): FollowTarget => ({ proposalId: k.proposal_id, threadId: k.thread_id, requestText: k.request_text });
 
-export function ProposalPanel({ api, projectId, proposalId, proposals, review, units, sequenceOf, headRevisionId, editorBusy, onUndo, onError }: ProposalPanelProps) {
+export function ProposalPanel({ api, projectId, proposalId, proposals, review, units, sequenceOf, headRevisionId, editorBusy, onUndo, onError, alternatives }: ProposalPanelProps) {
+  const [keeping, setKeeping] = useState(false);
+  const [keepFailure, setKeepFailure] = useState<{ proposalId: string; error: unknown } | null>(null);
   const [text, setText] = useState("");
   const [follow, setFollow] = useState<FollowTarget | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -70,6 +77,23 @@ export function ProposalPanel({ api, projectId, proposalId, proposals, review, u
     setFollow(target(latestOf(r, Object.values(proposals.byId))));
     setText(r.request_text);
     focusBox();
+  };
+
+  /** Keep as alternative (§5.4): no label, so the server's default (the request text) is used; no AI is needed. */
+  const keep = async (record: ProposalRecord) => {
+    if (!alternatives) return;
+    setKeeping(true);
+    setKeepFailure(null);
+    try {
+      await alternatives.create({ label: null, origin: { kind: "proposal", proposal_id: record.proposal_id } });
+    } catch (error) {
+      // PROPOSAL_NOT_OPEN: approved, rejected, or out of date meanwhile; the card is re-read below.
+      if (!hasDetail(error, "PROPOSAL_NOT_OPEN") && !hasDetail(error, "ALTERNATIVE_LIMIT")) setKeepFailure({ proposalId: record.proposal_id, error });
+      onError(error);
+    } finally {
+      setKeeping(false);
+      await Promise.all([proposals.refreshRecord(), proposals.refreshList()]);
+    }
   };
 
   const available = status?.available ?? null;
@@ -164,6 +188,18 @@ export function ProposalPanel({ api, projectId, proposalId, proposals, review, u
           onAskAgain={askAgain}
           onUndo={onUndo}
           onClose={() => openCard(null)}
+          keep={
+            alternatives
+              ? {
+                  onKeep: () => void keep(open),
+                  keeping,
+                  blocked: alternatives.atLimit ? LIMIT_TEXT : null,
+                  error: keepFailure?.proposalId === open.proposal_id ? keepFailure.error : null,
+                  label: alternatives.labelOf,
+                  href: (alternativeId) => href({ name: "alternative", projectId, alternativeId }),
+                }
+              : undefined
+          }
         />
       )}
     </section>
