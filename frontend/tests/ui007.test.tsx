@@ -33,6 +33,9 @@ vi.mock("../src/site/LeafletMap", async () => {
   return { default: MapStub, LeafletMap: MapStub };
 });
 
+// Each case renders a whole page (the 3D view, 193 member rows): under a full parallel run they can pass 5 s.
+vi.setConfig({ testTimeout: 20_000 });
+
 const projectId = fixture.project.project_id;
 const base = `/api/v1/projects/${projectId}`;
 const head = fixture.project.head_revision_id;
@@ -189,7 +192,8 @@ describe("UI-007 test 2: New alternative", () => {
     await userEvent.clear(name);
     expect(screen.getByText("Enter a name.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Make it" })).toBeDisabled();
-    await userEvent.type(name, "x".repeat(81));
+    await userEvent.click(name);
+    await userEvent.paste("x".repeat(81));
     expect(screen.getByText("At most 80 characters.")).toBeInTheDocument();
     await userEvent.clear(name);
     await userEvent.type(name, "Wider house");
