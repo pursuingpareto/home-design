@@ -2,6 +2,7 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-14  
+**Implemented:** [UI-006](../../implementation/tasks/UI-006.md) (2026-12-14).  
 **Scope:** How the owner's price and carbon-factor editors ask for a low–high range. Proposal 3 of [UI-006](../../implementation/tasks/UI-006.md) (§9.2, §17), approved as recommended.  
 **Refines:** [D136](D136-vs04-cost-by-category.md) and [D137](D137-vs04-embodied-carbon.md) (overrides are ranges).
 

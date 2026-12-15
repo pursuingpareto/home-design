@@ -13,7 +13,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Mesh3dPayload, MeshMember } from "../api/types";
 import { FRAMING_GROUPS, framingGroupOf, type FramingGroup, type LayerFunction, type Role } from "../display/labels";
 import { FRAMING_COLOR, glyphColor, LAYER_COLOR, OPENING_COLOR, ROLE_COLOR, SELECTION_COLOR } from "../display/palette";
-import type { Highlight, Pick } from "./highlight";
+import { isSelectedMember, type Highlight, type Pick } from "./highlight";
 import { groupMarkers, type Glyph } from "./markers";
 import { framingMatrix, tessellate, wallFrame, type MeshPiece } from "./walls";
 
@@ -333,7 +333,7 @@ export function highlight(scene: MeshScene, h: Highlight): void {
   for (const [id, mesh] of scene.members) {
     const material = mesh.material as THREE.MeshStandardMaterial;
     const role = mesh.userData.role as Role;
-    material.color.setHex(id === h.member ? COLORS.selected : h.related.has(id) ? COLORS.related : COLORS[role]);
+    material.color.setHex(isSelectedMember(h, id) ? COLORS.selected : h.related.has(id) ? COLORS.related : COLORS[role]);
   }
   const color = new THREE.Color();
   scene.markers.glyphs.forEach((glyph, i) => {

@@ -183,3 +183,43 @@ figcaption { color: var(--muted); font-size: 0.85rem; display: flex; gap: 12px; 
   background: #fbefff; border: 1px solid #a371f7; padding: 6px 10px; }
 .candidate-banner p { margin: 0; flex: 1 1 300px; }
 .candidate-banner [role="group"] { display: flex; gap: 4px; }
+
+/* UI-006 (D173–D176): the site, the checks, cost, carbon, the editors, and the detailed pages. */
+.views-column { min-width: 0; display: grid; gap: 8px; }
+.selection-banner { background: #ddf4ff; border: 1px solid var(--line); padding: 6px 10px; }
+.standing-notice { border-left: 4px solid var(--fg); padding: 6px 10px; background: #f6f8fa; }
+.counts th { text-align: left; font-weight: normal; padding-right: 12px; }
+.not-checked { font-size: 0.9rem; }
+.source { color: var(--muted); font-size: 0.8rem; }
+.badge.test-values { font-style: italic; }
+.checks .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.checks .filters .filter { display: inline-flex; gap: 4px; }
+.checks [aria-pressed="true"] { font-weight: 600; }
+.checks tbody tr { cursor: pointer; }
+.checks tr.selected { background: #ddf4ff; }
+.carbon-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.carbon-figures > * { border: 1px solid var(--line); padding: 6px; }
+.price-editor fieldset, .carbon-editor fieldset { border: 1px solid var(--line); margin: 0 0 8px; padding: 6px 8px; }
+.price-editor .range, .carbon-editor .range { margin: 4px 0; }
+.price-editor .range input, .carbon-editor .range input { width: 6.5em; }
+.field.inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.choice { display: block; }
+.site-dialog { inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 720px; height: 560px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); }
+@media (max-width: 760px) { .site-dialog { inset: 0; transform: none; width: 100vw; height: 100vh; max-width: none; max-height: none; } }
+.site-map { height: 300px; width: 100%; border: 1px solid var(--line); }
+.site-pin { background: var(--accent, #0969da); border: 2px solid white; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 0 2px rgba(0,0,0,.6); }
+.place-search .row { display: flex; gap: 6px; }
+.place-results { margin: 4px 0; padding-left: 18px; }
+.details-page { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.details-page table { border-collapse: collapse; margin-bottom: 12px; }
+.details-page th, .details-page td { border: 1px solid var(--line); padding: 3px 6px; vertical-align: top; text-align: left; }
+.details-page .calculation { border-top: 1px solid var(--line); margin-top: 12px; }
+.details-page .ratio { font-variant-numeric: tabular-nums; }
+
+@media print {
+  .no-print, .app-header, nav, button { display: none !important; }
+  .details-page { max-width: none; padding: 0; }
+  thead { display: table-header-group; }
+  tr, .calculation { break-inside: avoid; }
+  .details-header { break-after: avoid; }
+}

@@ -154,6 +154,12 @@ The browser shows it beside the map before a site is first set (`UI-006` places 
 
 With the stand-ins: "Test values, not real data: the location is not sent anywhere." With a service set to `none`, that service's clause is left out, and the panel says the snow load (or elevation) is not available.
 
+The browser adds a second paragraph for the map and the place search (`UI-006` §5.3; [D173](../product/decisions/D173-vs04-map-and-place-search-providers.md)), naming the providers from its build-time configuration:
+
+> **The map** is shown by {the tile provider}, which sees the areas you view. **The search** sends what you type to {the search provider}. Neither receives the pin's position from this product.
+
+With the map or the search off (the default without configuration), its sentence is left out. The dialog opens on the disclosure, and no tile is requested until the owner presses **Show the map**.
+
 ### 2.11 Limitations
 
 - The ASCE adapter is untried against the live API until the product owner holds the license; how 7-22 reports a contiguous-US case study, and what the sample's `elevation` field is, are questions for ASCE (SITE-001 §15).

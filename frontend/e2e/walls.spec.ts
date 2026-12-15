@@ -11,6 +11,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { TOKENS } from "../playwright.config";
+import { aboutPrices, costLine, material, openDetails, openPrices, savePrices } from "./estimates";
 
 async function newProject(page: Page) {
   await page.goto("/#/projects");
@@ -23,28 +24,27 @@ async function newProject(page: Page) {
 test("assembly line: a per-square-foot price is stored per square meter, prices the line, and reloads", async ({ page }) => {
   await newProject(page);
   await expect(page.getByTestId("status-assembly_schedule")).toHaveText("Assembly schedule: CURRENT");
-  const bales = page.getByTestId("estimate").locator('tr[data-key="assembly.straw-bale.bales"]');
-  await page.getByRole("button", { name: "Set unit prices" }).click();
-  const form = page.getByTestId("price-book-form");
-  await form.getByLabel("Source").fill("E2E quote");
-  await form.getByLabel("Geography").fill("VT");
-  await expect(form.locator('tr[data-key="assembly.straw-bale.bales"]')).toContainText("per square foot");
-  await form.getByLabel("Straw (straw-bale, bales)").fill("2.04");
+  const form = await openPrices(page);
+  await aboutPrices(form, "E2E quote", "VT");
+  await expect(form.locator('[data-key="assembly.straw-bale.bales"]')).toContainText("per square foot");
+  await material(form, "Straw (straw-bale, bales)").fill("2.04");
   // 204 c/sf ÷ 0.09290304 = 2195.83… → 2196 c/m², half-even
   await expect(form.getByTestId("stored-assembly.straw-bale.bales")).toContainText("$21.96/m²");
-  await form.getByRole("button", { name: "Save prices" }).click();
-  await expect(form).toContainText("Saved as version 1.");
-  await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
+  await savePrices(page, form);
+  await expect(page.getByTestId("cost-summary")).toHaveAttribute("data-coverage", "partial");
+  const details = await openDetails(page, "cost");
+  const bales = costLine(details, "assembly.straw-bale.bales");
   await expect(bales).toContainText("Straw (straw-bale, bales)");
   await expect(bales).toContainText(/1,978\.\d sf/);
   await expect(bales).toContainText("$21.96/m²");
   await expect(bales).toContainText("$4,036.42"); // 2196 c × 183.80769690000002 m², half-even
-  await expect(page.getByTestId("estimate").locator('tr[data-key="wallframing.BUCK_JAMB.1.5x18"]')).toContainText("40 pcs");
+  await expect(costLine(details, "wallframing.BUCK_JAMB.1.5x18")).toContainText("40 pcs");
 
-  await page.reload();
+  await details.reload();
   await expect(bales).toContainText("$21.96/m²");
-  await page.getByRole("button", { name: "Set unit prices" }).click();
-  await expect(page.getByTestId("price-book-form").getByLabel("Straw (straw-bale, bales)")).toHaveValue("2.04"); // reloaded from the stored book
+  await details.close();
+  await page.reload();
+  await expect(material(await openPrices(page), "Straw (straw-bale, bales)")).toHaveValue("2.04"); // reloaded from the stored book
 });
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name }).click();
@@ -110,14 +110,10 @@ test.describe("9. UI-004 end to end", () => {
   test("switch the assembly: Stud infill previews its impact, regenerates 246 pieces, and leaves the frame unchanged", async ({ page }) => {
     await newProject(page);
     await shown(page);
-    await page.getByRole("button", { name: "Set unit prices" }).click();
-    const prices = page.getByTestId("price-book-form");
-    await prices.getByLabel("Source").fill("E2E quote");
-    await prices.getByLabel("Geography").fill("VT");
-    for (const [label, price] of WALL_PRICES) await prices.getByLabel(label).fill(price);
-    await prices.getByRole("button", { name: "Save prices" }).click();
-    await expect(prices).toContainText("Saved as version 1.");
-    await prices.getByRole("button", { name: "Close" }).click();
+    const prices = await openPrices(page);
+    await aboutPrices(prices, "E2E quote", "VT");
+    for (const [label, price] of WALL_PRICES) await material(prices, label).fill(price);
+    await savePrices(page, prices);
 
     await tab(page, "Walls");
     await walls(page).getByLabel("Assembly for every wall").selectOption({ label: "Stud infill" });
@@ -136,15 +132,17 @@ test.describe("9. UI-004 end to end", () => {
     await expect(page.locator(".mesh3d")).toHaveAttribute("data-wall-solid-count", "80");
     await expect(page.getByTestId("assembly-definition")).toContainText("Stud infill");
     await expect(page.getByTestId("assembly-framing-aggregates").locator('tr[data-piece-kind="STUD"]')).toContainText("76");
-    const studLine = page.getByTestId("estimate").locator('tr[data-key^="assembly.stud-infill."]').first();
+    const details = await openDetails(page, "cost");
+    const studLine = details.getByTestId("estimate-lines").locator('tr[data-key^="assembly.stud-infill."]').first();
     // No price of your own: the test price table's rows (EST-002 §6.3), never "your price".
     await expect(studLine).toContainText("$10.00–$20.00/m²");
     await expect(studLine).not.toContainText("your price");
-    await expect(page.getByTestId("estimate").locator('tr[data-key^="wallframing.STUD."]')).toContainText("$5.00–$10.00/m");
+    await expect(details.getByTestId("estimate-lines").locator('tr[data-key^="wallframing.STUD."]')).toContainText("$5.00–$10.00/m");
+    await details.close();
     await expect(page.getByTestId("schedule-members")).toContainText("Members (193)");
     await expect(page.getByTestId("schedule-connections")).toContainText("Connections (312)");
-    await page.getByTestId("wall-pricing-note").getByRole("button", { name: "Set unit prices" }).click();
-    await expect(page.getByTestId("price-book-form").locator('tr[data-key="assembly.straw-bale.bales"]')).toContainText("unused");
+    const editor = await openPrices(page, page.getByTestId("wall-pricing-note").getByRole("button", { name: "Set unit prices" }));
+    await expect(editor.locator('[data-key="assembly.straw-bale.bales"]')).toContainText("unused");
   });
 
   test("change an opening: a pick makes it current, Apply needs no dialog, the plan and schedule follow, and Undo restores it", async ({ page }) => {

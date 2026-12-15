@@ -5,6 +5,7 @@ import { readToken, writeToken } from "../auth/token";
 import { SignIn } from "../auth/SignIn";
 import { ProjectsPage } from "../projects/ProjectsPage";
 import type { UnitSystem } from "../units/length";
+import { DetailsPage } from "../details/DetailsPage";
 import { Workspace } from "../workspace/Workspace";
 import { AppContext } from "./context";
 import { readUnits, writeUnits } from "./preferences";
@@ -42,7 +43,7 @@ export function App() {
 
   return (
     <AppContext.Provider value={context}>
-      <header className="app-header">
+      <header className="app-header no-print">
         <span className="brand">Home Design</span>
         <div role="group" aria-label="Units">
           {(["imperial", "metric"] as const).map((u) => (
@@ -55,7 +56,9 @@ export function App() {
           Sign out
         </button>
       </header>
-      {route.name === "workspace" ? (
+      {route.name === "details" ? (
+        <DetailsPage key={`${route.projectId}/${route.revisionId ?? "head"}/${route.artifact}`} projectId={route.projectId} revisionId={route.revisionId} artifact={route.artifact} />
+      ) : route.name === "workspace" ? (
         // The proposal route is the head with a card open (UI-005 §10): opening or closing a card keeps the workspace.
         <Workspace key={`${route.projectId}/${route.revisionId ?? "head"}`} projectId={route.projectId} revisionId={route.revisionId} proposalId={route.proposalId ?? null} />
       ) : (

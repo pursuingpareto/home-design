@@ -2,6 +2,7 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-14  
+**Implemented:** [UI-006](../../implementation/tasks/UI-006.md) (2026-12-14).  
 **Scope:** How the browser shows the map and the place search for picking the house's site. Proposal 1 of [UI-006](../../implementation/tasks/UI-006.md) (§5.2, §17), approved as recommended.  
 **Refines:** [D131](D131-vs04-private-site.md) ("a layperson picks the house's spot on a map, with a place or address search to get there").
 

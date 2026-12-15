@@ -25,6 +25,15 @@
 #   HOMEDESIGN_ESTIMATING_TABLES
 #                            (default test: the estimate's test price table, "Test values, not real data";
 #                             set real for the repository's cited material prices, with labor still missing)
+#   VITE_MAP_TILES_URL, VITE_MAP_ATTRIBUTION, VITE_PLACE_SEARCH, VITE_PLACE_SEARCH_URL
+#                            (the site dialog's map and place search, UI-006 §5.2 and D173. Default here, for
+#                             development only: OpenStreetMap's tiles and Nominatim. Their usage policies, read
+#                             2026-12-14: tiles need the attribution shown and a Referer, no prefetching or bulk
+#                             download, no SLA, and may be withdrawn; Nominatim allows at most 1 request per
+#                             second, no autocomplete (the dialog searches only on submit and caches), and both
+#                             ask that no personal data be sent (the search box says a town or road is enough).
+#                             Not a production choice: production providers are chosen with hosting (open
+#                             question 8). Set VITE_MAP_TILES_URL= and VITE_PLACE_SEARCH=none to turn them off.)
 #
 # The preview-signing key is generated once and kept in .dev/preview-key (git-ignored), so open
 # previews survive restarts. Development only: never use these tokens or this key in production.
@@ -177,7 +186,14 @@ set -m # job control: each background server gets its own process group
 
 (cd "$ROOT/backend" && exec uv run uvicorn homedesign.api.app:create_app --factory --host 127.0.0.1 --port "$API_PORT" --reload --reload-dir src) &
 PIDS+=($!)
-(cd "$ROOT/frontend" && HOMEDESIGN_API_URL="http://127.0.0.1:$API_PORT" HOMEDESIGN_UI_PORT="$UI_PORT" exec npx vite --host 127.0.0.1 --clearScreen false) &
+# UI-006 (D173): development's map and search providers; see the header for their policies' limits.
+MAP_TILES_URL="${VITE_MAP_TILES_URL-https://tile.openstreetmap.org/{z}/{x}/{y}.png}"
+MAP_ATTRIBUTION="${VITE_MAP_ATTRIBUTION-© OpenStreetMap contributors}"
+PLACE_SEARCH="${VITE_PLACE_SEARCH-nominatim}"
+PLACE_SEARCH_URL="${VITE_PLACE_SEARCH_URL-https://nominatim.openstreetmap.org/search}"
+(cd "$ROOT/frontend" && HOMEDESIGN_API_URL="http://127.0.0.1:$API_PORT" HOMEDESIGN_UI_PORT="$UI_PORT" \
+  VITE_MAP_TILES_URL="$MAP_TILES_URL" VITE_MAP_ATTRIBUTION="$MAP_ATTRIBUTION" VITE_PLACE_SEARCH="$PLACE_SEARCH" VITE_PLACE_SEARCH_URL="$PLACE_SEARCH_URL" \
+  exec npx vite --host 127.0.0.1 --clearScreen false) &
 PIDS+=($!)
 printf '%s\n' "$$" "${PIDS[@]}" > "$RUN_FILE"
 

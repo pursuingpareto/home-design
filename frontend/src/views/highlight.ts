@@ -5,6 +5,7 @@
 
 export type Pick =
   | { kind: "member"; id: string }
+  | { kind: "members"; ids: string[] }
   | { kind: "connections"; ids: string[] }
   | { kind: "wall"; id: string }
   | { kind: "opening"; id: string }
@@ -13,6 +14,8 @@ export type Pick =
 export interface Highlight {
   /** The selected member, drawn in the selection color. */
   member: string | null;
+  /** A set of selected members (Show them, D176), drawn as the selected member is. */
+  members: ReadonlySet<string>;
   /** The members of the selected connections, drawn in the secondary color. */
   related: ReadonlySet<string>;
   /** The selected connections. */
@@ -31,6 +34,7 @@ const EMPTY: ReadonlySet<string> = new Set();
 
 export const NO_HIGHLIGHT: Highlight = {
   member: null,
+  members: EMPTY,
   related: EMPTY,
   connections: EMPTY,
   walls: EMPTY,
@@ -38,3 +42,8 @@ export const NO_HIGHLIGHT: Highlight = {
   pieces: EMPTY,
   relatedPieces: EMPTY,
 };
+
+/** Whether a member is drawn as selected: the one selected member, or one of a selected set (D176). */
+export function isSelectedMember(h: Highlight, id: string): boolean {
+  return id === h.member || h.members.has(id);
+}

@@ -18,7 +18,7 @@ import type { Plan2dPayload } from "../api/types";
 import { framingGroupOf, openingKindLabel, type FramingGroup, type Role } from "../display/labels";
 import { css, FRAMING_COLOR, glyphColor, MIXED_COLOR, OPENING_COLOR, ROLE_COLOR, SELECTION_COLOR, WALL_BAND_COLOR } from "../display/palette";
 import { formatLength, type UnitSystem } from "../units/length";
-import type { Highlight, Pick } from "./highlight";
+import { isSelectedMember, type Highlight, type Pick } from "./highlight";
 import { Legend, typesOf } from "./Legend";
 import { glyphTitle, groupMarkers } from "./markers";
 import { bandQuad, bandSpans, framingTitle, groupFraming, markGeometry, markGroup, NO_DETAILS, type WallDetails } from "./walls";
@@ -91,9 +91,9 @@ export function Plan2dView({ plan, units, highlight, showConnections, showWallLa
   const openingCount = walls.reduce((n, w) => n + w.openings.length, 0);
 
   const memberColor = (id: string, role: Role) =>
-    css(id === highlight.member ? SELECTION_COLOR.selected : highlight.related.has(id) ? SELECTION_COLOR.related : ROLE_COLOR[role]);
+    css(isSelectedMember(highlight, id) ? SELECTION_COLOR.selected : highlight.related.has(id) ? SELECTION_COLOR.related : ROLE_COLOR[role]);
   const memberClass = (base: string, id: string) =>
-    `${base}${id === highlight.member ? " selected" : ""}${highlight.related.has(id) ? " related" : ""}`;
+    `${base}${isSelectedMember(highlight, id) ? " selected" : ""}${highlight.related.has(id) ? " related" : ""}`;
 
   return (
     <figure

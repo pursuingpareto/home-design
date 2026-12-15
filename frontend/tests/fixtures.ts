@@ -12,6 +12,12 @@ import type {
   PreviewResponse,
   ProjectResponse,
   AiStatus,
+  CarbonEnvelope,
+  ChecksEnvelope,
+  ErrorBody,
+  SetSiteResponse,
+  SiteLookupStatus,
+  StoredCarbonBook,
   ProposalList,
   ProposalRecord,
   ProposalViews,
@@ -29,6 +35,15 @@ interface Envelopes {
   timber_schedule: ScheduleEnvelope;
   assembly_schedule: AssemblyScheduleEnvelope;
   preliminary_estimate: EstimateEnvelope;
+  structural_checks: ChecksEnvelope;
+  embodied_carbon: CarbonEnvelope;
+}
+
+/** A captured error reply (UI-006 §16). */
+interface Captured {
+  status: number;
+  retry_after?: string;
+  body: { error: ErrorBody };
 }
 
 export const fixture = raw as unknown as {
@@ -70,6 +85,32 @@ export const fixture = raw as unknown as {
   proposal_views_stud_40ft: ProposalViews;
   /** The history of a project like the fixture's after approving the stud infill proposal. */
   revisions_with_proposal: RevisionSummary[];
+  /** UI-006 §16: the site lookup's status with the stand-ins and with nothing configured. */
+  site_lookup_standin: SiteLookupStatus;
+  site_lookup_none: SiteLookupStatus;
+  /** Set-site replies: D142's test site (stand-in 50 psf), a case study, Alaska, a service failure, and not configured. */
+  site_found: SetSiteResponse;
+  site_case_study: SetSiteResponse;
+  site_alaska: SetSiteResponse;
+  site_service_failed: SetSiteResponse;
+  site_not_configured: SetSiteResponse;
+  /** The checks with the test analysis tables: no site, the test site, and Alaska. */
+  checks_no_site: ChecksEnvelope;
+  checks_test_site: ChecksEnvelope;
+  checks_alaska: ChecksEnvelope;
+  /** The estimate with the test tables (the project the checks were captured on), and with `price_book_full`. */
+  estimate_checked: EstimateEnvelope;
+  estimate_full_book: EstimateEnvelope;
+  price_book_full: StoredPriceBook;
+  carbon_complete: CarbonEnvelope;
+  carbon_partial: CarbonEnvelope;
+  carbon_unavailable: CarbonEnvelope;
+  carbon_with_book: CarbonEnvelope;
+  carbon_book: StoredCarbonBook;
+  site_422: Captured;
+  site_429: Captured;
+  price_book_422: Captured;
+  carbon_book_422: Captured;
 };
 
 export type ProposalName =

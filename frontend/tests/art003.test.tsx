@@ -12,8 +12,8 @@ import { ARTIFACT_LABEL } from "../src/display/labels";
 import { formatArea } from "../src/units/length";
 import { centsPerSquareMeter, perSquareFootToPerSquareMeter } from "../src/units/money";
 import { lineLabel, lineQuantity, type LineItem } from "../src/workspace/lineItems";
-import { EstimatePanel } from "../src/workspace/panels";
-import { buildBook, initialRows, rowResult, rowText } from "../src/workspace/PriceBookForm";
+import { CostDetails } from "../src/details/CostDetails";
+import { buildPriceBook, initialForm, unitPriceText } from "../src/estimates/PriceEditor";
 import fixture from "./fixtures/reference-house-001.json";
 
 const estimate = fixture.envelopes.preliminary_estimate as unknown as EstimateEnvelope;
@@ -51,7 +51,7 @@ describe("ART-003 §10: estimate lines", () => {
   });
 
   it("prices assembly lines per square meter, with the per-square-foot equivalent", () => {
-    render(<EstimatePanel estimate={complete} catalog={null} units="imperial" onEditPrices={null} />);
+    render(<CostDetails payload={complete.payload!} catalog={null} units="imperial" />);
     const row = screen.getByText("Straw (straw-bale, bales)").closest("tr")!;
     expect(within(row).getByText(/\$22\.00\/m²/)).toBeInTheDocument();
     expect(row).toHaveTextContent("≈ $2.0439/sf");
@@ -68,23 +68,27 @@ describe("ART-003 §10: m2 price-book rows (AC2b-10's moved bullet)", () => {
     expect(perSquareFootToPerSquareMeter(204n)).toBe(2196n);
     expect(perSquareFootToPerSquareMeter(145161n)).toBe(1562500n); // exact
     expect(centsPerSquareMeter(2200n, "metric")).toBe(2200n);
-    expect(rowResult({ unit: "m2", stored: null, text: "2.04", dirty: true }, "imperial")).toEqual({ kind: "price", unitPriceMinor: 2196 });
-    expect(rowResult({ unit: "m2", stored: null, text: "22.00", dirty: true }, "metric")).toEqual({ kind: "price", unitPriceMinor: 2200 });
-    expect(rowResult({ unit: "m", stored: null, text: "19.00", dirty: true }, "metric")).toEqual({ kind: "price", unitPriceMinor: 1900 });
+    // UI-006 §9.2: the same conversion through the Your prices editor's From field.
+    const form = { ...initialForm(estimate.payload!, null, "imperial"), meta: { source: "Q", geography: "VT", as_of: "2026-11-22" } };
+    const material = (units: "imperial" | "metric", key: string, text: string) =>
+      buildPriceBook({ ...form, rows: form.rows.map((r) => (r.key === key ? { ...r, material: { ...r.material, from: text, dirty: true } } : r)) }, units)!.book.rows[0]!.material;
+    expect(material("imperial", "assembly.straw-bale.bales", "2.04")).toEqual({ low_minor: 2196, high_minor: 2196 });
+    expect(material("metric", "assembly.straw-bale.bales", "22.00")).toEqual({ low_minor: 2200, high_minor: 2200 });
+    expect(material("metric", "wallframing.BUCK_JAMB.1.5x18", "19.00")).toEqual({ low_minor: 1900, high_minor: 1900 });
   });
 
   it("shows stored m2 prices per square foot or meter", () => {
-    expect(rowText(2200, "m2", "metric")).toBe("22.00");
-    expect(rowText(2200, "m2", "imperial")).toBe("2.04");
+    expect(unitPriceText(2200, "m2", "metric")).toBe("22.00");
+    expect(unitPriceText(2200, "m2", "imperial")).toBe("2.04");
   });
 
   it("builds rows from the estimate's lines with their units, and submits m2", () => {
-    const rows = initialRows(estimate.payload!, null, "imperial");
-    const bales = rows.find((r) => r.key === "assembly.straw-bale.bales")!;
-    const jamb = rows.find((r) => r.key === "wallframing.BUCK_JAMB.1.5x18")!;
+    const form = initialForm(estimate.payload!, null, "imperial");
+    const bales = form.rows.find((r) => r.key === "assembly.straw-bale.bales")!;
+    const jamb = form.rows.find((r) => r.key === "wallframing.BUCK_JAMB.1.5x18")!;
     expect([bales.unit, jamb.unit]).toEqual(["m2", "m"]);
-    const typed = rows.map((r) => (r.key === bales.key ? { ...r, text: "2.04", dirty: true } : r));
-    const built = buildBook({ source: "Quote", geography: "VT", as_of: "2026-11-22" }, typed, "imperial")!;
+    const rows = form.rows.map((r) => (r.key === bales.key ? { ...r, material: { ...r.material, from: "2.04", dirty: true } } : r));
+    const built = buildPriceBook({ ...form, rows, meta: { source: "Quote", geography: "VT", as_of: "2026-11-22" } }, "imperial")!;
     expect(built.book.rows).toEqual([
       { key: "assembly.straw-bale.bales", unit: "m2", material: { low_minor: 2196, high_minor: 2196 }, labor: null, source: null, as_of: null, note: null },
     ]);

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ApiError } from "../api/client";
-import type { CommitResponse, EstimatePayload } from "../api/types";
+import type { CarbonPayload, CommitResponse, EstimatePayload } from "../api/types";
 import { useApp } from "../app/context";
 import { ErrorNotice } from "../app/ErrorNotice";
 import { readShowConnections, readShowWallFraming, readShowWallLayers, writeShowConnections, writeShowWallFraming, writeShowWallLayers } from "../app/preferences";
@@ -19,8 +19,14 @@ import { Editors, tabForCommand } from "./editors/Editors";
 import type { TabId } from "./editors/model";
 import { ImpactDialog } from "./ImpactDialog";
 import { AssemblySchedulePanel } from "./AssemblySchedulePanel";
-import { EstimatePanel, HistoryPanel, PreliminaryBanner, RevisionBar, SchedulePanel, ViewsPanel, type CandidateViews, type ViewSwitches } from "./panels";
-import { PriceBookForm } from "./PriceBookForm";
+import { HistoryPanel, PreliminaryBanner, RevisionBar, SchedulePanel, ViewsPanel, type CandidateViews, type ViewSwitches } from "./panels";
+import { SitePanel } from "../site/SitePanel";
+import { CarbonEditor } from "../estimates/CarbonEditor";
+import { CarbonSummary } from "../estimates/CarbonSummary";
+import { ChecksTable } from "../estimates/ChecksTable";
+import { CostSummary } from "../estimates/CostSummary";
+import { PriceEditor } from "../estimates/PriceEditor";
+import { StructureSummary } from "../estimates/StructureSummary";
 import { isBusy } from "./editors/shared";
 import { useCommandFlow } from "./useCommandFlow";
 import { useRevisionData } from "./useRevisionData";
@@ -46,8 +52,10 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
       return current;
     });
   }, []);
-  // The line items the price-book form was opened with; kept while the estimate is re-read after a save.
+  // The owner's overrides (UI-006 §9): one editor at a time, opened with the payload it edits.
   const [priceItems, setPriceItems] = useState<EstimatePayload | null>(null);
+  const [carbonItems, setCarbonItems] = useState<CarbonPayload | null>(null);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   // After a tab's command commits, that tab is rebuilt from the new stored values (UI-002 §4).
   const [versions, setVersions] = useState<Partial<Record<TabId, number>>>({});
@@ -61,7 +69,7 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
     },
     [signOut],
   );
-  const { data, reload, reloadEstimate } = useRevisionData(api, projectId, revisionId, onError);
+  const { data, reload, reloadEstimate, reloadCarbon, reloadChecks } = useRevisionData(api, projectId, revisionId, onError);
   // Connection descriptions come from the same revision's schedule (ART-002 §6.3, §9).
   const catalog = data.schedule?.status === "CURRENT" ? (data.schedule.payload?.connection_catalog ?? null) : null;
   const head = data.project?.head_revision_id ?? null;
@@ -148,13 +156,31 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
   const editorBusy = isBusy(flow.state);
   const busy = editorBusy || review.approving;
   const sequenceOf = (id: string) => data.revisions.find((r) => r.revision_id === id)?.sequence;
+  const detailsHref = (artifact: "checks" | "cost" | "carbon") => href({ name: "details", projectId, revisionId, artifact });
+  const openPrices =
+    data.isHead && data.estimate?.payload && !priceItems
+      ? () => {
+          setCarbonItems(null);
+          setSavedNotice(null);
+          setPriceItems(data.estimate?.payload ?? null);
+        }
+      : null;
+  const openCarbon =
+    data.isHead && data.carbon?.payload && !carbonItems
+      ? () => {
+          setPriceItems(null);
+          setSavedNotice(null);
+          setCarbonItems(data.carbon?.payload ?? null);
+        }
+      : null;
+  const membersSelected = selection?.kind === "members" ? selection.ids.length : 0;
 
   return (
     <main className="workspace">
       <nav>
         <a href={href({ name: "projects" })}>Projects</a> / Reference House 001 · <code>{projectId.slice(0, 8)}</code>
       </nav>
-      <PreliminaryBanner envelopes={[data.plan, data.mesh, data.schedule, data.assemblies, data.estimate]} />
+      <PreliminaryBanner envelopes={[data.plan, data.mesh, data.schedule, data.assemblies, data.estimate, data.checks, data.carbon]} />
       <RevisionBar data={data} />
       {!data.isHead && data.revisionId && (
         <p className="notice" data-testid="historical-notice">
@@ -163,7 +189,17 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
       )}
       <ErrorNotice error={data.error instanceof ApiError && data.error.status === 404 ? null : data.error} />
       <div className="workspace-grid">
+        <div className="views-column">
+          {membersSelected > 0 && (
+            <div className="selection-banner" role="status" data-testid="members-banner">
+              {membersSelected} members over capacity selected{" "}
+              <button type="button" onClick={() => setSelection(null)}>
+                Clear
+              </button>
+            </div>
+          )}
         <ViewsPanel data={data} units={units} highlight={highlight} show={show} onShow={setShow} details={details} onSelect={select} candidate={candidateViews} />
+        </div>
         <aside className="side">
           {revisionId === null && (
             <ProposalPanel
@@ -211,24 +247,45 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
               versions={versions}
               selection={selection}
               onApplied={(result, summary, base) => setApplied({ result, summary, base })}
-              onOpenPrices={data.isHead && data.estimate?.payload && !priceItems ? () => setPriceItems(data.estimate?.payload ?? null) : null}
+              onOpenPrices={openPrices}
             />
           )}
-          <EstimatePanel
-            estimate={data.estimate}
-            catalog={catalog}
-            units={units}
-            onEditPrices={data.isHead && data.estimate?.payload && !priceItems ? () => setPriceItems(data.estimate?.payload ?? null) : null}
-          />
+          {/* UI-006 §4 (D174): the site, structure, cost, and carbon summaries, after the editors and before the history. */}
+          <SitePanel api={api} projectId={projectId} editable={revisionId === null} historical={!data.isHead && data.revisionId !== null} onChanged={() => void reloadChecks()} onError={onError} />
+          <StructureSummary checks={data.checks} detailsHref={detailsHref("checks")} onShowThem={(ids) => select({ kind: "members", ids }, false)} />
+          {savedNotice && (
+            <p className="notice" role="status" data-testid="saved-notice">
+              {savedNotice}
+            </p>
+          )}
+          <CostSummary estimate={data.estimate} detailsHref={detailsHref("cost")} onEditPrices={openPrices} />
           {priceItems && data.isHead && (
-            <PriceBookForm
+            <PriceEditor
               api={api}
               projectId={projectId}
               estimate={priceItems}
               catalog={catalog}
               units={units}
-              onSaved={() => void reloadEstimate()}
+              onSaved={() => {
+                setPriceItems(null);
+                setSavedNotice("Saved. The estimate was updated.");
+                void reloadEstimate();
+              }}
               onClose={() => setPriceItems(null)}
+            />
+          )}
+          <CarbonSummary carbon={data.carbon} detailsHref={detailsHref("carbon")} onEditFactors={openCarbon} />
+          {carbonItems && data.isHead && (
+            <CarbonEditor
+              api={api}
+              projectId={projectId}
+              carbon={carbonItems}
+              onSaved={() => {
+                setCarbonItems(null);
+                setSavedNotice("Saved. The carbon was updated.");
+                void reloadCarbon();
+              }}
+              onClose={() => setCarbonItems(null)}
             />
           )}
           <HistoryPanel
@@ -243,6 +300,7 @@ export function Workspace({ projectId, revisionId, proposalId = null }: { projec
           />
         </aside>
       </div>
+      <ChecksTable checks={data.checks} schedule={data.schedule} highlight={highlight} onSelect={select} />
       <SchedulePanel schedule={data.schedule} units={units} highlight={highlight} onSelect={select} />
       <AssemblySchedulePanel assemblies={data.assemblies} units={units} highlight={highlight} onSelect={select} />
       <ImpactDialog state={flow.state} units={units} snapshot={data.snapshot} onConfirm={() => void flow.confirm()} onCancel={flow.cancel} />

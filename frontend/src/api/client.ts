@@ -10,6 +10,8 @@ import type {
   AiStatus,
   ArtifactType,
   Command,
+  CarbonBook,
+  CarbonBookSet,
   CommitResponse,
   ErrorBody,
   ErrorDetail,
@@ -24,7 +26,11 @@ import type {
   ProposalRecord,
   ProposalViews,
   RevisionSummary,
+  SetSiteResponse,
+  Site,
+  SiteLookupStatus,
   Snapshot,
+  StoredCarbonBook,
   StoredPriceBook,
   TypedEnvelope,
 } from "./types";
@@ -146,6 +152,26 @@ export function createApi(options: ApiOptions) {
     },
     async setPriceBook(projectId: string, book: PriceBook): Promise<PriceBookSet> {
       return (await unwrap(client.PUT("/api/v1/projects/{project_id}/price-book", { ...project(projectId), body: book }))).data;
+    },
+    // --- VS-04 the owner's carbon factors and the private site (UI-006 §13) ---
+    async getCarbonBook(projectId: string): Promise<StoredCarbonBook | null> {
+      return (await unwrap(client.GET("/api/v1/projects/{project_id}/carbon-book", project(projectId)))).data.carbon_book;
+    },
+    async setCarbonBook(projectId: string, book: CarbonBook): Promise<CarbonBookSet> {
+      return (await unwrap(client.PUT("/api/v1/projects/{project_id}/carbon-book", { ...project(projectId), body: book }))).data;
+    },
+    async getSite(projectId: string): Promise<Site | null> {
+      return (await unwrap(client.GET("/api/v1/projects/{project_id}/site", project(projectId)))).data.site;
+    },
+    /** Coordinates are sent as given, unrounded (UI-006 §5.4); never retried automatically (D145). */
+    async setSite(projectId: string, point: { latitude: number; longitude: number }): Promise<SetSiteResponse> {
+      return (await unwrap(client.PUT("/api/v1/projects/{project_id}/site", { ...project(projectId), body: point }))).data;
+    },
+    async deleteSite(projectId: string): Promise<void> {
+      await unwrap(client.DELETE("/api/v1/projects/{project_id}/site", project(projectId)));
+    },
+    async siteLookupStatus(): Promise<SiteLookupStatus> {
+      return (await unwrap(client.GET("/api/v1/site-lookup"))).data;
     },
     // --- VS-03 proposals (UI-005 §11; ai-proposals.md §9) ---
     async aiStatus(): Promise<AiStatus> {

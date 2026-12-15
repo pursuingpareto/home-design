@@ -2,6 +2,7 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-14  
+**Implemented:** [UI-006](../../implementation/tasks/UI-006.md) (2026-12-14).  
 **Scope:** How the 2D and 3D views show structural check results. Proposal 4 of [UI-006](../../implementation/tasks/UI-006.md) (§6.2, §17), approved as recommended.  
 **Refines:** [D134](D134-vs04-result-wording-and-detail-levels.md) (four result words; no traffic light, because "green looks like approval").
 

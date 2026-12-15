@@ -1,6 +1,6 @@
 /**
- * The workspace's selection (UI-003 §6, UI-004 §7): one member, a set of connections, a wall, an
- * opening, or a set of wall framing pieces. A connection's members come from the same revision's
+ * The workspace's selection (UI-003 §6, UI-004 §7): one member, a set of members (Show them, D176), a
+ * set of connections, a wall, an opening, or a set of wall framing pieces. A connection's members come from the same revision's
  * timber schedule rows (`member_ids`), and an opening's framing from the same revision's assembly
  * schedule rows (`opening_id`); without a CURRENT schedule for the views' revision, only the picked
  * objects themselves are highlighted.
@@ -16,7 +16,7 @@ const sameIds = (a: readonly string[], b: readonly string[]) => a.length === b.l
 export function sameSelection(a: Selection, b: Selection): boolean {
   if (!a || !b) return a === b;
   if (a.kind !== b.kind) return false;
-  if ((a.kind === "connections" || a.kind === "pieces") && (b.kind === "connections" || b.kind === "pieces")) return sameIds(a.ids, b.ids);
+  if ("ids" in a && "ids" in b) return sameIds(a.ids, b.ids);
   if ("id" in a && "id" in b) return a.id === b.id;
   return false;
 }
@@ -35,6 +35,8 @@ export function highlightOf(
   switch (selection.kind) {
     case "member":
       return { ...NO_HIGHLIGHT, member: selection.id };
+    case "members":
+      return { ...NO_HIGHLIGHT, members: new Set(selection.ids) };
     case "wall":
       return { ...NO_HIGHLIGHT, walls: new Set([selection.id]) };
     case "pieces":

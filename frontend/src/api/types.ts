@@ -28,8 +28,22 @@ export type StoredPriceBook = S["StoredPriceBook"];
 export type PriceBookSet = S["PriceBookSet"];
 // ENV-001: the owner's carbon factors (D167); the editor is UI-006's.
 export type CarbonBook = S["CarbonBook"];
+export type MaterialFactor = S["MaterialFactor"];
+export type ConnectionFactor = S["ConnectionFactor"];
+export type FactorRange = S["FactorRange"];
 export type StoredCarbonBook = S["StoredCarbonBook"];
 export type CarbonBookSet = S["CarbonBookSet"];
+// SITE-001: the private site and the lookup's status (UI-006 §13).
+export type Site = S["Site"];
+export type SiteSnow = S["SiteSnow"];
+export type SiteElevation = S["SiteElevation"];
+export type SetSiteResponse = S["SetSiteResponse"];
+export type SiteLookupStatus = S["SiteLookupStatus"];
+export type ChecksPayload = StructuralChecksPayload;
+export type CarbonPayload = EmbodiedCarbonPayload;
+export type MoneyRange = S["MoneyRange"];
+export type AllowanceEntry = S["AllowanceEntry"];
+export type AllowanceExcluded = S["AllowanceExcluded"];
 export type ErrorBody = S["ErrorBody"];
 export type ErrorDetail = S["ErrorDetail"];
 export type Command = S["CommitRequest"]["command"];
@@ -54,6 +68,8 @@ export type MeshEnvelope = TypedEnvelope<Mesh3dPayload>;
 export type ScheduleEnvelope = TypedEnvelope<TimberSchedulePayload>;
 export type AssemblyScheduleEnvelope = TypedEnvelope<AssemblySchedulePayload>;
 export type EstimateEnvelope = TypedEnvelope<EstimatePayload>;
+export type ChecksEnvelope = TypedEnvelope<StructuralChecksPayload>;
+export type CarbonEnvelope = TypedEnvelope<EmbodiedCarbonPayload>;
 /** The candidate's views (UI-005 §8), with their payloads typed as the stored views' are. */
 export type ProposalViews = Omit<S["ProposalViews"], "plan2d" | "mesh3d"> & { plan2d: PlanEnvelope; mesh3d: MeshEnvelope };
 
@@ -67,5 +83,8 @@ export interface PayloadByType {
   embodied_carbon: EmbodiedCarbonPayload;
 }
 
-/** The artifacts the workspace shows today. `structural_checks` (ANL-001) and `embodied_carbon` (ENV-001) get their panels in UI-006. */
+/**
+ * The artifacts the revision bar's chips and the impact dialog name. The structural checks and embodied carbon
+ * (UI-006) have their own panels with their own states, so these lists are unchanged (AC4-13).
+ */
 export const ARTIFACT_TYPES: readonly ArtifactType[] = ["plan2d", "mesh3d", "timber_schedule", "assembly_schedule", "preliminary_estimate"];

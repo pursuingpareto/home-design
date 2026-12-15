@@ -3,6 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { TOKENS } from "../playwright.config";
+import { aboutPrices, costLine, material, openDetails, openPrices, savePrices } from "./estimates";
 
 async function newProject(page: Page) {
   await page.goto("/#/projects");
@@ -109,24 +110,21 @@ const WALL_PRICES = [
 
 test("sections: add, reject a duplicate, apply to beams, and see the price row become unused", async ({ page }) => {
   await newProject(page);
-  await page.getByRole("button", { name: "Set unit prices" }).click();
-  const prices = page.getByTestId("price-book-form");
-  await prices.getByLabel("Source").fill("E2E quote");
-  await prices.getByLabel("Geography").fill("VT");
-  await prices.getByLabel("Beam 8x12").fill("14.40");
-  await prices.getByLabel("Post 8x8").fill("9.60");
-  await prices.getByLabel("Sill 8x8").fill("9.60");
-  await prices.getByLabel("Floor joist 4x8").fill("3.66");
-  await prices.getByLabel("Principal rafter 8x10").fill("11.90");
-  await prices.getByLabel("Purlin 6x8").fill("7.16");
-  await prices.getByLabel("Knee brace 4x6").fill("2.74");
-  await prices.getByLabel("Pegged mortise and tenon").fill("45.00"); // per piece (ART-002 §9)
-  await prices.getByLabel("Bridle joint").fill("65.00");
-  await prices.getByLabel("Housed dovetail").fill("38.00");
-  for (const [label, price] of WALL_PRICES) await prices.getByLabel(label).fill(price);
-  await prices.getByRole("button", { name: "Save prices" }).click();
-  await expect(page.getByTestId("estimate-coverage")).toContainText("Your prices: E2E quote"); // partial: subcontractors (EST-002 §15.1)
-  await prices.getByRole("button", { name: "Close" }).click();
+  const prices = await openPrices(page);
+  await aboutPrices(prices, "E2E quote", "VT");
+  await material(prices, "Beam 8x12").fill("14.40");
+  await material(prices, "Post 8x8").fill("9.60");
+  await material(prices, "Sill 8x8").fill("9.60");
+  await material(prices, "Floor joist 4x8").fill("3.66");
+  await material(prices, "Principal rafter 8x10").fill("11.90");
+  await material(prices, "Purlin 6x8").fill("7.16");
+  await material(prices, "Knee brace 4x6").fill("2.74");
+  await material(prices, "Pegged mortise and tenon").fill("45.00"); // per piece (ART-002 §9)
+  await material(prices, "Bridle joint").fill("65.00");
+  await material(prices, "Housed dovetail").fill("38.00");
+  for (const [label, price] of WALL_PRICES) await material(prices, label).fill(price);
+  await savePrices(page, prices);
+  await expect(page.getByTestId("estimate-coverage")).toContainText("Includes your prices."); // partial: subcontractors (EST-002 §15.1)
 
   await tab(page, "Sections");
   const addSection = async () => {
@@ -150,11 +148,13 @@ test("sections: add, reject a duplicate, apply to beams, and see the price row b
   await confirm(page);
   await revision(page, 3);
   await expect(page.getByTestId("schedule-aggregates")).toContainText("Beam10x1234");
-  await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
+  await expect(page.getByTestId("cost-summary")).toHaveAttribute("data-coverage", "partial");
   // The test table has no 10x12 beam row: no fallback by section (EST-002 §6.1).
-  await expect(page.getByTestId("estimate").locator('tr[data-key="timber.BEAM.10x12"]')).toContainText("Missing information");
-  await page.getByTestId("pricing-note").getByRole("button", { name: "Set unit prices" }).click();
-  await expect(page.getByTestId("price-book-form").locator('tr[data-key="timber.BEAM.8x12"]')).toContainText("unused");
+  const details = await openDetails(page, "cost");
+  await expect(costLine(details, "timber.BEAM.10x12")).toContainText("Missing information");
+  await details.close();
+  const editor = await openPrices(page, page.getByTestId("pricing-note").getByRole("button", { name: "Set unit prices" }));
+  await expect(editor.locator('[data-key="timber.BEAM.8x12"]')).toContainText("unused");
 });
 
 test("submitting a consequential tab without edits previews as a no-op", async ({ page }) => {

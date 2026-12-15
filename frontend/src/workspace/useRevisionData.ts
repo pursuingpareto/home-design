@@ -10,6 +10,8 @@ import type {
   ArtifactStatus,
   AssemblyScheduleEnvelope,
   ArtifactType,
+  CarbonEnvelope,
+  ChecksEnvelope,
   EstimateEnvelope,
   Manifest,
   MeshEnvelope,
@@ -31,6 +33,8 @@ export interface RevisionData {
   schedule: ScheduleEnvelope | null;
   assemblies: AssemblyScheduleEnvelope | null; // the assembly schedule panel, and the views' joins (UI-004 §7, §10; D086)
   estimate: EstimateEnvelope | null;
+  checks: ChecksEnvelope | null; // UI-006 §11: read after the estimate
+  carbon: CarbonEnvelope | null;
   snapshot: Snapshot | null; // head only: current parameter values for editing
   error: unknown;
 }
@@ -44,6 +48,8 @@ const EMPTY: Omit<RevisionData, "project" | "revisions"> = {
   schedule: null,
   assemblies: null,
   estimate: null,
+  checks: null,
+  carbon: null,
   snapshot: null,
   error: null,
 };
@@ -55,8 +61,8 @@ export function statusOf(data: RevisionData, type: ArtifactType): ArtifactStatus
     timber_schedule: data.schedule,
     assembly_schedule: data.assemblies,
     preliminary_estimate: data.estimate,
-    structural_checks: null, // not loaded by the workspace yet (UI-006): its status comes from the manifest
-    embodied_carbon: null, // ENV-001: likewise, until UI-006's carbon panel
+    structural_checks: data.checks,
+    embodied_carbon: data.carbon,
   }[type];
   if (envelope) return envelope.status;
   const entry = data.manifest?.artifacts.find((a) => a.artifact_type === type);
@@ -84,7 +90,15 @@ export function useRevisionData(api: Api, projectId: string, routeRevisionId: st
         api.artifact(projectId, "mesh3d", revisionId).then((mesh) => update({ mesh })),
         api.artifact(projectId, "timber_schedule", revisionId).then((schedule) => update({ schedule })),
         api.artifact(projectId, "assembly_schedule", revisionId).then((assemblies) => update({ assemblies })),
-      ]).then(() => api.artifact(projectId, "preliminary_estimate", revisionId).then((estimate) => update({ estimate })));
+      ])
+        .then(() => api.artifact(projectId, "preliminary_estimate", revisionId).then((estimate) => update({ estimate })))
+        // UI-006 §11: the checks and carbon after the estimate, as the estimate after the schedules.
+        .then(() =>
+          Promise.all([
+            api.artifact(projectId, "structural_checks", revisionId).then((checks) => update({ checks })),
+            api.artifact(projectId, "embodied_carbon", revisionId).then((carbon) => update({ carbon })),
+          ]),
+        );
       const snapshot = isHead ? api.getRevision(projectId, revisionId).then((snapshot) => update({ snapshot })) : Promise.resolve();
       await Promise.all([manifest, artifacts, snapshot]);
     } catch (error) {
@@ -95,24 +109,34 @@ export function useRevisionData(api: Api, projectId: string, routeRevisionId: st
     }
   }, [api, projectId, routeRevisionId, onError]);
 
-  /** Re-read the estimate only (after a price-book change; artifacts.md §8.2). */
-  const reloadEstimate = useCallback(async () => {
-    const revisionId = data.revisionId;
-    if (!revisionId) return;
-    setData((d) => ({ ...d, estimate: null }));
-    try {
-      const manifest = await api.manifest(projectId, revisionId);
-      setData((d) => ({ ...d, manifest }));
-      const estimate = await api.artifact(projectId, "preliminary_estimate", revisionId);
-      setData((d) => (d.revisionId === revisionId ? { ...d, estimate } : d));
-    } catch (error) {
-      onError(error);
-    }
-  }, [api, projectId, data.revisionId, onError]);
+  /**
+   * Re-read the manifest and one artifact only (UI-006 §11): the estimate after a price-book change, the
+   * carbon after a carbon-book change, the checks after the site changes. No revision is created.
+   */
+  const reloadOne = useCallback(
+    async (type: "preliminary_estimate" | "embodied_carbon" | "structural_checks") => {
+      const revisionId = data.revisionId;
+      if (!revisionId) return;
+      const key = ({ preliminary_estimate: "estimate", embodied_carbon: "carbon", structural_checks: "checks" } as const)[type];
+      setData((d) => ({ ...d, [key]: null }));
+      try {
+        const manifest = await api.manifest(projectId, revisionId);
+        setData((d) => ({ ...d, manifest }));
+        const envelope = await api.artifact(projectId, type, revisionId);
+        setData((d) => (d.revisionId === revisionId ? { ...d, [key]: envelope } : d));
+      } catch (error) {
+        onError(error);
+      }
+    },
+    [api, projectId, data.revisionId, onError],
+  );
+  const reloadEstimate = useCallback(() => reloadOne("preliminary_estimate"), [reloadOne]);
+  const reloadCarbon = useCallback(() => reloadOne("embodied_carbon"), [reloadOne]);
+  const reloadChecks = useCallback(() => reloadOne("structural_checks"), [reloadOne]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  return { data, reload: load, reloadEstimate };
+  return { data, reload: load, reloadEstimate, reloadCarbon, reloadChecks };
 }

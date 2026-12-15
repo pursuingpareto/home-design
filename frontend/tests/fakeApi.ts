@@ -44,7 +44,8 @@ export function fakeApi(override?: Handler) {
     const custom = await override?.(call);
     const reply = custom ?? route(call);
     if (reply.status === 0) throw new TypeError("Failed to fetch"); // a network failure
-    return new Response(JSON.stringify(reply.body), {
+    // A 204 has no body (UI-006: DELETE …/site).
+    return new Response(reply.status === 204 ? null : JSON.stringify(reply.body), {
       status: reply.status,
       headers: { "content-type": "application/json", "x-request-id": "11111111-2222-4333-8444-555555555555", ...reply.headers },
     });
@@ -60,6 +61,10 @@ export function fakeApi(override?: Handler) {
     const artifact = p?.match(/\/artifacts\/(\w+)$/)?.[1] as keyof typeof fixture.envelopes | undefined;
     if (method === "GET" && artifact && fixture.envelopes[artifact]) return { status: 200, body: fixture.envelopes[artifact] };
     if (method === "GET" && p === `${base}/price-book`) return { status: 200, body: { price_book: null } };
+    // UI-006 §16: the site (none by default), the stand-ins' status, and no carbon book.
+    if (method === "GET" && p === `${base}/site`) return { status: 200, body: { site: null } };
+    if (method === "GET" && p === "/api/v1/site-lookup") return { status: 200, body: fixture.site_lookup_standin };
+    if (method === "GET" && p === `${base}/carbon-book`) return { status: 200, body: { carbon_book: null } };
     if (method === "POST" && p === `${base}/commands/preview`) {
       // UI-005 §14: an ApplyProposal preview by its proposal.
       const command = body as { type?: string; args?: { proposal_id?: string } } | null;

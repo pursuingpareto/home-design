@@ -273,7 +273,154 @@ def build() -> dict[str, Any]:
                      "test-only declared values on every layer and framing material. No project or template carries these values.",
             "payload": declared,
         },
-    } | build_proposals()
+    } | build_proposals() | build_site_and_results()
+
+
+# UI-006 §16: the site, the checks with the test analysis tables, carbon, and the full books.
+SITE_POINTS = {
+    "site_found": {"latitude": 44.2622, "longitude": -72.5809},  # D142's test site (stand-in: 50 psf, 150 m)
+    "site_case_study": {"latitude": 44.5438, "longitude": -72.8143},  # stand-in: case study
+    "site_alaska": {"latitude": 61.2176, "longitude": -149.8953},  # stand-in: Alaska's local values
+    "site_service_failed": {"latitude": 0.0, "longitude": 0.0},  # stand-in: a service failure
+}
+CARBON_BOOK_ID = "8b3c4d5e-6f7a-4b2c-8d3e-4f5a6b7c8d9e"
+FULL_BOOK = {
+    "format": 2, "currency": "USD", "as_of": "2026-12-01", "source": "Fixture framer quote", "geography": "Addison County, VT",
+    # Every part of a format 2 book (EST-002 §7.3): a material range, a labor price, labor included, an unused row, each
+    # allowance shape, a contingency override, and the labor exclusion.
+    "rows": [
+        {"key": "timber.POST.8x8", "unit": "m", "material": {"low_minor": 3000, "high_minor": 3300}, "labor": {"low_minor": 1500, "high_minor": 1500},
+         "source": "Framer quote #7", "as_of": "2026-11-30", "note": None},
+        {"key": "timber.BEAM.8x12", "unit": "m", "material": {"low_minor": 4725, "high_minor": 4725}, "labor": "included",
+         "source": None, "as_of": None, "note": None},
+        {"key": "timber.RETIRED.2x2", "unit": "m", "material": {"low_minor": 100, "high_minor": 100}, "labor": None,
+         "source": None, "as_of": None, "note": "kept: matches no line"},
+    ],
+    "allowances": {"subcontractors": {"excluded": "owner-builder"}, "site_work": {"low_minor": 500000, "high_minor": 800000, "source": "Excavator estimate"},
+                   "permits": None},
+    "contingency": {"low_bp": 1000, "high_bp": 1500, "source": "Our own margin"},
+    "labor_excluded": {"reason": "We build it ourselves"},
+}
+CARBON_BOOK = {
+    "format": 1, "as_of": "2026-12-01", "source": "Fixture EPD set",
+    "materials": [
+        {"material": "Straw", "unit": "kg", "density_kg_m3": 110, "fossil": {"low_g": 90, "high_g": 120}, "biogenic": {"low_g": 1300, "high_g": 1300},
+         "source": "Fixture straw EPD", "as_of": "2026-11-15", "note": None},
+        {"material": "Eastern white pine", "unit": "m3", "fossil": {"low_g": 110000, "high_g": 110000}, "biogenic": None,
+         "source": None, "as_of": None, "note": None},
+        {"material": "Retired material", "unit": "m3", "fossil": {"low_g": 1000, "high_g": 1000}, "biogenic": None,
+         "source": None, "as_of": None, "note": "kept: matches no material"},
+    ],
+    "connections": [
+        {"connection_type": "BRIDLE", "unit": "each", "fossil": {"low_g": 2000, "high_g": 3000}, "biogenic": None,
+         "source": None, "as_of": None, "note": None},
+    ],
+}
+EMPTY_CARBON = {"table": "empty-carbon", "version": "1", "test_values": False, "boundary": "A1-A3", "region": "Test region",
+                "source": "An empty table fixture (UI-006 §16)", "as_of": "2026-12-10", "materials": [], "connections": []}
+
+
+class _Carbon:
+    """The test price table with another carbon table: empty (unavailable), or the test one without straw (partial)."""
+
+    def __init__(self, without_straw: bool = False) -> None:
+        self.without_straw = without_straw
+
+    def price_table(self):
+        return TEST_PRICES.price_table()
+
+    def carbon_table(self):
+        from homedesign.estimating.carbon_tables import CARBON_FILES, carbon_table_from
+        from homedesign.estimating.tables import read_table_file
+
+        if not self.without_straw:
+            return carbon_table_from(EMPTY_CARBON)
+        data = read_table_file(CARBON_FILES["test"])
+        return carbon_table_from(data | {"table": "test-carbon-without-straw", "materials": [m for m in data["materials"] if m["material"] != "Straw"]})
+
+
+def _site_lookup(configured: bool = True) -> Any:
+    from homedesign.site.limits import SlidingWindowLimiter as SiteLimiter
+    from homedesign.site.lookup import SiteLookup
+    from homedesign.site.providers import NoElevationProvider, NoSnowProvider
+    from homedesign.site.standin import StandinElevationProvider, StandinSnowProvider
+
+    if configured:
+        return SiteLookup(StandinSnowProvider(), StandinElevationProvider(), SiteLimiter(1000), lookups_per_hour=1000)
+    return SiteLookup(NoSnowProvider(), NoElevationProvider(), SiteLimiter(1000), lookups_per_hour=1000)
+
+
+def _checked(configured: bool = True, prices: Any = TEST_PRICES) -> ProjectService:
+    from homedesign.analysis.settings import AnalysisSettings
+
+    svc = ProjectService(MemoryStore(), token_key=KEY, project_id_factory=lambda: PROJECT_ID,
+                         registry=default_registry(analysis=AnalysisSettings("test"), estimating=prices), site=_site_lookup(configured))
+    svc.create_project({"command_id": "00000000-0000-4000-8000-0000000000c1", "type": "CreateReferenceProject", "args": {}}, actor_id=ACTOR_ID, now=NOW)
+    return svc
+
+
+def _route_errors() -> dict[str, Any]:
+    """The 429 and 422 bodies the site, price-book, and carbon-book routes give (UI-006 §16), through the application."""
+    from fastapi.testclient import TestClient
+
+    from homedesign.api.app import create_app
+    from homedesign.api.settings import Settings
+    from homedesign.site.limits import SlidingWindowLimiter as SiteLimiter
+    from homedesign.site.lookup import SiteLookup
+    from homedesign.site.standin import StandinElevationProvider, StandinSnowProvider
+
+    lookup = SiteLookup(StandinSnowProvider(), StandinElevationProvider(), SiteLimiter(1), lookups_per_hour=1)
+    app = create_app(Settings(preview_key=KEY, store="memory", dev_tokens={"fixture": ACTOR_ID}), site_lookup=lookup,
+                     project_id_factory=lambda: PROJECT_ID, clock=lambda: NOW, ai_engine=None)
+    client = TestClient(app, headers={"Authorization": "Bearer fixture"})
+    client.post("/api/v1/projects", json={"command_id": "00000000-0000-4000-8000-0000000000c1", "type": "CreateReferenceProject", "args": {}})
+    site = f"/api/v1/projects/{PROJECT_ID}/site"
+    out: dict[str, Any] = {}
+    reply = client.put(site, json={"latitude": 91, "longitude": "east"})
+    out["site_422"] = {"status": reply.status_code, "body": _without_request_id(reply.json())}
+    assert client.put(site, json=SITE_POINTS["site_found"]).status_code == 200
+    reply = client.put(site, json={"latitude": 45.0, "longitude": -72.0})
+    out["site_429"] = {"status": reply.status_code, "retry_after": reply.headers["retry-after"], "body": _without_request_id(reply.json())}
+    bad_book = FULL_BOOK | {"rows": [FULL_BOOK["rows"][0] | {"labor": {"low_minor": 2000, "high_minor": 1000}}],
+                            "allowances": {"site_work": {"excluded": ""}}}
+    reply = client.put(f"/api/v1/projects/{PROJECT_ID}/price-book", json=bad_book)
+    out["price_book_422"] = {"status": reply.status_code, "body": _without_request_id(reply.json())}
+    bad_carbon = CARBON_BOOK | {"materials": [CARBON_BOOK["materials"][0] | {"density_kg_m3": None}]}
+    reply = client.put(f"/api/v1/projects/{PROJECT_ID}/carbon-book", json=bad_carbon)
+    out["carbon_book_422"] = {"status": reply.status_code, "body": _without_request_id(reply.json())}
+    assert {v["status"] for v in out.values()} == {422, 429}, {k: v["status"] for k, v in out.items()}
+    return out
+
+
+def _without_request_id(body: dict[str, Any]) -> dict[str, Any]:
+    return body | {"error": body["error"] | {"request_id": "00000000-0000-4000-8000-0000000000e1"}}
+
+
+def build_site_and_results() -> dict[str, Any]:
+    """UI-006 §16: the site's status and results, the checks with the test tables, carbon, and full books."""
+    svc = _checked()
+    art = lambda kind: svc.artifacts.get_artifact(PROJECT_ID, kind, now=NOW)  # noqa: E731
+    out: dict[str, Any] = {"site_lookup_standin": svc.site_status(), "site_lookup_none": _checked(False).site_status()}
+    out["checks_no_site"] = art("structural_checks")
+    out["carbon_complete"] = art("embodied_carbon")
+    out["estimate_checked"] = art("preliminary_estimate")
+    for name in ("site_case_study", "site_service_failed", "site_alaska", "site_found"):
+        out[name] = svc.set_site(PROJECT_ID, SITE_POINTS[name], actor_id=ACTOR_ID, now=NOW)
+        if name == "site_alaska":
+            out["checks_alaska"] = art("structural_checks")
+    out["checks_test_site"] = art("structural_checks")
+    out["site_not_configured"] = _checked(False).set_site(PROJECT_ID, SITE_POINTS["site_found"], actor_id=ACTOR_ID, now=NOW)
+    with patch("homedesign.project.service.uuid.uuid4", return_value=uuid.UUID(PRICE_BOOK_ID)):
+        svc.set_price_book(PROJECT_ID, FULL_BOOK, actor_id=ACTOR_ID, now=NOW)
+    out["price_book_full"] = svc.get_price_book(PROJECT_ID)
+    out["estimate_full_book"] = art("preliminary_estimate")
+    with patch("homedesign.project.service.uuid.uuid4", return_value=uuid.UUID(CARBON_BOOK_ID)):
+        svc.set_carbon_book(PROJECT_ID, CARBON_BOOK, actor_id=ACTOR_ID, now=NOW)
+    out["carbon_book"] = svc.get_carbon_book(PROJECT_ID)
+    out["carbon_with_book"] = art("embodied_carbon")
+    out["carbon_unavailable"] = _checked(prices=_Carbon()).artifacts.get_artifact(PROJECT_ID, "embodied_carbon", now=NOW)
+    out["carbon_partial"] = _checked(prices=_Carbon(without_straw=True)).artifacts.get_artifact(PROJECT_ID, "embodied_carbon", now=NOW)
+    return out | _route_errors()
 
 
 def render() -> str:

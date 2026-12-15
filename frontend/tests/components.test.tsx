@@ -8,8 +8,10 @@ import { Plan2dView } from "../src/views/Plan2dView";
 import { placeDetails } from "../src/workspace/commands";
 import { FootprintEditor } from "../src/workspace/editors/FootprintEditor";
 import { ImpactDialog } from "../src/workspace/ImpactDialog";
-import { EstimatePanel, PreliminaryBanner, SchedulePanel } from "../src/workspace/panels";
-import { buildBook, initialRows, storedExtras } from "../src/workspace/PriceBookForm";
+import { PreliminaryBanner, SchedulePanel } from "../src/workspace/panels";
+import { CostSummary } from "../src/estimates/CostSummary";
+import { buildPriceBook, initialForm, type PriceForm } from "../src/estimates/PriceEditor";
+import { CostDetails } from "../src/details/CostDetails";
 import { formatCents } from "../src/units/money";
 import { Workspace } from "../src/workspace/Workspace";
 import { editorProps } from "./editorProps";
@@ -61,61 +63,69 @@ describe("panels", () => {
     expect(screen.getByTestId("preliminary-banner")).toHaveTextContent(message);
   });
 
+  // UI-006 §7, §16: EstimatePanel's cases, moved to the cost summary (side column) and the cost Details page.
   it("shows an unavailable estimate as not configured, never a zero total", () => {
-    render(<EstimatePanel estimate={estimateNone} catalog={catalog} units="imperial" onEditPrices={null} />);
+    render(<CostSummary estimate={estimateNone} detailsHref={null} onEditPrices={null} />);
     expect(screen.getByTestId("estimate-unavailable")).toHaveTextContent("Costs not configured");
     expect(screen.queryByTestId("estimate-total")).toBeNull();
-    expect(screen.getByTestId("estimate")).not.toHaveTextContent("$0.00");
+    expect(screen.getByTestId("cost-summary")).not.toHaveTextContent("$0");
+    expect(screen.getByTestId("cost-summary")).toHaveAttribute("data-coverage", "unavailable");
   });
 
   it("shows a complete estimate's total and book", () => {
     // EST-002 §14: the total range, the categories, the table's source and region, the scope label, TEST_VALUES.
-    render(<EstimatePanel estimate={estimateComplete} catalog={catalog} units="imperial" onEditPrices={null} />);
+    render(<CostSummary estimate={estimateComplete} detailsHref="#/x" onEditPrices={null} />);
     const totals = estimateComplete.payload!.totals!;
-    expect(screen.getByTestId("estimate-total")).toHaveTextContent(`Total: ${formatCents(totals.low_minor)}–${formatCents(totals.high_minor)} USD`);
-    expect(screen.getByTestId("estimate-coverage")).toHaveTextContent("Fixture supplier quote");
+    const dollars = (c: number) => formatCents(Math.round(c / 100) * 100).replace(/\.00$/, "");
+    expect(screen.getByTestId("estimate-total")).toHaveTextContent(`Frame and walls: ${dollars(totals.low_minor)}–${dollars(totals.high_minor)}`);
+    expect(screen.getByTestId("estimate-coverage")).toHaveTextContent("Includes your prices");
     expect(screen.getByTestId("estimate-coverage")).toHaveTextContent("Test values, not real data, Test region, as of 2026-12-10");
     const categories = screen.getByTestId("estimate-categories");
     expect(within(categories).getByText("Subcontractors").closest("tr")).toHaveTextContent("Excluded: owner-builder");
     expect(within(categories).getByText("Contingency").closest("tr")).toHaveTextContent("(10%–20%)");
     expect(screen.getByTestId("estimate-scope")).toHaveTextContent("Frame and walls only: not the cost of a whole house. Not included: foundation, roofing");
-    expect(screen.getByTestId("estimate")).toHaveTextContent("Test values, not real data: these prices say nothing about a real building's cost.");
+    expect(screen.getByTestId("cost-summary")).toHaveTextContent("Test values, not real data: these prices say nothing about a real building's cost.");
+    expect(screen.getByTestId("cost-summary")).toHaveAttribute("data-coverage", "complete");
+    // The book's identity is on the Details page.
+    render(<CostDetails payload={estimateComplete.payload!} catalog={catalog} units="imperial" />);
+    expect(screen.getByTestId("price-book")).toHaveTextContent("Fixture supplier quote");
+    expect(screen.getByTestId("estimate-lines")).toBeInTheDocument();
   });
 
   it("shows a partial estimate's missing items and no sum (D161)", () => {
-    render(<EstimatePanel estimate={estimatePartial} catalog={catalog} units="metric" onEditPrices={null} />);
+    render(<CostSummary estimate={estimatePartial} detailsHref={null} onEditPrices={null} />);
     const total = screen.getByTestId("estimate-total");
     expect(total).toHaveTextContent("Partial: no total");
+    expect(total).toHaveTextContent(`${estimatePartial.payload!.missing.length} items are missing.`);
     expect(total).toHaveTextContent("Subcontractors: enter an amount or mark it excluded");
     expect(total).toHaveTextContent("Contingency: needs every other category priced or excluded");
-    expect(screen.getByTestId("estimate")).not.toHaveTextContent("Priced so far");
+    expect(screen.getByTestId("cost-summary")).not.toHaveTextContent("Priced so far");
     expect(within(screen.getByTestId("estimate-categories")).getByText("Contingency").closest("tr")).toHaveTextContent("Missing information (10%–20%)");
-    expect(screen.getByTestId("estimate")).not.toHaveTextContent("your price");
+    expect(screen.getByTestId("cost-summary")).not.toHaveTextContent("your price");
     expect(screen.getByTestId("estimate-scope")).toHaveTextContent("Frame and walls only");
   });
 
   it("marks your prices, included labor, and missing information per line", () => {
-    const { container } = render(<EstimatePanel estimate={estimateComplete} catalog={catalog} units="metric" onEditPrices={null} />);
+    const { container } = render(<CostDetails payload={estimateComplete.payload!} catalog={catalog} units="metric" />);
     const joist = [...container.querySelector('tr[data-key="timber.FLOOR_JOIST.4x8"]')!.querySelectorAll("td")].map((td) => td.textContent);
-    expect(joist[2]).toMatch(/your price$/);
+    expect(joist[2]).toMatch(/your price Fixture supplier quote · 2026-11-01 · Chittenden County, VT$/);
     expect(joist[3]).toBe("included");
     const payload = structuredClone(estimatePartial.payload!);
     payload.line_items[0]!.labor = { ...payload.line_items[0]!.labor, status: "missing", from: null, unit_low_minor: null, unit_high_minor: null, low_minor: null, high_minor: null, source: null, as_of: null, region: null };
-    const { container: other } = render(<EstimatePanel estimate={{ ...estimatePartial, payload }} catalog={catalog} units="metric" onEditPrices={null} />);
+    const { container: other } = render(<CostDetails payload={payload} catalog={catalog} units="metric" />);
     expect([...other.querySelector(`tr[data-key="${payload.line_items[0]!.key}"]`)!.querySelectorAll("td")][3]).toHaveTextContent("Missing information");
   });
 
   it("shows connection lines as counts priced each, with the type's description (ART-002 §9)", () => {
-    const { container } = render(<EstimatePanel estimate={estimateComplete} catalog={catalog} units="imperial" onEditPrices={null} />);
+    const { container } = render(<CostDetails payload={estimateComplete.payload!} catalog={catalog} units="imperial" />);
     const row = container.querySelector('tr[data-key="connection.PEGGED_MORTISE_TENON"]')!;
     const cells = [...row.querySelectorAll("td")].map((td) => td.textContent);
     const line = estimateComplete.payload!.line_items.find((li) => li.key === "connection.PEGGED_MORTISE_TENON")!;
-    expect(cells).toEqual([
-      "Pegged mortise and tenon. Representational only: no capacity, sizes, or fasteners.",
-      "248 each",
-      `${formatCents(line.material.low_minor!)} $45.00 each your price`, // 4500 × 248, a range of zero width
-      `${formatCents(line.labor.low_minor!)}–${formatCents(line.labor.high_minor!)} $200.00–$400.00 each`, // the test table's labor
-    ]);
+    expect(cells.slice(0, 2)).toEqual(["Pegged mortise and tenon. Representational only: no capacity, sizes, or fasteners.", "248 each"]);
+    // 4500 × 248, a range of zero width, with the book's source, date, and region (AC4-06).
+    expect(cells[2]).toBe(`${formatCents(line.material.low_minor!)} $45.00 each your price Fixture supplier quote · 2026-11-01 · Chittenden County, VT`);
+    // The test table's labor, with its source, date, and region (AC4-06).
+    expect(cells[3]).toBe(`${formatCents(line.labor.low_minor!)}–${formatCents(line.labor.high_minor!)} $200.00–$400.00 each Test values, not real data · 2026-12-10 · Test region`);
     expect(line.material.low_minor).toBe(4500 * 248);
     const timber = [...container.querySelector('tr[data-key="timber.BEAM.8x12"]')!.querySelectorAll("td")].map((td) => td.textContent);
     expect(timber[0]).toBe("Beam 8x12"); // display labels (UI-003 §8.3)
@@ -123,7 +133,7 @@ describe("panels", () => {
   });
 
   it("falls back to the connection type without a catalog", () => {
-    const { container } = render(<EstimatePanel estimate={estimateComplete} catalog={null} units="metric" onEditPrices={null} />);
+    const { container } = render(<CostDetails payload={estimateComplete.payload!} catalog={null} units="metric" />);
     expect(container.querySelector('tr[data-key="connection.BRIDLE"] td')).toHaveTextContent("BRIDLE");
   });
 
@@ -220,36 +230,43 @@ function legacy(rows: LegacyPriceBook["rows"]): StoredPriceBook {
   return { ...fixture.price_book, book };
 }
 
-describe("price-book form (UI-001 §5.1)", () => {
+/** The form with one line's material typed as From (and To). */
+export function typed(form: PriceForm, key: string, from: string, to = ""): PriceForm {
+  return { ...form, rows: form.rows.map((r) => (r.key === key ? { ...r, material: { ...r.material, from, to, dirty: true } } : r)) };
+}
+
+// UI-006 §16: PriceBookForm's cases, moved to the Your prices editor with the same expectations.
+describe("Your prices: the lines (UI-001 §5.1, moved to UI-006 §9.1)", () => {
   const meta = { source: " Quote ", geography: "VT", as_of: "2026-11-01" };
-  const rows = initialRows(estimateNone.payload!, null, "imperial", catalog);
-  const firstTimber = rows.findIndex((r) => r.unit === "m");
+  const form = { ...initialForm(estimateNone.payload!, null, "imperial", catalog), meta };
+  const rows = form.rows;
+  const firstTimber = rows.find((r) => r.unit === "m")!.key;
   const pmt = rows.findIndex((r) => r.key === "connection.PEGGED_MORTISE_TENON");
 
   it("builds rows from the estimate's line items", () => {
     expect(rows.map((r) => r.key)).toEqual(estimateNone.payload!.line_items.map((li) => li.key));
     expect(rows.map((r) => r.unit)).toEqual(estimateNone.payload!.line_items.map((li) => li.quantity_unit));
     expect(rows[pmt]!.label).toBe("Pegged mortise and tenon. Representational only: no capacity, sizes, or fasteners.");
-    expect(buildBook(meta, rows, "imperial")!.book).toEqual({
+    expect(buildPriceBook(form, "imperial")!.book).toEqual({
       format: 2, currency: "USD", as_of: "2026-11-01", source: "Quote", geography: "VT", rows: [],
       allowances: { subcontractors: null, site_work: null, permits: null }, contingency: null, labor_excluded: null,
     });
   });
 
   it("converts per-foot prices half-even and leaves blank rows out (partial)", () => {
-    const edited = rows.map((r, i) => (i === firstTimber ? { ...r, text: "10.00", dirty: true } : r));
-    expect(buildBook(meta, edited, "imperial")!.book.rows).toEqual([point(rows[firstTimber]!.key, "m", 3281)]);
-    expect(buildBook(meta, edited, "metric")!.book.rows[0]!.material).toEqual({ low_minor: 1000, high_minor: 1000 });
+    const edited = typed(form, firstTimber, "10.00");
+    expect(buildPriceBook(edited, "imperial")!.book.rows).toEqual([point(firstTimber, "m", 3281)]);
+    expect(buildPriceBook(edited, "metric")!.book.rows[0]!.material).toEqual({ low_minor: 1000, high_minor: 1000 });
   });
 
   it("takes per-piece prices for each rows, with no unit conversion (ART-002 §9)", () => {
-    const edited = rows.map((r, i) => (i === pmt ? { ...r, text: "45.00", dirty: true } : r));
+    const edited = typed(form, "connection.PEGGED_MORTISE_TENON", "45.00");
     for (const units of ["imperial", "metric"] as const) {
-      expect(buildBook(meta, edited, units)!.book.rows).toEqual([point("connection.PEGGED_MORTISE_TENON", "each", 4500)]);
+      expect(buildPriceBook(edited, units)!.book.rows).toEqual([point("connection.PEGGED_MORTISE_TENON", "each", 4500)]);
     }
     const stored = legacy([{ key: "connection.PEGGED_MORTISE_TENON", unit: "each", unit_price_minor: 4500 }]); // a VS-01 book (D162)
     for (const units of ["imperial", "metric"] as const) {
-      expect(initialRows(estimateNone.payload!, stored, units, catalog)[pmt]!.text).toBe("45.00");
+      expect(initialForm(estimateNone.payload!, stored, units, catalog).rows[pmt]!.material.from).toBe("45.00");
     }
   });
 
@@ -263,31 +280,30 @@ describe("price-book form (UI-001 §5.1)", () => {
     const withLabor = base.rows.map((r) => (r.key === "timber.BEAM.8x12" ? { ...r, labor: { low_minor: 8000, high_minor: 8000 }, source: "Framer" } : r));
     const book: PriceBook = { ...base, rows: [...withLabor, ...extra], contingency: { low_bp: 1500, high_bp: 1500, source: "Our choice" }, labor_excluded: { reason: "own labor" } };
     const stored: StoredPriceBook = { ...fixture.price_book, book };
-    const loaded = initialRows(estimateNone.payload!, stored, "imperial", catalog);
-    expect(loaded.filter((r) => r.unused).map((r) => [r.key, r.unit])).toEqual([["timber.RAFTER.4x8", "m"], ["connection.STEEL_KNIFE_PLATE", "each"]]);
-    const built = buildBook(meta, loaded, "imperial", storedExtras(stored))!.book;
-    const order = (key: string) => loaded.findIndex((r) => r.key === key);
+    const loaded = initialForm(estimateNone.payload!, stored, "imperial", catalog);
+    expect(loaded.rows.filter((r) => r.unused).map((r) => [r.key, r.unit])).toEqual([["timber.RAFTER.4x8", "m"], ["connection.STEEL_KNIFE_PLATE", "each"]]);
+    const built = buildPriceBook(loaded, "imperial")!.book;
+    const order = (key: string) => loaded.rows.findIndex((r) => r.key === key);
     expect(built.rows).toEqual([...book.rows].sort((a, b) => order(a.key) - order(b.key)));
     expect([built.allowances, built.contingency, built.labor_excluded]).toEqual([book.allowances, book.contingency, book.labor_excluded]);
-    // Clearing the beam's field keeps its labor and drops only the material ("your price" goes back to the table).
-    const cleared = loaded.map((r) => (r.key === "timber.BEAM.8x12" ? { ...r, text: "", dirty: true } : r));
-    expect(buildBook(meta, cleared, "imperial", storedExtras(stored))!.book.rows.find((r) => r.key === "timber.BEAM.8x12")).toMatchObject({
+    // Clearing the beam's material keeps its labor and drops only the material ("your price" goes back to the table).
+    const cleared = typed(loaded, "timber.BEAM.8x12", "");
+    expect(buildPriceBook(cleared, "imperial")!.book.rows.find((r) => r.key === "timber.BEAM.8x12")).toMatchObject({
       material: null, labor: { low_minor: 8000, high_minor: 8000 }, source: "Framer",
     });
   });
 
   it("reads a stored VS-01 book as material prices and saves it in format 2 (D162)", () => {
     const stored = legacy([{ key: "timber.BEAM.8x12", unit: "m", unit_price_minor: 4725 }]);
-    const loaded = initialRows(estimateNone.payload!, stored, "metric", catalog);
-    expect(loaded.find((r) => r.key === "timber.BEAM.8x12")!.text).toBe("47.25");
-    const built = buildBook(meta, loaded, "metric", storedExtras(stored))!.book;
+    const loaded = initialForm(estimateNone.payload!, stored, "metric", catalog);
+    expect(loaded.rows.find((r) => r.key === "timber.BEAM.8x12")!.material.from).toBe("47.25");
+    const built = buildPriceBook(loaded, "metric")!.book;
     expect(built.format).toBe(2);
     expect(built.rows).toEqual([point("timber.BEAM.8x12", "m", 4725)]);
   });
 
   it("rejects an invalid price", () => {
-    const edited = rows.map((r, i) => (i === firstTimber ? { ...r, text: "1.234", dirty: true } : r));
-    expect(buildBook(meta, edited, "imperial")).toBeNull();
+    expect(buildPriceBook(typed(form, firstTimber, "1.234"), "imperial")).toBeNull();
   });
 });
 

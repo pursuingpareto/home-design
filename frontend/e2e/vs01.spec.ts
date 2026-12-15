@@ -3,6 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { TOKENS } from "../playwright.config";
+import { aboutPrices, costLine, material, openDetails, openPrices, savePrices } from "./estimates";
 
 async function signIn(page: Page, token = TOKENS.a) {
   await page.goto("/#/projects");
@@ -64,7 +65,7 @@ test("AC-01: Reference House 001 shows the same dimensions in 2D and 3D", async 
   await expect(page.locator(".mesh3d canvas")).toBeVisible();
   // EST-002 §6.4: the e2e server reads the test price table, so the new house's estimate is partial, never 0.
   await expect(page.getByTestId("status-preliminary_estimate")).toHaveText("Estimate: CURRENT");
-  await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
+  await expect(page.getByTestId("cost-summary")).toHaveAttribute("data-coverage", "partial");
   await expect(page.getByTestId("estimate-scope")).toContainText("Frame and walls only: not the cost of a whole house");
   await expect(page.getByTestId("estimate-total")).toContainText("Subcontractors: enter an amount or mark it excluded");
 });
@@ -169,49 +170,51 @@ test("price book: complete then partial coverage", async ({ page }) => {
   // EST-002 §14: on the test price table the estimate stays partial (subcontractors); the flow is unchanged.
   await signIn(page);
   await createProject(page);
-  await page.getByRole("button", { name: "Set unit prices" }).click();
-  const form = page.getByTestId("price-book-form");
-  await form.getByLabel("Source").fill("E2E supplier quote");
-  await form.getByLabel("Geography").fill("Chittenden County, VT");
-  await form.getByLabel("Beam 8x12").fill("14.40");
-  await form.getByLabel("Post 8x8").fill("9.60");
-  await form.getByLabel("Sill 8x8").fill("9.60");
-  await form.getByLabel("Floor joist 4x8").fill("3.66");
-  await form.getByLabel("Principal rafter 8x10").fill("11.90");
-  await form.getByLabel("Purlin 6x8").fill("7.16");
-  await form.getByLabel("Knee brace 4x6").fill("2.74");
+  // UI-006 §16: Your prices replaces the form, and the line table is on the cost Details page (D174).
+  let form = await openPrices(page);
+  await aboutPrices(form, "E2E supplier quote", "Chittenden County, VT");
+  await material(form, "Beam 8x12").fill("14.40");
+  await material(form, "Post 8x8").fill("9.60");
+  await material(form, "Sill 8x8").fill("9.60");
+  await material(form, "Floor joist 4x8").fill("3.66");
+  await material(form, "Principal rafter 8x10").fill("11.90");
+  await material(form, "Purlin 6x8").fill("7.16");
+  await material(form, "Knee brace 4x6").fill("2.74");
   await expect(form.getByTestId("stored-timber.BEAM.8x12")).toContainText("$47.24/m"); // 1440 c/ft × 1250/381 = 4724.41
   // Connection lines are priced per piece, with no unit conversion (ART-002 §9, AC2-08).
-  await form.getByLabel("Pegged mortise and tenon").fill("45.00");
-  await form.getByLabel("Bridle joint").fill("65.00");
-  await form.getByLabel("Housed dovetail").fill("38.00");
-  await expect(form.getByTestId("stored-connection.PEGGED_MORTISE_TENON")).toHaveText("$45.00 each");
+  await material(form, "Pegged mortise and tenon").fill("45.00");
+  await material(form, "Bridle joint").fill("65.00");
+  await material(form, "Housed dovetail").fill("38.00");
+  await expect(form.getByTestId("stored-connection.PEGGED_MORTISE_TENON")).toHaveText("Stored as $45.00 each");
   // VS-02b's wall lines (ART-003 §10, D085): layers per square foot, bucks per foot as timber is.
-  await form.getByLabel("Straw (straw-bale, bales)").fill("2.04");
-  await form.getByLabel("Clay plaster (straw-bale, clay-plaster)").fill("3.25");
-  await form.getByLabel("Lime plaster (straw-bale, lime-plaster)").fill("3.90");
-  for (const label of ["Buck head 1.5x18", "Buck jamb 1.5x18", "Buck sill 1.5x18"]) await form.getByLabel(label).fill("5.79");
-  await form.getByRole("button", { name: "Save prices" }).click();
-  await expect(form).toContainText("Saved as version 1.");
+  await material(form, "Straw (straw-bale, bales)").fill("2.04");
+  await material(form, "Clay plaster (straw-bale, clay-plaster)").fill("3.25");
+  await material(form, "Lime plaster (straw-bale, lime-plaster)").fill("3.90");
+  for (const label of ["Buck head 1.5x18", "Buck jamb 1.5x18", "Buck sill 1.5x18"]) await material(form, label).fill("5.79");
+  await savePrices(page, form);
   await expect(page.getByTestId("status-preliminary_estimate")).toHaveText("Estimate: CURRENT");
-  // Subcontractors stay missing (their editor is UI-006's), so the estimate is partial, with no sum (D161).
-  await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
-  await expect(page.getByTestId("estimate-coverage")).toContainText("Your prices: E2E supplier quote");
+  // Subcontractors stay missing (none entered here), so the estimate is partial, with no sum (D161).
+  await expect(page.getByTestId("cost-summary")).toHaveAttribute("data-coverage", "partial");
+  await expect(page.getByTestId("estimate-coverage")).toContainText("Includes your prices.");
   await expect(page.getByTestId("estimate-total")).toContainText("Subcontractors: enter an amount or mark it excluded");
   await expect(page.getByTestId("estimate-total")).not.toContainText("Priced so far");
-  const pegged = page.getByTestId("estimate").locator('tr[data-key="connection.PEGGED_MORTISE_TENON"]');
+  let details = await openDetails(page, "cost");
+  const pegged = costLine(details, "connection.PEGGED_MORTISE_TENON");
   await expect(pegged).toContainText("248 each");
   await expect(pegged).toContainText("$45.00 each");
   await expect(pegged).toContainText("$11,160.00"); // 4500 c × 248, the material
   await expect(pegged).toContainText("your price");
-  await expect(form.getByLabel("Pegged mortise and tenon")).toHaveValue("45.00"); // reloaded from the stored book
+  await details.close();
+  form = await openPrices(page);
+  await expect(material(form, "Pegged mortise and tenon")).toHaveValue("45.00"); // reloaded from the stored book
 
-  await form.getByLabel("Post 8x8").fill("");
-  await form.getByRole("button", { name: "Save prices" }).click();
-  await expect(form).toContainText("Saved as version 2.");
-  const post = page.getByTestId("estimate").locator('tr[data-key="timber.POST.8x8"]');
+  await material(form, "Post 8x8").fill("");
+  await savePrices(page, form);
+  details = await openDetails(page, "cost");
+  const post = costLine(details, "timber.POST.8x8");
   await expect(post).toContainText("$100.00–$150.00/m"); // the test table's material again
   await expect(post.locator("td").nth(2)).not.toContainText("your price");
+  await details.close();
 });
 
 test("sign-in rejects unknown tokens, and other actors cannot see a project", async ({ page, context }) => {

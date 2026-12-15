@@ -7,6 +7,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { TOKENS } from "../playwright.config";
+import { aboutPrices, costLine, material, openDetails, openPrices, savePrices } from "./estimates";
 
 async function newProject(page: Page) {
   await page.goto("/#/projects");
@@ -92,20 +93,17 @@ test("frame: a joist spacing of 0.65 m changes only the plan and the 3D model", 
 
 test("connection type: joist-beam to Joist hanger updates the schedule, the estimate, and the price book", async ({ page }) => {
   await newProject(page);
-  await page.getByRole("button", { name: "Set unit prices" }).click();
-  const prices = page.getByTestId("price-book-form");
-  await prices.getByLabel("Source").fill("E2E quote");
-  await prices.getByLabel("Geography").fill("VT");
+  const prices = await openPrices(page);
+  await aboutPrices(prices, "E2E quote", "VT");
   for (const [label, price] of [
     ["Beam 8x12", "14.40"], ["Post 8x8", "9.60"], ["Sill 8x8", "9.60"], ["Floor joist 4x8", "3.66"], ["Principal rafter 8x10", "11.90"],
     ["Purlin 6x8", "7.16"], ["Knee brace 4x6", "2.74"], ["Pegged mortise and tenon", "45.00"], ["Bridle joint", "65.00"], ["Housed dovetail", "38.00"],
     ...WALL_PRICES,
   ] as const) {
-    await prices.getByLabel(label).fill(price);
+    await material(prices, label).fill(price);
   }
-  await prices.getByRole("button", { name: "Save prices" }).click();
-  await expect(page.getByTestId("estimate-coverage")).toContainText("Your prices: E2E quote"); // partial: subcontractors (EST-002 §15.1)
-  await prices.getByRole("button", { name: "Close" }).click();
+  await savePrices(page, prices);
+  await expect(page.getByTestId("estimate-coverage")).toContainText("Includes your prices."); // partial: subcontractors (EST-002 §15.1)
 
   await tab(page, "Connections");
   await page.getByRole("combobox", { name: "Joist–beam" }).selectOption("JOIST_HANGER");
@@ -120,13 +118,15 @@ test("connection type: joist-beam to Joist hanger updates the schedule, the esti
   const counts = page.getByTestId("schedule-connection-aggregates").locator('tr[data-junction-class="joist-beam"]');
   await expect(counts).toHaveText("Joist–beamJoist hanger60");
   await expect(page.getByTestId("schedule-connection-types")).toContainText("Joist hanger. Representational only: no capacity, sizes, or fasteners.");
-  const line = page.getByTestId("estimate").locator('tr[data-key="connection.JOIST_HANGER"]');
+  const details = await openDetails(page, "cost");
+  const line = costLine(details, "connection.JOIST_HANGER");
   await expect(line).toContainText("60 each");
   await expect(line).toContainText("$10.00–$20.00 each"); // the test table's row (EST-002 §6.3), not "your price"
   await expect(line).not.toContainText("your price");
-  await expect(page.getByTestId("estimate-coverage")).toContainText("partial");
-  await page.getByTestId("connection-pricing-note").getByRole("button", { name: "Set unit prices" }).click();
-  await expect(page.getByTestId("price-book-form").locator('tr[data-key="connection.HOUSED_DOVETAIL"]')).toContainText("unused");
+  await details.close();
+  await expect(page.getByTestId("cost-summary")).toHaveAttribute("data-coverage", "partial");
+  const editor = await openPrices(page, page.getByTestId("connection-pricing-note").getByRole("button", { name: "Set unit prices" }));
+  await expect(editor.locator('[data-key="connection.HOUSED_DOVETAIL"]')).toContainText("unused");
 });
 
 test("connection type: a class with no connections changes nothing derived, and can still be confirmed", async ({ page }) => {
