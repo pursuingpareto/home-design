@@ -1,6 +1,6 @@
 # Decision register
 
-**Status:** Confirmed product decisions D001–D181. Numbered decisions D001–D024 are retained from the discovery conversation.
+**Status:** Confirmed product decisions D001–D182. Numbered decisions D001–D024 are retained from the discovery conversation.
 
 - D001: Hybrid 2D/3D/AI design environment.
 - D002–003: Heavy timber post-and-beam is the initial structural specialty.
@@ -181,6 +181,7 @@
 - D179: [VS-04 when the browser reads the comparison](D179-vs04-when-the-comparison-loads.md) — on opening the comparison page and after changes made there, with Compare again and the time read in the header; nothing read in the workspace (UI-007 proposal 3).
 - D180: [VS-04 ready-made alternatives in the browser](D180-vs04-ready-made-buttons.md) — buttons in the Alternatives panel with the server's labels, one line saying what each changes, one click to create; words describe the change, never its effect (UI-007 proposal 4).
 - D181: [VS-04 the data readiness list in the browser: a "What's missing" page](D181-vs04-whats-missing-page.md) — a fourth, printable Details page at `details/readiness`, linked from the summaries when something is missing and from the Alternatives panel (UI-007 proposal 5).
+- D182: [Details tabs keep the sign-in](D182-details-tabs-keep-sign-in.md) — the app's own Details pages open in a new tab with `rel="opener"`; any link leaving the app uses `noopener noreferrer` (UI-007 proposal 6; settles UI-006 §21 reading 1).
 
 **Next recommended work:** Write executable task files (`MODEL-001` onward) against D025–D050. Do not reopen D001–D050 to accommodate implementation shortcuts.
 
