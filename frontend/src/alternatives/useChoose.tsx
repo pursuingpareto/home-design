@@ -137,7 +137,6 @@ export function ChooseDialog({ choice, units, snapshot }: { choice: Choice; unit
       onConfirm={() => void choice.confirm()}
       onCancel={choice.close}
       confirmLabel="Choose"
-      note={record ? `Choosing '${record.label}' makes its changes one new revision of the current design.` : undefined}
       extra={extra}
       noopText={CHOOSE_NOOP}
       errorNotice={choice.errorNotice}

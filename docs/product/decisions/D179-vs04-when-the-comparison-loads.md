@@ -2,7 +2,7 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-15  
-**Implemented:** not yet ([UI-007](../../implementation/tasks/UI-007.md)).  
+**Implemented:** [UI-007](../../implementation/tasks/UI-007.md) (2026-12-15).  
 **Scope:** When the comparison page asks the server for the comparison. Proposal 3 of [UI-007](../../implementation/tasks/UI-007.md) (§7.6, §18), approved as recommended.  
 **Refines:** [D139](D139-vs04-comparing-alternatives.md) (the comparison is derived on request and never stored) and [D177](D177-vs04-comparison-page.md) (the comparison on a page of its own).
 

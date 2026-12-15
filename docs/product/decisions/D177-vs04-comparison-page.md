@@ -2,7 +2,7 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-15  
-**Implemented:** not yet ([UI-007](../../implementation/tasks/UI-007.md)).  
+**Implemented:** [UI-007](../../implementation/tasks/UI-007.md) (2026-12-15).  
 **Scope:** The browser layout for alternatives, the comparison, and targets. Proposal 1 of [UI-007](../../implementation/tasks/UI-007.md) (§4, §18), decided by the product owner for the alternative "a comparison page at its own route" instead of the recommendation (the comparison full width below the views).  
 **Refines:** [D139](D139-vs04-comparing-alternatives.md) (the comparison, its detailed view, any column in 2D and 3D) and [D174](D174-vs04-browser-layout-for-results.md) (short summaries in the side column, wide content given its own room).
 

@@ -2,7 +2,7 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-15  
-**Implemented:** not yet ([UI-007](../../implementation/tasks/UI-007.md)).  
+**Implemented:** [UI-007](../../implementation/tasks/UI-007.md) (2026-12-15).  
 **Scope:** How the browser builds an alternative in the editors. Proposal 2 of [UI-007](../../implementation/tasks/UI-007.md) (§6, §18), approved as recommended.  
 **Refines:** [D138](D138-vs04-alternatives-as-change-sets.md) (the editors build alternatives; each step validated as if sent alone; the head unchanged), [D117](D117-vs03-browser-before-after-views.md) (the Before / After switch), and [D170](D170-vs04-remove-last-step.md) (remove the last change).
 

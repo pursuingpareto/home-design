@@ -2,7 +2,7 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-15  
-**Implemented:** [UI-006](../../implementation/tasks/UI-006.md) (2026-12-14, its §21 reading 1) for the existing Details links; [UI-007](../../implementation/tasks/UI-007.md) for the new ones.  
+**Implemented:** [UI-006](../../implementation/tasks/UI-006.md) (2026-12-14, its §21 reading 1) for the existing Details links; [UI-007](../../implementation/tasks/UI-007.md) (2026-12-15) for the new ones.  
 **Scope:** How the browser opens its own Details pages in a new tab. Proposal 6 of [UI-007](../../implementation/tasks/UI-007.md) (§13, §18), approved as recommended; settles UI-006 §21 reading 1.  
 **Refines:** [D174](D174-vs04-browser-layout-for-results.md) (Details pages opened in new tabs) and [D050](D050-vs01-authentication-authorization.md) (the sign-in, held in `sessionStorage`). Replaces UI-006 §12's `rel="noopener"` wording.
 

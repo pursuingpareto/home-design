@@ -2,7 +2,7 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-15  
-**Implemented:** not yet ([UI-007](../../implementation/tasks/UI-007.md)).  
+**Implemented:** [UI-007](../../implementation/tasks/UI-007.md) (2026-12-15).  
 **Scope:** Where the ready-made alternatives appear in the browser and how they are labeled. Proposal 4 of [UI-007](../../implementation/tasks/UI-007.md) (§5.3, §18), approved as recommended.  
 **Refines:** [D140](D140-vs04-ai-and-ready-made-alternatives.md) (one-click ready-made alternatives; where they appear and their labels left to the browser task) and [D177](D177-vs04-comparison-page.md) (the Alternatives panel).
 

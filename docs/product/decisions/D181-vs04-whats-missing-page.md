@@ -2,7 +2,7 @@
 
 **Status:** Confirmed  
 **Date:** 2026-12-15  
-**Implemented:** not yet ([UI-007](../../implementation/tasks/UI-007.md)).  
+**Implemented:** [UI-007](../../implementation/tasks/UI-007.md) (2026-12-15).  
 **Scope:** How the browser shows the data readiness list. Proposal 5 of [UI-007](../../implementation/tasks/UI-007.md) (§10, §18), approved as recommended.  
 **Refines:** [D142](D142-vs04-inputs-for-reference-house-and-tests.md) and [D172](D172-vs04-data-readiness-route-and-fixture.md) (the data readiness route and its fixture), following [D174](D174-vs04-browser-layout-for-results.md)'s printable Details pages.
 
